@@ -1374,21 +1374,14 @@ public class DeadInsideGame : MonoBehaviour
     }
 
     public void CollectLoot(int gold,int weaponMats,int skillMats)
-    {
-        save.gold+=gold;
-        save.weaponMaterials+=weaponMats;
-        save.skillMaterials+=skillMats;
-        Save();
-        UpdateBars();
-        ShowNotice("+"+gold+" Gold  |  Weapon "+weaponMats+"  |  Skill "+skillMats);
-        if(enemy.Boss)
-        {
-            bossDefeated++;
-            ShowDialogue(enemy.name.Contains("Ashen")?"The Ashen Warden":"Veyr",
-                enemy.name.Contains("Ashen")?"The village remembers no mercy.": "A brother's oath still follows you...");
-        }
-    }
-
+{
+    save.gold+=gold;
+    save.weaponMaterials+=weaponMats;
+    save.skillMaterials+=skillMats;
+    Save();
+    UpdateBars();
+    ShowNotice("+"+gold+" Gold  |  Weapon "+weaponMats+"  |  Skill "+skillMats);
+}
     public void ShowBoss(string name,float ratio,string line)
     {
         bossPanel.SetActive(true);bossNameText.text=name;bossDialogue.text=ShapeIfArabic(line);
