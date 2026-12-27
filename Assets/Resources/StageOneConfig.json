@@ -1,0 +1,11 @@
+{
+  "title": "DEAD INSIDE",
+  "stage": "Stage One",
+  "setting": "The Forgotten Village",
+  "mainCharacters": ["Castiel", "Kayan"],
+  "bosses": ["The Hollow Warden", "Ashen Knight"],
+  "checkpointCount": 4,
+  "groundStomp": "Physical foot impact with two expanding ground-fracture pulses; damages, staggers and slows nearby enemies.",
+  "stageGoal": "Defeat both guardians",
+  "chaptersBeyondStageOne": false
+}
