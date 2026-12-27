@@ -530,6 +530,7 @@ public class DeadInsideGame : MonoBehaviour
         go.transform.SetParent(parent,false);
         var rt=go.AddComponent<RectTransform>();rt.anchorMin=anchor;rt.anchorMax=anchor;rt.pivot=new Vector2(.5f,.5f);rt.sizeDelta=new Vector2(1000,80);rt.anchoredPosition=Vector2.zero;
         var t=go.AddComponent<Text>();
+        t.raycastTarget=false;
         t.text=ArabicText.ContainsArabic(s)?ArabicText.Shape(s):s;
         t.font=uiFont?uiFont:Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         t.fontSize=size;t.alignment=align;t.color=Color.white;
