@@ -452,13 +452,19 @@ public class DeadInsideGame : MonoBehaviour
 
     void BuildUI()
     {
-        var ce = FindObjectOfType<UnityEngine.EventSystems.EventSystem>();
-        if (ce == null)
-        {
-            var es = new GameObject("EventSystem");
-            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
-            es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
-        }
+        var es = FindObjectOfType<UnityEngine.EventSystems.EventSystem>();
+
+if (es == null)
+{
+    var go = new GameObject("EventSystem");
+    es = go.AddComponent<UnityEngine.EventSystems.EventSystem>();
+}
+
+if (es.GetComponent<UnityEngine.EventSystems.StandaloneInputModule>() == null)
+{
+    es.gameObject.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+}
+    
         canvas = new GameObject("Canvas").AddComponent<Canvas>();
         canvas.renderMode=RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder=100;
