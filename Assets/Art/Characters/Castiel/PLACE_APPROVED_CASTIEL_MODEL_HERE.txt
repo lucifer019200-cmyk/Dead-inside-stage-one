@@ -1,1 +1,0 @@
-Import the approved Castiel model, textures, rig, and animations into this folder. Keep the established character design unchanged.

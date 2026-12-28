@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 00000000000000000000000000000000
+  AndroidProfiler: 0
+  AndroidFilterTouchesWhenObscured: 0
+  defaultScreenOrientation: 3
+  companyName: DEAD INSIDE Studio
+  productName: DEAD INSIDE
+  bundleVersion: 0.1.0
+  applicationIdentifier:
+    Android: com.deadinside.stageone
+  AndroidMinSdkVersion: 23
+  AndroidTargetSdkVersion: 0
+  scriptingBackend:
+    Android: 1
+  apiCompatibilityLevelPerPlatform:
+    Android: 6
+  useCustomMainManifest: 0
+  useCustomLauncherManifest: 0
+  useCustomMainGradleTemplate: 0
+  useCustomLauncherGradleManifest: 0
+  useCustomBaseGradleTemplate: 0
+  activeInputHandler: 0
+  colorSpace: 0
+  companyName: DEAD INSIDE Studio
+  productName: DEAD INSIDE
