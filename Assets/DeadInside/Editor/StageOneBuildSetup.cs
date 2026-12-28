@@ -6,13 +6,8 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[InitializeOnLoad]
 public class StageOneBuildSetup : IPreprocessBuildWithReport
 {
-    static StageOneBuildSetup()
-    {
-        EditorApplication.delayCall += EnsureStageOneReady;
-    }
 
     public int callbackOrder => -1000;
 
@@ -25,18 +20,9 @@ public class StageOneBuildSetup : IPreprocessBuildWithReport
     {
         const string scenePath = "Assets/DeadInside/Scenes/StageOne_Test.unity";
 
-        if (!File.Exists(scenePath))
-        {
-            StageOneSceneBuilder.CreateScene();
-            AssetDatabase.Refresh();
-        }
+        StageOneSceneBuilder.CreateScene();
+        AssetDatabase.Refresh();
 
-        if (!File.Exists(scenePath))
-        {
-            throw new BuildFailedException(
-                "Stage One scene could not be created."
-            );
-        }
 
         List<EditorBuildSettingsScene> scenes =
             new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
