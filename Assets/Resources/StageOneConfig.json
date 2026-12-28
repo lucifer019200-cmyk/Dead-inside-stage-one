@@ -1,0 +1,49 @@
+{
+  "title": "DEAD INSIDE",
+  "stage": "Stage One",
+  "regions": [
+    "Abandoned Village",
+    "Dark Forest",
+    "Ancient Ruins",
+    "Abyss Castle"
+  ],
+  "mainCharacters": [
+    "Castiel",
+    "Kayan"
+  ],
+  "castiel": "Human; long tied black hair, red scarf, black armor, sword",
+  "kayan": "Human; short black hair, blue scarf, black armor, sword",
+  "bosses": [
+    "The Fallen Knight",
+    "The Abyss Lord"
+  ],
+  "checkpointCount": 6,
+  "combat": [
+    "Sword combo",
+    "Heavy attack",
+    "Dash dodge",
+    "Shield block",
+    "Physical Ground Stomp"
+  ],
+  "groundStomp": "Foot impact with two expanding fracture pulses; damages, staggers and slows nearby enemies.",
+  "futureSkills": {
+    "count": 3,
+    "unlockedInStageOne": false,
+    "lockedMessageLocalized": true
+  },
+  "upgrades": [
+    "Health",
+    "Physical Attack",
+    "Magical Attack",
+    "Ground Stomp",
+    "Power Sword"
+  ],
+  "powerSword": {
+    "baseDamage": 60,
+    "upgradeIncrement": 3,
+    "maxUpgrades": 6,
+    "maxDamage": 78
+  },
+  "stageGoal": "Defeat both guardians",
+  "chaptersBeyondStageOne": false
+}
