@@ -5,6 +5,13 @@ using UnityEngine.SceneManagement;
 using System.IO;
 
 public static class DIProjectSetup {
+    static bool suppressBuildDialog = false;
+    public static void CreateForBuild() {
+        suppressBuildDialog = true;
+        try { Create(); }
+        finally { suppressBuildDialog = false; }
+    }
+
     static void AddHumanDetails(Transform root,bool castiel){
         Color armor=new Color(.055f,.065f,.085f), cloth=castiel?new Color(.55f,.055f,.07f):new Color(.06f,.22f,.48f), hair=new Color(.025f,.02f,.025f);
         GameObject Make(string n,Vector3 pos,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube){var o=GameObject.CreatePrimitive(type);o.name=n;o.transform.SetParent(root);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material.color=color;var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);return o;}
@@ -54,6 +61,6 @@ public static class DIProjectSetup {
         };
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        EditorUtility.DisplayDialog("DEAD INSIDE","Main Menu and Stage One scenes created. Open Assets/Scenes/MainMenu.unity to test the menu.","OK");
+        if (!suppressBuildDialog) EditorUtility.DisplayDialog("DEAD INSIDE","Main Menu and Stage One scenes created. Open Assets/Scenes/MainMenu.unity to test the menu.","OK");
     }
 }
