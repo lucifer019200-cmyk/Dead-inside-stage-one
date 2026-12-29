@@ -148,7 +148,7 @@ public class DIPlayer : MonoBehaviour {
         while(t<1){
             t+=Time.deltaTime/0.8f;
             float a=Mathf.SmoothStep(0,1,Mathf.Clamp01(t));
-            transform.localScale=Vector3.Lerp(startScale,startScale*new Vector3(1,.78f,1),a);
+            transform.localScale=Vector3.Lerp(startScale,Vector3.Scale(startScale,new Vector3(1,.78f,1)),a);
             transform.position=startPosition+Vector3.down*(.25f*a);
             if(head)head.localRotation=Quaternion.Slerp(headStart,Quaternion.Euler(35,0,0),a);
             yield return null;

@@ -12,7 +12,7 @@ public class DIHUD : MonoBehaviour {
         if(GUI.Button(new Rect(x,y+(bh+gap),bw,bh),"HEAVY\n35 ENERGY",button))p.Attack(true);
         if(GUI.Button(new Rect(x,y+2*(bh+gap),bw,bh),"GROUND STOMP\n"+(p.StompReady?"READY":"CHARGING"),button))p.GroundStomp();
         if(GUI.Button(new Rect(x,y+3*(bh+gap),bw,bh),"DODGE",button))p.Dodge();
-        if(GUI.Button(new Rect(x,y+4*(bh+gap),bw,bh),DILocalization.Shield()+"  (C)",button)){var sh=p.GetComponent<DIShield>();if(sh)sh.MobileToggle=!sh.MobileToggle;}
+        if(GUI.Button(new Rect(x,y+4*(bh+gap),bw,bh),DILocalization.Shield()+"  (C)",button)){var mobileShield=p.GetComponent<DIShield>();if(mobileShield)mobileShield.MobileToggle=!mobileShield.MobileToggle;}
         if(GUI.Button(new Rect(x,y+5*(bh+gap),bw,bh),"POTION",button))p.UsePotion();
         if(companion && k && gm && gm.potions>0 && Vector3.Distance(p.transform.position,companion.transform.position)<=3f && (companion.IsDown || k.health<k.maxHealth)){string action=companion.IsDown?"REVIVE KAYAN":"GIVE POTION";if(GUI.Button(new Rect(12,Screen.height-204,Mathf.Min(150,Screen.width*.28f),42),action,button))p.GivePotionToKayan();}
         if(GUI.Button(new Rect(12,Screen.height-104,Mathf.Min(150,Screen.width*.28f),42),"UPGRADES",button))upgradesOpen=!upgradesOpen;
