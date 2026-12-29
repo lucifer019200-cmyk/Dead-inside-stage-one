@@ -15,6 +15,12 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
 
     static DIBuildScenesFix()
     {
+        EditorBuildSettings.scenes = new EditorBuildSettingsScene[]
+        {
+            new EditorBuildSettingsScene(MenuPath, true),
+            new EditorBuildSettingsScene(StagePath, true)
+        };
+
         EditorApplication.delayCall += EnsureBuildScenes;
     }
 
