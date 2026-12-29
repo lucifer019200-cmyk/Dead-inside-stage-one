@@ -14,10 +14,16 @@ public class DIPlayer : MonoBehaviour {
     DIShield shield;
     public DIHealth health;
     CharacterController cc; Transform cam; float attackCooldown, stompTimer, dodgeTimer, comboTimer; int comboStep;
-    bool dodging; float invulnerableTimer; Vector3 lastMove;
+    bool dodging, deathPlaying; float invulnerableTimer; Vector3 lastMove;
+    Transform deathSword, deathSwordParent, deathHead;
+    Vector3 deathStartPosition, deathStartScale, deathSwordLocalPosition, deathSwordLocalScale;
+    Quaternion deathStartRotation, deathHeadRotation, deathSwordLocalRotation;
+    bool deathPoseSaved; Vector3 normalScale;
     public bool StompReady => stompTimer<=0 && energy>=stompEnergyCost;
     public float StompCooldown01 => stompCooldown<=0?0:Mathf.Clamp01(stompTimer/stompCooldown);
-    void Awake(){cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();if(!shield)shield=gameObject.AddComponent<DIShield>();}
+    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();
+        if(!shield)shield=gameObject.AddComponent<DIShield>();
+        if(health)health.OnDeath+=PlayDeathAnimation;}
     void Start(){if(Camera.main)cam=Camera.main.transform;}
     void Update(){
         if(health && health.IsDown)return;
@@ -46,7 +52,8 @@ public class DIPlayer : MonoBehaviour {
         float mult=power?2.15f:(comboStep==3?1.7f:comboStep==2?1.18f:1f);
         var all=Physics.OverlapSphere(transform.position+transform.forward*1.35f,power?attackRange+.6f:attackRange);
         HashSet<DIEnemy> hit=new HashSet<DIEnemy>();
-        foreach(var c in all){var e=c.GetComponentInParent<DIEnemy>();if(e&&hit.Add(e)){e.TakeDamage(attackDamage*mult);}}
+        foreach(var c in all){var e=c.GetComponentInParent<DIEnemy>();
+        if(e&&hit.Add(e)){e.TakeDamage(attackDamage*mult);}}
         if(hit.Count>0)energy=Mathf.Min(maxEnergy,energy+10f);
     }
     public void Dodge(){if(dodgeTimer>0||dodging||!cc)return;StartCoroutine(DodgeRoutine());}
@@ -56,7 +63,8 @@ public class DIPlayer : MonoBehaviour {
     IEnumerator StompRoutine(){
         Vector3 s=transform.localScale;transform.localScale=new Vector3(s.x,s.y*.78f,s.z);
         yield return new WaitForSeconds(.18f);transform.localScale=s;
-        var rig=FindObjectOfType<DICameraFollow>();if(rig)rig.Shake(.25f,.32f);
+        var rig=FindObjectOfType<DICameraFollow>();
+        if(rig)rig.Shake(.25f,.32f);
         FracturePulse(2.8f,24f,7);yield return new WaitForSeconds(.34f);FracturePulse(4.25f,31f,11);
     }
     void FracturePulse(float radius,float damage,int count){
@@ -66,11 +74,123 @@ public class DIPlayer : MonoBehaviour {
             var crack=GameObject.CreatePrimitive(PrimitiveType.Cube);crack.name="Castiel - Physical Ground Fracture";
             crack.transform.position=center+Quaternion.Euler(0,a,0)*Vector3.forward*(len*.5f)+Vector3.up*.045f;
             crack.transform.rotation=Quaternion.Euler(0,a,Random.Range(-3f,3f));crack.transform.localScale=new Vector3(Random.Range(.045f,.085f),.025f,len);
-            var col=crack.GetComponent<Collider>();if(col)Destroy(col);var r=crack.GetComponent<Renderer>();r.material.color=new Color(.045f,.035f,.03f);Destroy(crack,1.15f);
+            var col=crack.GetComponent<Collider>();
+        if(col)Destroy(col);var r=crack.GetComponent<Renderer>();r.material.color=new Color(.045f,.035f,.03f);Destroy(crack,1.15f);
         }
-        HashSet<DIEnemy> hit=new HashSet<DIEnemy>();foreach(var c in Physics.OverlapSphere(center,radius)){var e=c.GetComponentInParent<DIEnemy>();if(e&&hit.Add(e))e.ApplyGroundShockwave(damage+groundDamageBonus,3.5f,.42f,.4f);}
+        HashSet<DIEnemy> hit=new HashSet<DIEnemy>();foreach(var c in Physics.OverlapSphere(center,radius)){var e=c.GetComponentInParent<DIEnemy>();
+        if(e&&hit.Add(e))e.ApplyGroundShockwave(damage+groundDamageBonus,3.5f,.42f,.4f);}
     }
-    public void UsePotion(){var g=FindObjectOfType<DIGameManager>();if(g&&g.potions>0&&health&&health.health<health.maxHealth){g.potions--;health.Heal(45);g.Save();}}
+    bool potionBusy;
+    public void UsePotion(){if(!potionBusy)StartCoroutine(DrinkPotionRoutine());}
+    IEnumerator DrinkPotionRoutine(){
+        if(health.IsDown)yield break;
+        var g=FindObjectOfType<DIGameManager>();
+        if(!g||g.potions<=0||!health||health.health>=health.maxHealth)yield break;
+        potionBusy=true;g.potions--;g.Save();
+        Transform head=transform.Find("Human head");
+        Quaternion original=head?head.localRotation:Quaternion.identity;
+        if(head)head.localRotation=Quaternion.Euler(35,0,0);
+        yield return new WaitForSeconds(.8f);
+        if(head)head.localRotation=original;
+        health.Heal(45);
+        potionBusy=false;
+    }
+    public void GivePotionToKayan(){
+        if(potionBusy)return;
+        var g=FindObjectOfType<DIGameManager>();
+        var companion=FindObjectOfType<DIAICompanion>();
+        if(!g||g.potions<=0||!companion||!companion.health)return;
+        if(Vector3.Distance(transform.position,companion.transform.position)>3f)return;
+        if(!companion.IsDown&&companion.health.health>=companion.health.maxHealth)return;
+        StartCoroutine(GivePotionRoutine(companion,g));
+    }
+    IEnumerator GivePotionRoutine(DIAICompanion companion,DIGameManager g){
+        potionBusy=true;g.potions--;g.Save();
+        yield return new WaitForSeconds(.8f);
+        if(companion){
+            if(companion.IsDown)yield return StartCoroutine(companion.Revive());
+            else companion.health.Heal(45);
+        }
+        potionBusy=false;
+    }
     public float FilterIncomingDamage(float amount){if(IsInvulnerable())return 0;return shield?shield.ReduceDamage(amount):amount;}
     public void OnBossImpact(){if(IsInvulnerable())return;}
+    void PlayDeathAnimation(){
+        if(deathPlaying)return;
+        deathPlaying=true;
+        StopAllCoroutines();
+        StartCoroutine(DeathRoutine());
+    }
+
+    IEnumerator DeathRoutine(){
+        transform.localScale=normalScale;
+        if(cc)cc.enabled=false;
+
+        Transform head=transform.Find("Human head");
+        Transform sword=transform.Find("Castiel - Iron Greatsword");
+
+        Quaternion startRotation=transform.rotation;
+        Vector3 startPosition=transform.position;
+        Vector3 startScale=transform.localScale;
+        Quaternion headStart=head?head.localRotation:Quaternion.identity;
+        Vector3 swordStart=sword?sword.position:Vector3.zero;
+        Quaternion swordRotation=sword?sword.rotation:Quaternion.identity;
+        deathSword=sword; deathHead=head;
+        deathStartPosition=startPosition; deathStartScale=startScale;
+        deathStartRotation=transform.rotation;
+        deathHeadRotation=head?head.localRotation:Quaternion.identity;
+        deathPoseSaved=true;
+        if(sword){deathSwordParent=sword.parent;deathSwordLocalPosition=sword.localPosition;deathSwordLocalRotation=sword.localRotation;deathSwordLocalScale=sword.localScale;}
+
+        if(sword)sword.SetParent(null,true);
+
+        float t=0;
+        while(t<1){
+            t+=Time.deltaTime/0.8f;
+            float a=Mathf.SmoothStep(0,1,Mathf.Clamp01(t));
+            transform.localScale=Vector3.Lerp(startScale,startScale*new Vector3(1,.78f,1),a);
+            transform.position=startPosition+Vector3.down*(.25f*a);
+            if(head)head.localRotation=Quaternion.Slerp(headStart,Quaternion.Euler(35,0,0),a);
+            yield return null;
+        }
+
+        t=0;
+        Quaternion kneelRotation=transform.rotation;
+        Vector3 kneelPosition=transform.position;
+
+        while(t<1){
+            t+=Time.deltaTime/.9f;
+            float a=Mathf.SmoothStep(0,1,Mathf.Clamp01(t));
+            transform.rotation=Quaternion.Slerp(kneelRotation,kneelRotation*Quaternion.Euler(0,0,78),a);
+            transform.position=kneelPosition+Vector3.down*(.5f*a);
+            if(sword){
+                sword.position=Vector3.Lerp(swordStart,swordStart+Vector3.down*.8f,a);
+                sword.rotation=Quaternion.Slerp(swordRotation,Quaternion.Euler(90,0,35),a);
+            }
+            yield return null;
+        }
+        t=0; Quaternion fallRotation=transform.rotation; Vector3 fallPosition=transform.position; Vector3 swordKneelPosition=sword?sword.position:Vector3.zero; Quaternion swordKneelRotation=sword?sword.rotation:Quaternion.identity; while(t<1){ t+=Time.deltaTime/.45f; float a=Mathf.SmoothStep(0,1,Mathf.Clamp01(t)); transform.rotation=Quaternion.Slerp(fallRotation,fallRotation*Quaternion.Euler(0,0,12),a); transform.position=fallPosition+Vector3.down*(.18f*a); if(sword){ sword.position=Vector3.Lerp(swordKneelPosition,swordKneelPosition+Vector3.down*.35f,a); sword.rotation=Quaternion.Slerp(swordKneelRotation,Quaternion.Euler(90,0,75),a); } yield return null; }
+    }
+    public void ResetAfterRespawn(){
+        potionBusy=false;
+        StopAllCoroutines();
+        if(cc)cc.enabled=false;
+        if(deathPoseSaved){
+            transform.localScale=deathStartScale;
+            transform.rotation=deathStartRotation;
+            if(deathHead)deathHead.localRotation=deathHeadRotation;
+            if(deathSword){
+                deathSword.SetParent(deathSwordParent?deathSwordParent:transform,false);
+                deathSword.localPosition=deathSwordLocalPosition;
+                deathSword.localRotation=deathSwordLocalRotation;
+                deathSword.localScale=deathSwordLocalScale;
+            }
+        }
+        if(health)health.health=health.maxHealth;
+        deathPlaying=false;
+        deathPoseSaved=false;
+        dodging=false;
+        invulnerableTimer=0;
+        if(cc)cc.enabled=true;
+    }
 }

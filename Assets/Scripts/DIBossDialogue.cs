@@ -2,7 +2,7 @@ using UnityEngine;
 public class DIBossDialogue : MonoBehaviour {
     Transform player; DIEnemy enemy; bool intro,mid,ended; string line=""; float timer;
     void Start(){enemy=GetComponent<DIEnemy>();var p=FindObjectOfType<DIPlayer>();if(p)player=p.transform;}
-    void Update(){if(ended||!player||!enemy)return;float d=Vector3.Distance(transform.position,player.position);if(!intro&&d<13f){intro=true;Show(0);}else if(intro&&!mid&&enemy.health<=enemy.maxHealth*.55f){mid=true;Show(1);}if(timer>0)timer-=Time.deltaTime;}
+    void Update(){if(ended||!player||!enemy)return;if(timer>0){timer-=Time.deltaTime;return;}float d=Vector3.Distance(transform.position,player.position);if(!intro&&d<13f){intro=true;Show(0);}else if(intro&&!mid&&enemy.health<=enemy.maxHealth*.55f){mid=true;Show(1);}}
     void Show(int beat){bool fallen=nameContains("Fallen");if(DILocalization.Current==DILocalization.Language.Arabic){line=fallen?(beat==0?"الفارس الساقط: تأخرتما... هذا المكان ابتلع كل من حاول إنقاذه.":"الفارس الساقط: ما زلتما لا تعرفان الحقيقة..."):(beat==0?"سيد الهاوية: وصلتَ أخيراً إلى قلب الظلام.":"سيد الهاوية: لن يخرج أحد من هنا كما دخل.");}
         else if(DILocalization.Current==DILocalization.Language.French){line=fallen?(beat==0?"Chevalier déchu : Vous arrivez trop tard...":"Chevalier déchu : Vous ignorez encore la vérité..."):(beat==0?"Seigneur des Abysses : Enfin, au cœur des ténèbres.":"Seigneur des Abysses : Personne ne repartira indemne.");}
         else{line=fallen?(beat==0?"Fallen Knight: You came too late. This place has swallowed every would-be savior.":"Fallen Knight: You still do not know the truth..."):(beat==0?"Abyss Lord: At last, you stand at the heart of the dark.":"Abyss Lord: None who enter here leave unchanged.");}timer=5f;}

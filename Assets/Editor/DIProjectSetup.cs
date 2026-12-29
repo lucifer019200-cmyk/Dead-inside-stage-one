@@ -16,6 +16,16 @@ public static class DIProjectSetup {
         Make("Left shoulder armor",new Vector3(-.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
         Make("Right shoulder armor",new Vector3(.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
     }
+    static void CreateMainMenu(){
+
+        var menu=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        new GameObject("MAIN MENU").AddComponent<DIMainMenu>();
+        var cam=new GameObject("MENU CAMERA");
+        cam.tag="MainCamera";
+        cam.AddComponent<Camera>();
+        cam.AddComponent<AudioListener>();
+        EditorSceneManager.SaveScene(menu,"Assets/Scenes/MainMenu.unity");
+    }
 
     [MenuItem("DEAD INSIDE/CREATE ORIGINAL STAGE ONE")]
     public static void Create(){
@@ -32,10 +42,18 @@ public static class DIProjectSetup {
         var sword=GameObject.CreatePrimitive(PrimitiveType.Cube);sword.name="Castiel - Iron Greatsword";sword.transform.SetParent(player.transform);sword.transform.localPosition=new Vector3(.58f,.25f,.48f);sword.transform.localRotation=Quaternion.Euler(12,0,-18);sword.transform.localScale=new Vector3(.12f,.12f,1.25f);sword.GetComponent<Renderer>().material.color=new Color(.48f,.52f,.58f);Object.DestroyImmediate(sword.GetComponent<Collider>());
         var grip=GameObject.CreatePrimitive(PrimitiveType.Cube);grip.name="Sword Grip";grip.transform.SetParent(sword.transform);grip.transform.localPosition=new Vector3(0,0,-.52f);grip.transform.localScale=new Vector3(1.5f,1.5f,.22f);grip.GetComponent<Renderer>().material.color=new Color(.16f,.09f,.06f);Object.DestroyImmediate(grip.GetComponent<Collider>());
         var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,1,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);
+        var kayanSword=GameObject.CreatePrimitive(PrimitiveType.Cube);kayanSword.name="Kayan - Fallen Sword";kayanSword.transform.SetParent(companion.transform);kayanSword.transform.localPosition=new Vector3(.58f,.15f,.48f);kayanSword.transform.localRotation=Quaternion.Euler(12,0,-18);kayanSword.transform.localScale=new Vector3(.09f,.09f,1.05f);kayanSword.GetComponent<Renderer>().material.color=new Color(.55f,.58f,.65f);Object.DestroyImmediate(kayanSword.GetComponent<Collider>());
         var cam=new GameObject("MAIN CAMERA");cam.tag="MainCamera";cam.transform.position=new Vector3(0,5,-7);var camera=cam.AddComponent<Camera>();camera.fieldOfView=62;camera.nearClipPlane=.1f;camera.farClipPlane=320;cam.AddComponent<AudioListener>();var follow=cam.AddComponent<DICameraFollow>();follow.target=player.transform;
         var moon=new GameObject("COLD MOONLIGHT");var light=moon.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.72f;light.color=new Color(.55f,.62f,.85f);moon.transform.rotation=Quaternion.Euler(45,-35,0);
         var gm=manager.GetComponent<DIGameManager>();gm.player=player.GetComponent<DIPlayer>();gm.companionHealth=companion.GetComponent<DIHealth>();
-        EditorSceneManager.SaveScene(scene,"Assets/Scenes/StageOne.unity");AssetDatabase.SaveAssets();AssetDatabase.Refresh();
-        EditorUtility.DisplayDialog("DEAD INSIDE","Original Stage One scene created. Open Assets/Scenes/StageOne.unity and press Play.","OK");
+        EditorSceneManager.SaveScene(scene,"Assets/Scenes/StageOne.unity");
+        CreateMainMenu();
+        EditorBuildSettings.scenes = new EditorBuildSettingsScene[] {
+            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/StageOne.unity", true)
+        };
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        EditorUtility.DisplayDialog("DEAD INSIDE","Main Menu and Stage One scenes created. Open Assets/Scenes/MainMenu.unity to test the menu.","OK");
     }
 }

@@ -4,7 +4,6 @@ public class DIVillageBuilder : MonoBehaviour {
     void Start() {
         BuildGround();
         BuildOtherRegions();
-        BuildRoads();
         BuildRuins();
         BuildLandmarks();
         BuildCheckpoints();

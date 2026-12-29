@@ -11,7 +11,7 @@ public class DIAtmosphere : MonoBehaviour {
             var flame=GameObject.CreatePrimitive(PrimitiveType.Sphere);flame.name="Village Ember Lantern";flame.transform.position=p;flame.transform.localScale=Vector3.one*.22f;
             var col=flame.GetComponent<Collider>();if(col)Destroy(col);
             var mr=flame.GetComponent<Renderer>();mr.material=new Material(Shader.Find("Standard"));mr.material.color=new Color(1f,.34f,.08f);mr.material.EnableKeyword("_EMISSION");mr.material.SetColor("_EmissionColor",new Color(1f,.18f,.025f)*1.8f);
-            var light=flame.AddComponent<Light>();light.type=LightType.Point;light.range=9;light.intensity=1.35f;light.color=new Color(1f,.32f,.12f);
+            var light=flame.AddComponent<Light>();light.type=LightType.Point;light.range=9;light.intensity=0.55f;light.color=new Color(1f,.32f,.12f);
             flame.AddComponent<DIFlicker>();
         }
     }
@@ -20,5 +20,5 @@ public class DIAtmosphere : MonoBehaviour {
 public class DIFlicker : MonoBehaviour {
     Light lamp; float seed;
     void Start(){lamp=GetComponent<Light>();seed=Random.value*20f;}
-    void Update(){if(lamp)lamp.intensity=1.15f+Mathf.PerlinNoise(seed,Time.time*3.2f)*.65f;}
+    void Update(){if(lamp)lamp.intensity=0.45f+Mathf.PerlinNoise(seed,Time.time*3.2f)*0.25f;}
 }

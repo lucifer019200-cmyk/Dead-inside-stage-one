@@ -1,6 +1,272 @@
 using UnityEngine;
-public class DIAICompanion : MonoBehaviour {
-    public Transform player; public DIHealth health; float hitTimer; Vector3 followOffset=new Vector3(-1.6f,0,-1.5f);
-    void Start(){if(!player){var p=FindObjectOfType<DIPlayer>();if(p)player=p.transform;}health=GetComponent<DIHealth>();}
-    void Update(){if(!player||!health||health.IsDown)return;Vector3 goal=player.position+player.TransformDirection(followOffset);float d=Vector3.Distance(transform.position,goal);if(d>1.3f)transform.position=Vector3.MoveTowards(transform.position,goal,4.1f*Time.deltaTime);var enemies=FindObjectsOfType<DIEnemy>();DIEnemy nearest=null;float best=4.2f;foreach(var e in enemies){float ed=Vector3.Distance(transform.position,e.transform.position);if(ed<best){best=ed;nearest=e;}}if(nearest){transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(nearest.transform.position-transform.position),8*Time.deltaTime);hitTimer-=Time.deltaTime;if(hitTimer<=0){nearest.TakeDamage(12);hitTimer=1.35f;}}}
+using System.Collections;
+
+public class DIAICompanion : MonoBehaviour
+{
+    public Transform player;
+    public DIHealth health;
+    public Transform sword;
+
+    public float followSpeed = 4.1f;
+    public float attackDamage = 12f;
+    public float attackInterval = 1.35f;
+    public float reviveHealth = 45f;
+
+    public bool IsDown { get; private set; }
+    public bool IsBusy { get; private set; }
+
+    float hitTimer;
+    Vector3 downPosition;
+    Quaternion standingRotation;
+    Vector3 standingScale;
+    Vector3 swordLocalPosition;
+    Quaternion swordLocalRotation;
+    Vector3 swordLocalScale;
+    DIHealth castielHealth;
+    string deathLine="";
+    float deathLineTimer;
+    int lastDeathLine=-1;
+
+    void Start()
+    {
+        if (!player)
+        {
+            var p = FindObjectOfType<DIPlayer>();
+            if (p) player = p.transform;
+        }
+
+        health = GetComponent<DIHealth>();
+        var castiel = FindObjectOfType<DIPlayer>();
+        if(castiel){castielHealth=castiel.GetComponent<DIHealth>();if(castielHealth)castielHealth.OnDeath+=CastielDown;}
+        if (!sword)
+            sword = transform.Find("Kayan - Fallen Sword");
+
+        standingRotation = transform.rotation;
+        standingScale = transform.localScale;
+
+        if (sword)
+        {
+            swordLocalPosition = sword.localPosition;
+            swordLocalRotation = sword.localRotation;
+            swordLocalScale = sword.localScale;
+        }
+
+        if (health) health.OnDeath += GoDown;
+    }
+
+    void Update()
+    {
+        if(deathLineTimer>0)deathLineTimer-=Time.deltaTime;
+        if (!player || !health || IsDown || IsBusy)
+            return;
+
+        Vector3 goal = player.position +
+            player.TransformDirection(new Vector3(-1.6f, 0, -1.5f));
+
+        DIEnemy nearest = null;
+        float best = 5.5f;
+
+        foreach (var enemy in FindObjectsOfType<DIEnemy>())
+        {
+            if (!enemy || enemy.health <= 0) continue;
+
+            float distance = Vector3.Distance(
+                transform.position, enemy.transform.position);
+
+            if (distance < best)
+            {
+                best = distance;
+                nearest = enemy;
+            }
+        }
+
+        if (nearest)
+        {
+            Vector3 away = transform.position - nearest.transform.position;
+            away.y = 0;
+
+            Vector3 side = Vector3.Cross(Vector3.up, away.normalized);
+            Vector3 combatPosition = nearest.transform.position +
+                away.normalized * 2.1f + side * 1.1f;
+
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                combatPosition,
+                followSpeed * Time.deltaTime
+            );
+
+            Vector3 look = nearest.transform.position - transform.position;
+            look.y = 0;
+
+            if (look.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.Slerp(
+                    transform.rotation,
+                    Quaternion.LookRotation(look),
+                    8f * Time.deltaTime
+                );
+
+            hitTimer -= Time.deltaTime;
+
+            if (hitTimer <= 0 &&
+                Vector3.Distance(transform.position, nearest.transform.position) < 3.2f)
+            {
+                nearest.TakeDamage(attackDamage);
+                hitTimer = attackInterval;
+            }
+        }
+        else
+        {
+            float distance = Vector3.Distance(transform.position, goal);
+
+            if (distance > 1.5f)
+            {
+                transform.position = Vector3.MoveTowards(
+                    transform.position,
+                    goal,
+                    followSpeed * Time.deltaTime
+                );
+            }
+        }
+    }
+
+    void GoDown()
+    {
+        if (IsDown) return;
+
+        IsDown = true;
+        downPosition = transform.position;
+
+        if (sword)
+        {
+            sword.SetParent(null, true);
+            sword.position = new Vector3(
+                transform.position.x + transform.right.x * 0.8f,
+                Mathf.Max(0.08f, transform.position.y - 0.85f),
+                transform.position.z + transform.right.z * 0.8f
+            );
+            sword.rotation = Quaternion.Euler(90f, 0f, 35f);
+        }
+
+        StartCoroutine(DownAnimation());
+    }
+
+    IEnumerator DownAnimation()
+    {
+        float elapsed = 0;
+        Quaternion startRotation = transform.rotation;
+        Quaternion targetRotation =
+            startRotation * Quaternion.Euler(65, 0, 0);
+
+        while (elapsed < 0.7f)
+        {
+            elapsed += Time.deltaTime;
+            transform.rotation = Quaternion.Slerp(
+                startRotation,
+                targetRotation,
+                elapsed / 0.7f
+            );
+            yield return null;
+        }
+
+        transform.position = downPosition;
+    }
+
+    public IEnumerator Revive()
+    {
+        if (!IsDown || IsBusy || !health)
+            yield break;
+
+        IsBusy = true;
+
+        Vector3 startScale = transform.localScale;
+        Quaternion startRotation = transform.rotation;
+
+        Vector3 swordStartPosition = sword ? sword.position : Vector3.zero;
+        Quaternion swordStartRotation = sword ? sword.rotation : Quaternion.identity;
+
+        float elapsed = 0;
+
+        while (elapsed < 0.9f)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / 0.9f);
+
+            transform.rotation = Quaternion.Slerp(
+                startRotation, standingRotation, t);
+
+            transform.localScale = Vector3.Lerp(
+                startScale, standingScale, t);
+
+            if (sword)
+            {
+                Vector3 handPosition =
+                    transform.TransformPoint(swordLocalPosition);
+
+                Quaternion handRotation =
+                    transform.rotation * swordLocalRotation;
+
+                sword.position = Vector3.Lerp(
+                    swordStartPosition, handPosition, t);
+
+                sword.rotation = Quaternion.Slerp(
+                    swordStartRotation, handRotation, t);
+            }
+
+            yield return null;
+        }
+
+        if (sword)
+        {
+            sword.SetParent(transform, false);
+            sword.localPosition = swordLocalPosition;
+            sword.localRotation = swordLocalRotation;
+            sword.localScale = swordLocalScale;
+        }
+
+        health.Heal(reviveHealth);
+        IsDown = false;
+        IsBusy = false;
+        hitTimer = 0;
+    }
+
+    void CastielDown(){
+        int n=Random.Range(0,4);
+        while(n==lastDeathLine)n=(n+1)%4;
+        lastDeathLine=n;
+        string[] ar={"كاستيال! لا تستسلم!","انهض يا كاستيال! ما زال الطريق أمامنا!","لا تتركني وحدي هنا!","كاستيال! أرجوك، اصمد!"};
+        string[] en={"Castiel! Dont give up!","Get up, Castiel! Our journey isnt over!","Dont leave me alone here!","Castiel! Please, hold on!"};
+        deathLine=DILocalization.Current==DILocalization.Language.Arabic?ar[n]:en[n];
+        deathLineTimer=4f;
+    }
+
+    void OnGUI(){
+        if(deathLineTimer<=0 || string.IsNullOrEmpty(deathLine))return;
+        float w=Mathf.Min(650,Screen.width*.84f);
+        GUI.Box(new Rect((Screen.width-w)/2,Screen.height-112,w,82),"KAYAN");
+        GUI.Label(new Rect((Screen.width-w)/2+16,Screen.height-80,w-32,52),deathLine,new GUIStyle(GUI.skin.label){fontSize=Mathf.Clamp(Screen.width/42,13,20),wordWrap=true,alignment=TextAnchor.MiddleCenter});
+    }
+
+    public void ResetAfterRespawn(){
+        StopAllCoroutines();
+        transform.position=player?player.position+player.right*1.5f:downPosition;
+        transform.rotation=standingRotation;
+        transform.localScale=standingScale;
+        if(sword){
+            sword.SetParent(transform,false);
+            sword.localPosition=swordLocalPosition;
+            sword.localRotation=swordLocalRotation;
+            sword.localScale=swordLocalScale;
+        }
+        if(health)health.health=health.maxHealth;
+        IsDown=false;
+        IsBusy=false;
+        hitTimer=0;
+        deathLine="";
+        deathLineTimer=0;
+    }
+
+    void OnDestroy(){
+        if(health)health.OnDeath-=GoDown;
+        if(castielHealth)castielHealth.OnDeath-=CastielDown;
+    }
 }
