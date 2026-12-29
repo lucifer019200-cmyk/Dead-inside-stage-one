@@ -1,8 +1,7 @@
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using System.Collections.Generic;
-using System.IO;
+using UnityEngine;
 
 [InitializeOnLoad]
 public class DIBuildScenesFix : IPreprocessBuildWithReport
@@ -12,6 +11,8 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
     const string MenuPath = "Assets/Scenes/MainMenu.unity";
     const string StagePath = "Assets/Scenes/StageOne.unity";
 
+    static bool generated;
+
     static DIBuildScenesFix()
     {
         EditorApplication.delayCall += EnsureBuildScenes;
@@ -20,51 +21,39 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
     [MenuItem("DEAD INSIDE/FIX ANDROID BUILD SCENES")]
     public static void EnsureBuildScenes()
     {
-        if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
-            AssetDatabase.CreateFolder("Assets", "Scenes");
-
-        bool missing =
-            !File.Exists(MenuPath) ||
-            !File.Exists(StagePath);
-
-        if (missing)
+        if (!generated)
         {
-            UnityEngine.Debug.LogWarning(
-                "DEAD INSIDE: Generating missing scenes."
-            );
+            Debug.Log("DEAD INSIDE: Generating complete game scenes.");
 
             DIProjectSetup.CreateForBuild();
+
+            AssetDatabase.Refresh(
+                ImportAssetOptions.ForceSynchronousImport
+            );
+
+            generated = true;
         }
 
-        AssetDatabase.Refresh(
-            ImportAssetOptions.ForceSynchronousImport
-        );
+        var menu = AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuPath);
+        var stage = AssetDatabase.LoadAssetAtPath<SceneAsset>(StagePath);
 
-        var scenes = new List<EditorBuildSettingsScene>();
-
-        string[] paths = { MenuPath, StagePath };
-
-        foreach (string path in paths)
+        if (menu == null || stage == null)
         {
-            var asset = AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
-
-            if (asset == null || !File.Exists(path))
-            {
-                UnityEngine.Debug.LogError(
-                    "DEAD INSIDE: Missing scene: " + path
-                );
-                return;
-            }
-
-            scenes.Add(new EditorBuildSettingsScene(path, true));
+            generated = false;
+            throw new BuildFailedException(
+                "DEAD INSIDE: Scene generation failed."
+            );
         }
 
-        EditorBuildSettings.scenes = scenes.ToArray();
+        EditorBuildSettings.scenes = new EditorBuildSettingsScene[]
+        {
+            new EditorBuildSettingsScene(MenuPath, true),
+            new EditorBuildSettingsScene(StagePath, true)
+        };
+
         AssetDatabase.SaveAssets();
 
-        UnityEngine.Debug.Log(
-            "DEAD INSIDE: BUILD SCENES READY: " + scenes.Count
-        );
+        Debug.Log("DEAD INSIDE: BUILD SCENES READY: 2");
     }
 
     public void OnPreprocessBuild(BuildReport report)
@@ -72,7 +61,9 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
         EnsureBuildScenes();
 
         if (EditorBuildSettings.scenes == null ||
-            EditorBuildSettings.scenes.Length != 2)
+            EditorBuildSettings.scenes.Length != 2 ||
+            !EditorBuildSettings.scenes[0].enabled ||
+            !EditorBuildSettings.scenes[1].enabled)
         {
             throw new BuildFailedException(
                 "DEAD INSIDE: MainMenu and StageOne are required."
