@@ -16,18 +16,43 @@ public static class DIProjectSetup {
         Color armor=new Color(.055f,.065f,.085f), cloth=castiel?new Color(.55f,.055f,.07f):new Color(.06f,.22f,.48f), hair=new Color(.025f,.02f,.025f);
         GameObject Make(string n,Vector3 pos,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube){var o=GameObject.CreatePrimitive(type);o.name=n;o.transform.SetParent(root);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material.color=color;var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);return o;}
         GameObject MakeOn(Transform parent,string n,Vector3 pos,Vector3 scale,Color color){var o=GameObject.CreatePrimitive(PrimitiveType.Cube);o.name=n;o.transform.SetParent(parent,false);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material.color=color;var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);return o;}
-        Make("Human head",new Vector3(0,.92f,.02f),new Vector3(.42f,.48f,.4f),new Color(.68f,.52f,.42f),PrimitiveType.Sphere);
+        Color skin=new Color(.68f,.52f,.42f);
+        Make("Human head",new Vector3(0,.92f,.02f),new Vector3(.42f,.48f,.4f),skin,PrimitiveType.Sphere);
         Make("Black hair",new Vector3(0,1.16f,-.04f),new Vector3(.46f,.25f,.44f),hair,PrimitiveType.Sphere);
-        if(castiel){Make("Long tied hair",new Vector3(0,.92f,-.28f),new Vector3(.18f,.65f,.18f),hair);Make("Red scarf",new Vector3(0,.62f,-.05f),new Vector3(.72f,.18f,.34f),cloth);}
-        else Make("Blue scarf",new Vector3(0,.62f,-.05f),new Vector3(.68f,.16f,.3f),cloth);
+        Make("Hair Fringe",new Vector3(0,1.105f,.17f),new Vector3(.34f,.14f,.18f),hair,PrimitiveType.Sphere);
+        Make("Left Ear",new Vector3(-.205f,.92f,.025f),new Vector3(.09f,.13f,.10f),skin,PrimitiveType.Sphere);
+        Make("Right Ear",new Vector3(.205f,.92f,.025f),new Vector3(.09f,.13f,.10f),skin,PrimitiveType.Sphere);
+        Color eyeWhite=new Color(.88f,.85f,.78f);
+        Color pupil=new Color(.025f,.022f,.025f);
+        Make("Left Eye",new Vector3(-.092f,.99f,.207f),new Vector3(.075f,.064f,.035f),eyeWhite,PrimitiveType.Sphere);
+        Make("Right Eye",new Vector3(.092f,.99f,.207f),new Vector3(.075f,.064f,.035f),eyeWhite,PrimitiveType.Sphere);
+        Make("Left Pupil",new Vector3(-.092f,.99f,.235f),new Vector3(.027f,.046f,.018f),pupil,PrimitiveType.Sphere);
+        Make("Right Pupil",new Vector3(.092f,.99f,.235f),new Vector3(.027f,.046f,.018f),pupil,PrimitiveType.Sphere);
+        Make("Left Eyebrow",new Vector3(-.092f,1.075f,.218f),new Vector3(.105f,.025f,.035f),hair);
+        Make("Right Eyebrow",new Vector3(.092f,1.075f,.218f),new Vector3(.105f,.025f,.035f),hair);
+        Make("Nose",new Vector3(0,.91f,.245f),new Vector3(.065f,.095f,.065f),skin,PrimitiveType.Sphere);
+        Make("Mouth",new Vector3(0,.815f,.224f),new Vector3(.09f,.018f,.018f),new Color(.19f,.075f,.07f));
+        if(castiel){
+            Make("Long tied hair",new Vector3(0,.91f,-.30f),new Vector3(.18f,.70f,.18f),hair);
+            Make("Left Loose Hair Strand",new Vector3(-.17f,.75f,-.20f),new Vector3(.09f,.42f,.10f),hair,PrimitiveType.Capsule);
+            Make("Right Loose Hair Strand",new Vector3(.17f,.75f,-.20f),new Vector3(.09f,.42f,.10f),hair,PrimitiveType.Capsule);
+            Make("Hair Tie",new Vector3(0,.72f,-.39f),new Vector3(.19f,.10f,.19f),new Color(.16f,.035f,.035f),PrimitiveType.Sphere);
+            Make("Red Scarf",new Vector3(0,.62f,-.05f),new Vector3(.72f,.18f,.34f),cloth);
+        }
+        else {
+            Make("Blue Scarf",new Vector3(0,.62f,-.05f),new Vector3(.68f,.16f,.3f),cloth);
+            Make("Short Side Hair Left",new Vector3(-.19f,1.02f,-.015f),new Vector3(.10f,.25f,.18f),hair,PrimitiveType.Sphere);
+            Make("Short Side Hair Right",new Vector3(.19f,1.02f,-.015f),new Vector3(.10f,.25f,.18f),hair,PrimitiveType.Sphere);
+        }
         Make("Black chest armor",new Vector3(0,.38f,.02f),new Vector3(.78f,.62f,.48f),armor);
         Make("Lower Torso Armor",new Vector3(0,-.12f,.015f),new Vector3(.66f,.30f,.43f),armor);
-        Make("Left shoulder armor",new Vector3(-.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
-        Make("Right shoulder armor",new Vector3(.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
+        Make("Left shoulder armor",new Vector3(-.48f,.55f,0),new Vector3(.34f,.30f,.38f),armor,PrimitiveType.Sphere);
+        Make("Right shoulder armor",new Vector3(.48f,.55f,0),new Vector3(.34f,.30f,.38f),armor,PrimitiveType.Sphere);
         // Layered torso and arm silhouette; deliberately primitive until rigged character assets are imported.
         Make("Leather Waist Belt",new Vector3(0,.08f,.015f),new Vector3(.72f,.16f,.49f),new Color(.12f,.075f,.045f));
         Make("Iron Belt Buckle",new Vector3(0,.08f,.27f),new Vector3(.16f,.14f,.045f),new Color(.34f,.31f,.25f));
         Make("Diagonal Chest Strap",new Vector3(-.08f,.39f,.265f),new Vector3(.12f,.66f,.055f),new Color(.14f,.095f,.065f));
+        Make("Brotherhood Chest Crest",new Vector3(0,.40f,.285f),new Vector3(.14f,.20f,.055f),castiel?new Color(.62f,.12f,.09f):new Color(.12f,.34f,.68f),PrimitiveType.Sphere);
         var leftArmPivot=new GameObject("Left Arm Pivot");leftArmPivot.transform.SetParent(root,false);leftArmPivot.transform.localPosition=new Vector3(-.48f,.55f,0);
         MakeOn(leftArmPivot.transform,"Left Upper Arm",new Vector3(0,-.2f,0),new Vector3(.22f,.48f,.24f),armor);
         MakeOn(leftArmPivot.transform,"Left Forearm Guard",new Vector3(-.05f,-.53f,.04f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
