@@ -1,25 +1,85 @@
 using UnityEngine;
-public class DIMobileInput : MonoBehaviour {
+
+public class DIMobileInput : MonoBehaviour
+{
     public static Vector2 Move;
     public static bool AttackPressed, PowerPressed, SpecialPressed, DodgePressed, PotionPressed, InteractPressed, ShieldHeld, ShieldToggle;
-    int moveFinger=-1; Vector2 origin;
-    void Update(){
-        Move=Vector2.zero;
-        AttackPressed=PowerPressed=SpecialPressed=DodgePressed=PotionPressed=InteractPressed=false;ShieldHeld=ShieldToggle;
-        for(int i=0;i<Input.touchCount;i++){
-            Touch t=Input.GetTouch(i);
-            if(t.position.x>Screen.width*.76f && t.position.y<Screen.height*.32f) ShieldHeld=true;
-            if(t.position.x<Screen.width*.48f){
-                if(t.phase==TouchPhase.Began && moveFinger==-1){moveFinger=t.fingerId;origin=t.position;}
-                if(t.fingerId==moveFinger){
-                    Move=Vector2.ClampMagnitude((t.position-origin)/85f,1f);
-                    if(t.phase==TouchPhase.Ended||t.phase==TouchPhase.Canceled)moveFinger=-1;
+
+    int moveFinger = -1;
+    Vector2 origin;
+    bool mouseMove;
+
+    void Update()
+    {
+        Move = Vector2.zero;
+        AttackPressed = PowerPressed = SpecialPressed = DodgePressed = PotionPressed = InteractPressed = false;
+        ShieldHeld = ShieldToggle;
+        mouseMove = false;
+
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch t = Input.GetTouch(i);
+
+            // The shield touch zone is on the lower-right side of the screen.
+            if (t.position.x > Screen.width * .76f && t.position.y < Screen.height * .32f)
+                ShieldHeld = true;
+
+            if (t.position.x < Screen.width * .48f)
+            {
+                if (t.phase == TouchPhase.Began && moveFinger == -1)
+                {
+                    moveFinger = t.fingerId;
+                    origin = t.position;
+                }
+
+                if (t.fingerId == moveFinger)
+                {
+                    Move = Vector2.ClampMagnitude((t.position - origin) / 85f, 1f);
+                    if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+                    {
+                        moveFinger = -1;
+                        Move = Vector2.zero;
+                    }
                 }
             }
+            else if (t.fingerId == moveFinger)
+            {
+                moveFinger = -1;
+                Move = Vector2.zero;
+            }
         }
-        if(Input.GetMouseButton(0) && Input.mousePosition.x<Screen.width*.48f){
-            if(origin==Vector2.zero)origin=Input.mousePosition;
-            Move=Vector2.ClampMagnitude(((Vector2)Input.mousePosition-origin)/85f,1f);
-        } else if(Input.touchCount==0) origin=Vector2.zero;
+
+        if (Input.touchCount == 0 && moveFinger != -1)
+            moveFinger = -1;
+
+        if (Input.GetMouseButton(0) && Input.mousePosition.x < Screen.width * .48f)
+        {
+            mouseMove = true;
+            if (origin == Vector2.zero)
+                origin = Input.mousePosition;
+            Move = Vector2.ClampMagnitude(((Vector2)Input.mousePosition - origin) / 85f, 1f);
+        }
+        else if (Input.touchCount == 0)
+        {
+            origin = Vector2.zero;
+        }
+    }
+
+    void OnGUI()
+    {
+        // A simple visible touch-stick guide; it does not allocate textures every frame.
+        if (moveFinger == -1 && !mouseMove)
+            return;
+
+        float radius = 48f;
+        float x = origin.x - radius;
+        float y = Screen.height - origin.y - radius;
+        Color previous = GUI.color;
+        GUI.color = new Color(.8f, .85f, .95f, .28f);
+        GUI.Box(new Rect(x, y, radius * 2f, radius * 2f), "");
+        Vector2 knob = origin + Move * 34f;
+        GUI.color = new Color(.9f, .92f, 1f, .65f);
+        GUI.Box(new Rect(knob.x - 17f, Screen.height - knob.y - 17f, 34f, 34f), "");
+        GUI.color = previous;
     }
 }
