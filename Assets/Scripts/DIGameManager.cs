@@ -3,7 +3,7 @@ using System.Collections;
 public class DIGameManager : MonoBehaviour {
     public int gold=100,potions=3,checkpoint=0,materials=0,kills=0,bossesDefeated=0;
     public DIPlayer player; public DIHealth companionHealth; public string objective="Explore the abandoned village";
-    public bool stageComplete, showDeathScreen; Vector3 startPoint=new Vector3(0,1,0);
+    public bool stageComplete, showDeathScreen; Vector3 startPoint=new Vector3(0,.73f,0);
     void Start(){Load();if(player&&player.health){player.health.OnDeath+=OnPlayerDown;}}
     void Update(){}
     public void Save(){PlayerPrefs.SetInt("DI_Gold",gold);PlayerPrefs.SetInt("DI_Potions",potions);PlayerPrefs.SetInt("DI_Materials",materials);PlayerPrefs.SetInt("DI_Checkpoint",checkpoint);PlayerPrefs.SetInt("DI_Kills",kills);PlayerPrefs.SetInt("DI_Bosses",bossesDefeated);PlayerPrefs.SetInt("DI_Complete",stageComplete?1:0);PlayerPrefs.Save();}
@@ -26,6 +26,6 @@ public class DIGameManager : MonoBehaviour {
     public void SetRegionObjective(string value){if(bossesDefeated<2&&!stageComplete)objective=value;}
     public void TryCompleteStage(){if(bossesDefeated>=2&&!stageComplete){stageComplete=true;objective="Stage One complete. The village is silent.";Save();}}
     void OnPlayerDown(){showDeathScreen=true;objective="YOU DIED";}
-    public void Respawn(){showDeathScreen=false;if(player){player.ResetAfterRespawn();Vector3 pos=startPoint;var cps=FindObjectsOfType<DICheckpoint>();foreach(var c in cps)if(c.index==checkpoint)pos=c.transform.position+Vector3.right*2;var cc=player.GetComponent<CharacterController>();if(cc)cc.enabled=false;player.transform.position=pos;if(cc)cc.enabled=true;}var companion=FindObjectOfType<DIAICompanion>();if(companion)companion.ResetAfterRespawn();objective="Regroup and continue the hunt.";}
+    public void Respawn(){showDeathScreen=false;if(player){player.ResetAfterRespawn();Vector3 pos=startPoint;var cps=FindObjectsOfType<DICheckpoint>();foreach(var c in cps)if(c.index==checkpoint)pos=new Vector3(c.transform.position.x+2f,.73f,c.transform.position.z);var cc=player.GetComponent<CharacterController>();if(cc)cc.enabled=false;player.transform.position=pos;if(cc)cc.enabled=true;}var companion=FindObjectOfType<DIAICompanion>();if(companion)companion.ResetAfterRespawn();objective="Regroup and continue the hunt.";}
     void OnApplicationQuit(){Save();}
 }
