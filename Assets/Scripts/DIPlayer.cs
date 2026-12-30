@@ -59,7 +59,8 @@ public class DIPlayer : MonoBehaviour {
         HashSet<DIEnemy> hit=new HashSet<DIEnemy>();
         foreach(var c in all){var e=c.GetComponentInParent<DIEnemy>();
         if(e&&hit.Add(e)){e.TakeDamage(attackDamage*mult);}}
-        if(hit.Count>0)energy=Mathf.Min(maxEnergy,energy+10f);
+        DISoundManager.Play(DISoundManager.Sound.SwordSwing,power?.9f:.65f);
+        if(hit.Count>0){energy=Mathf.Min(maxEnergy,energy+10f);var cameraRig=FindObjectOfType<DICameraFollow>();if(cameraRig)cameraRig.Shake(.10f,.08f);}
         if(sword && !swordSwinging)StartCoroutine(SwordSwingRoutine(power,comboStep));
     }
 
@@ -83,6 +84,7 @@ public class DIPlayer : MonoBehaviour {
     public bool TryParry(DIEnemy attacker){
         if(!shield||!shield.TryParry())return false;
         energy=Mathf.Min(maxEnergy,energy+15f);
+        DISoundManager.Play(DISoundManager.Sound.Parry);
         if(attacker)attacker.OnParried();
         var rig=FindObjectOfType<DICameraFollow>();
         if(rig)rig.Shake(.16f,.18f);
@@ -91,6 +93,7 @@ public class DIPlayer : MonoBehaviour {
     public void GroundStomp(){if(!StompReady||!health||health.IsDown)return;energy-=stompEnergyCost;stompTimer=stompCooldown;comboStep=0;StartCoroutine(StompRoutine());}
     IEnumerator StompRoutine(){
         stomping=true;
+        DISoundManager.Play(DISoundManager.Sound.GroundStomp);
         if(!stompLeg)stompLeg=transform.Find("Right Leg Pivot");
         if(stompLeg){
             Quaternion rest=stompLeg.localRotation;
