@@ -44,7 +44,7 @@ public class DIPlayer : MonoBehaviour {
     void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=FindCharacterPart("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
         if(!shield)shield=gameObject.AddComponent<DIShield>();
         if(health)health.OnDeath+=PlayDeathAnimation;}
-    void Start(){if(!sword)sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;if(Camera.main)cam=Camera.main.transform;}
+    void Start(){if(!sword)sword=FindCharacterPart("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;if(Camera.main)cam=Camera.main.transform;}
     void Update(){
         if(health && health.IsDown)return;
         attackCooldown-=Time.deltaTime;stompTimer-=Time.deltaTime;dodgeTimer-=Time.deltaTime;comboTimer-=Time.deltaTime;invulnerableTimer-=Time.deltaTime;finisherTimer-=Time.deltaTime;finisherScanTimer-=Time.deltaTime;
@@ -278,7 +278,7 @@ public class DIPlayer : MonoBehaviour {
         if(cc)cc.enabled=false;
 
         Transform head=transform.Find("Human head");
-        Transform sword=transform.Find("Castiel - Iron Greatsword");
+        Transform sword=FindCharacterPart("Castiel - Iron Greatsword");
 
         Quaternion startRotation=transform.rotation;
         Vector3 startPosition=transform.position;
