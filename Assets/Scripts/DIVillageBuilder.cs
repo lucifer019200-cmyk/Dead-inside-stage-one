@@ -48,6 +48,7 @@ public class DIVillageBuilder : MonoBehaviour {
             new Vector3(43,0,-12),new Vector3(-8,0,22),new Vector3(10,0,-18)
         };
         for(int i=0;i<sites.Length;i++) {
+            if(i%2==1) continue; // Keep the extra geometry budget small on low-end phones.
             Vector3 p=sites[i];
             Color stone=new Color(.29f,.28f,.27f);
             Color dark=new Color(.075f,.078f,.09f);
@@ -67,7 +68,7 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Stone Foundation",p+new Vector3(0,.16f,0),new Vector3(8.5f,.32f,7.5f),new Color(.16f,.16f,.18f));
         }
         // Irregular rubble clusters beside roads, rather than evenly spaced decoration.
-        for(int i=0;i<42;i++) {
+        for(int i=0;i<24;i++) {
             float x=Mathf.Sin(i*12.73f)*49f;
             float z=Mathf.Cos(i*7.91f)*49f;
             if(Mathf.Abs(x)<5f && z>-48f && z<48f) continue;
@@ -82,14 +83,14 @@ public class DIVillageBuilder : MonoBehaviour {
         // Castle wall crowns and narrow defensive openings.
         for(int i=0;i<9;i++) {
             float x=72+(i%3)*43f,z=78+(i/3)*42f;
-            for(int j=-2;j<=2;j++) {
+            for(int j=-1;j<=1;j++) {
                 Cube("Castle Battlement",new Vector3(x+j*3.1f,10.7f,z),new Vector3(1.5f,1.2f,2.25f),new Color(.075f,.07f,.095f));
             }
             Cube("Castle Arrow Slit",new Vector3(x,5.8f,z-1.08f),new Vector3(.32f,1.25f,.08f),new Color(.025f,.025f,.035f));
         }
         // Stone edging makes the main village road read more clearly at night.
-        for(int i=0;i<18;i++) {
-            float z=-47+i*5.4f;
+        for(int i=0;i<9;i++) {
+            float z=-45+i*10.8f;
             Cube("Road Edge Stone Left",new Vector3(-3.15f,.04f,z),new Vector3(.38f,.18f,2.1f),new Color(.17f,.17f,.19f));
             Cube("Road Edge Stone Right",new Vector3(3.15f,.04f,z),new Vector3(.38f,.18f,2.1f),new Color(.17f,.17f,.19f));
         }
