@@ -3,6 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.IO;
+using System.Collections.Generic;
 
 public static class DIProjectSetup {
     static bool suppressBuildDialog = false;
@@ -19,18 +20,27 @@ public static class DIProjectSetup {
         Color skin=new Color(.68f,.52f,.42f);
         Color leather=new Color(.12f,.075f,.045f);
         Color steel=new Color(.24f,.27f,.32f);
+        Dictionary<string,Material> characterMaterials=new Dictionary<string,Material>();
+        Material GetMaterial(Color color){
+            string key=ColorUtility.ToHtmlStringRGBA(color);
+            if(characterMaterials.TryGetValue(key,out Material cached))return cached;
+            Shader shader=Shader.Find("Standard");if(!shader)shader=Shader.Find("Diffuse");
+            var material=new Material(shader);material.color=color;
+            if(material.HasProperty("_Glossiness"))material.SetFloat("_Glossiness",.22f);
+            characterMaterials[key]=material;return material;
+        }
 
         GameObject Make(string n,Vector3 pos,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Sphere){
             var o=GameObject.CreatePrimitive(type);
             o.name=n;o.transform.SetParent(root,false);o.transform.localPosition=pos;o.transform.localScale=scale;
-            var r=o.GetComponent<Renderer>();if(r){r.sharedMaterial=new Material(Shader.Find("Standard"));r.sharedMaterial.color=color;r.sharedMaterial.SetFloat("_Glossiness",.22f);}
+            var r=o.GetComponent<Renderer>();if(r)r.sharedMaterial=GetMaterial(color);
             var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);
             return o;
         }
         GameObject MakeOn(Transform parent,string n,Vector3 pos,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Sphere){
             var o=GameObject.CreatePrimitive(type);
             o.name=n;o.transform.SetParent(parent,false);o.transform.localPosition=pos;o.transform.localScale=scale;
-            var r=o.GetComponent<Renderer>();if(r){r.sharedMaterial=new Material(Shader.Find("Standard"));r.sharedMaterial.color=color;r.sharedMaterial.SetFloat("_Glossiness",.22f);}
+            var r=o.GetComponent<Renderer>();if(r)r.sharedMaterial=GetMaterial(color);
             var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);
             return o;
         }
