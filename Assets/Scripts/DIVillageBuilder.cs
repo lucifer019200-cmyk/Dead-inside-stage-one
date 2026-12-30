@@ -370,7 +370,7 @@ public class DIVillageBuilder : MonoBehaviour {
 
     static Texture2D GetWorldNormalTexture() {
         if(worldNormalTexture)return worldNormalTexture;
-        const int size=256;
+        const int size=128;
         float[] heights=new float[size*size];
         for(int y=0;y<size;y++)for(int x=0;x<size;x++){
             float u=(float)x/size,v=(float)y/size;
