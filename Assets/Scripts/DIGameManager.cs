@@ -27,5 +27,6 @@ public class DIGameManager : MonoBehaviour {
     public void TryCompleteStage(){if(bossesDefeated>=2&&!stageComplete){stageComplete=true;objective="Stage One complete. The village is silent.";Save();}}
     void OnPlayerDown(){showDeathScreen=true;objective="YOU DIED";}
     public void Respawn(){showDeathScreen=false;if(player){player.ResetAfterRespawn();Vector3 pos=startPoint;var cps=FindObjectsOfType<DICheckpoint>();foreach(var c in cps)if(c.index==checkpoint)pos=new Vector3(c.transform.position.x+2f,.73f,c.transform.position.z);var cc=player.GetComponent<CharacterController>();if(cc)cc.enabled=false;player.transform.position=pos;if(cc)cc.enabled=true;}var companion=FindObjectOfType<DIAICompanion>();if(companion)companion.ResetAfterRespawn();objective="Regroup and continue the hunt.";}
-    void OnApplicationQuit(){Save();}
+    void OnApplicationPause(bool paused){if(paused){Save();if(DIProgression.I)DIProgression.I.Save();}}
+    void OnApplicationQuit(){Save();if(DIProgression.I)DIProgression.I.Save();}
 }
