@@ -71,9 +71,10 @@ public class DIMainMenu : MonoBehaviour
 
         if (page == Page.Main)
         {
-            if (GUI.Button(new Rect(x + 45, y + 125, w - 90, 55), Text("START", "ابدأ"), button)) { introPage = 0; page = Page.Intro; }
-            if (GUI.Button(new Rect(x + 45, y + 195, w - 90, 48), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
-            if (GUI.Button(new Rect(x + 45, y + 258, w - 90, 45), Text("QUIT", "خروج"), button)) Application.Quit();
+            if (GUI.Button(new Rect(x + 45, y + 115, w - 90, 48), Text("CONTINUE", "مواصلة"), button)) { introPage = 0; page = Page.Intro; }
+            if (GUI.Button(new Rect(x + 45, y + 175, w - 90, 48), Text("NEW GAME", "لعبة جديدة"), button)) StartNewGame();
+            if (GUI.Button(new Rect(x + 45, y + 235, w - 90, 48), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
+            if (GUI.Button(new Rect(x + 45, y + 295, w - 90, 45), Text("QUIT", "خروج"), button)) Application.Quit();
             return;
         }
 
@@ -110,6 +111,20 @@ public class DIMainMenu : MonoBehaviour
             }
             if (GUI.Button(new Rect(x + 45, y + 415, w - 90, 38), Text("BACK TO MENU", "العودة للقائمة"), button)) page = Page.Main;
         }
+    }
+
+    void StartNewGame()
+    {
+        string[] progressKeys = {
+            "DI_Gold", "DI_Potions", "DI_Materials", "DI_Checkpoint",
+            "DI_Kills", "DI_Bosses", "DI_Complete", "DI_Souls",
+            "DI_HPLevel", "DI_PhysicalLevel", "DI_MagicLevel",
+            "DI_SwordLevel", "DI_GroundLevel"
+        };
+        foreach (string key in progressKeys) PlayerPrefs.DeleteKey(key);
+        PlayerPrefs.Save();
+        introPage = 0;
+        page = Page.Intro;
     }
 
     void ChooseLanguage(DILocalization.Language chosen)
