@@ -3,24 +3,132 @@ using UnityEngine.SceneManagement;
 
 public class DIMainMenu : MonoBehaviour
 {
+    enum Page { Language, Main, Settings, Intro }
+    Page page;
+    bool initialized;
+    int introPage;
+    int quality = 0;
+    DILocalization.Language language = DILocalization.Language.English;
+
+    readonly string[] introEnglish = {
+        "The village has fallen silent. Its homes stand broken, and something moves beyond the ruined roads.",
+        "Castiel enters the forgotten village with his younger brother Kayan. Their path leads through the dark forest and the ancient ruins.",
+        "Two guardians remain: the Fallen Knight and the Abyss Lord. Find the truth buried beneath the darkness."
+    };
+    readonly string[] introArabic = {
+        "خيّم الصمت على القرية. البيوت مهدّمة، وشيء ما يتحرّك خلف الطرقات المحطّمة.",
+        "يدخل كاستيال القرية المنسيّة برفقة أخيه الأصغر كايان. طريقهما يمتد عبر الغابة المظلمة والآثار القديمة.",
+        "ما زال حارسان يقفان في الطريق: الفارس الساقط وسيّد الهاوية. اكشف الحقيقة المدفونة تحت الظلام."
+    };
+
+    void Start()
+    {
+        if (PlayerPrefs.GetInt("DI_LanguageChosen", 0) == 1)
+        {
+            language = (DILocalization.Language)PlayerPrefs.GetInt("DI_MenuLanguage", 0);
+            DILocalization.Current = language;
+            page = Page.Main;
+        }
+        else page = Page.Language;
+
+        quality = PlayerPrefs.GetInt("DI_Quality", 0);
+        ApplyQuality();
+        initialized = true;
+    }
+
     void OnGUI()
     {
-        float w = Mathf.Min(420, Screen.width * 0.8f);
-        float x = (Screen.width - w) / 2;
-        float y = Screen.height * 0.3f;
+        if (!initialized) return;
+        float w = Mathf.Min(520, Screen.width * .88f);
+        float h = Mathf.Min(500, Screen.height * .88f);
+        float x = (Screen.width - w) / 2f;
+        float y = (Screen.height - h) / 2f;
+        GUI.Box(new Rect(x, y, w, h), "");
+        GUIStyle title = new GUIStyle(GUI.skin.label) {
+            fontSize = Mathf.Clamp(Screen.width / 18, 26, 44),
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        GUIStyle body = new GUIStyle(GUI.skin.label) {
+            fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true
+        };
+        GUIStyle button = new GUIStyle(GUI.skin.button) {
+            fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
+            fontStyle = FontStyle.Bold,
+            wordWrap = true
+        };
+        GUI.Label(new Rect(x + 12, y + 18, w - 24, 65), "DEAD INSIDE", title);
 
-        GUIStyle title = new GUIStyle(GUI.skin.label);
-        title.fontSize = 42;
-        title.fontStyle = FontStyle.Bold;
-        title.alignment = TextAnchor.MiddleCenter;
+        if (page == Page.Language)
+        {
+            GUI.Label(new Rect(x + 24, y + 105, w - 48, 45), "CHOOSE LANGUAGE  /  اختر اللغة", body);
+            if (GUI.Button(new Rect(x + 40, y + 175, w - 80, 55), "ENGLISH", button)) ChooseLanguage(DILocalization.Language.English);
+            if (GUI.Button(new Rect(x + 40, y + 245, w - 80, 55), "العربية", button)) ChooseLanguage(DILocalization.Language.Arabic);
+            return;
+        }
 
-        GUI.Box(new Rect(x, y, w, 280), "");
-        GUI.Label(new Rect(x, y + 20, w, 70), "DEAD INSIDE", title);
+        if (page == Page.Main)
+        {
+            if (GUI.Button(new Rect(x + 45, y + 125, w - 90, 55), Text("START", "ابدأ"), button)) { introPage = 0; page = Page.Intro; }
+            if (GUI.Button(new Rect(x + 45, y + 195, w - 90, 48), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
+            if (GUI.Button(new Rect(x + 45, y + 258, w - 90, 45), Text("QUIT", "خروج"), button)) Application.Quit();
+            return;
+        }
 
-        if (GUI.Button(new Rect(x + 35, y + 125, w - 70, 55), "START"))
-            SceneManager.LoadScene("StageOne");
+        if (page == Page.Settings)
+        {
+            GUI.Label(new Rect(x + 25, y + 105, w - 50, 42), Text("GRAPHICS QUALITY", "جودة الرسومات"), body);
+            string[] levels = { "LOW", "MEDIUM", "HIGH" };
+            string[] arLevels = { "منخفض", "متوسط", "مرتفع" };
+            for (int i = 0; i < 3; i++)
+            {
+                if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + 165, (w - 80) / 3f, 48),
+                    (language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : ""), button))
+                {
+                    quality = i;
+                    PlayerPrefs.SetInt("DI_Quality", quality);
+                    PlayerPrefs.Save();
+                    ApplyQuality();
+                }
+            }
+            if (GUI.Button(new Rect(x + 45, y + 255, w - 90, 50), Text("BACK", "رجوع"), button)) page = Page.Main;
+            return;
+        }
 
-        if (GUI.Button(new Rect(x + 35, y + 195, w - 70, 45), "QUIT"))
-            Application.Quit();
+        if (page == Page.Intro)
+        {
+            string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
+            GUI.Label(new Rect(x + 28, y + 115, w - 56, 170), lines[introPage], body);
+            GUI.Label(new Rect(x + 20, y + 295, w - 40, 30), (introPage + 1) + " / 3", body);
+            string next = introPage < 2 ? Text("NEXT", "التالي") : Text("ENTER THE VILLAGE", "ادخل القرية");
+            if (GUI.Button(new Rect(x + 45, y + 350, w - 90, 55), next, button))
+            {
+                if (introPage < 2) introPage++;
+                else SceneManager.LoadScene("StageOne");
+            }
+            if (GUI.Button(new Rect(x + 45, y + 415, w - 90, 38), Text("BACK TO MENU", "العودة للقائمة"), button)) page = Page.Main;
+        }
+    }
+
+    void ChooseLanguage(DILocalization.Language chosen)
+    {
+        language = chosen;
+        DILocalization.Current = chosen;
+        PlayerPrefs.SetInt("DI_MenuLanguage", (int)chosen);
+        PlayerPrefs.SetInt("DI_LanguageChosen", 1);
+        PlayerPrefs.Save();
+        page = Page.Main;
+    }
+
+    string Text(string english, string arabic)
+    {
+        return language == DILocalization.Language.Arabic ? arabic : english;
+    }
+
+    void ApplyQuality()
+    {
+        QualitySettings.SetQualityLevel(Mathf.Clamp(quality, 0, 2), true);
     }
 }
