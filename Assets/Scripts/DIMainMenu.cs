@@ -168,8 +168,6 @@ public class DIMainMenu : MonoBehaviour
             QualitySettings.lodBias = .65f;
             QualitySettings.maximumLODLevel = 1;
             QualitySettings.vSyncCount = 0;
-            QualitySettings.anisotropicFiltering=AnisotropicFiltering.Enable;
-            QualitySettings.shadowResolution=ShadowResolution.Medium;
             QualitySettings.anisotropicFiltering=AnisotropicFiltering.Disable;
             QualitySettings.shadowResolution=ShadowResolution.Low;
         }
@@ -182,6 +180,8 @@ public class DIMainMenu : MonoBehaviour
             QualitySettings.lodBias = 1f;
             QualitySettings.maximumLODLevel = 0;
             QualitySettings.vSyncCount = 0;
+            QualitySettings.anisotropicFiltering=AnisotropicFiltering.Enable;
+            QualitySettings.shadowResolution=ShadowResolution.Medium;
         }
         else
         {
