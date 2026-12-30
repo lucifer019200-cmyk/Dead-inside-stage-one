@@ -59,7 +59,11 @@ public static class DIProjectSetup {
             if(characterMaterials.TryGetValue(key,out Material cached))return cached;
             Shader shader=Shader.Find("Standard");if(!shader)shader=Shader.Find("Diffuse");
             var material=new Material(shader);material.color=color;
-            if(material.HasProperty("_Glossiness"))material.SetFloat("_Glossiness",.22f);
+            float brightness=(color.r+color.g+color.b)/3f;
+            float chroma=Mathf.Max(color.r,Mathf.Max(color.g,color.b))-Mathf.Min(color.r,Mathf.Min(color.g,color.b));
+            bool metal=brightness>.18f&&chroma<.16f;
+            if(material.HasProperty("_Metallic"))material.SetFloat("_Metallic",metal?.62f:.035f);
+            if(material.HasProperty("_Glossiness"))material.SetFloat("_Glossiness",metal?.68f:.24f);
             characterMaterials[key]=material;return material;
         }
 
