@@ -157,15 +157,86 @@ public static class DIProjectSetup {
         return sword;
     }
 
+    static GameObject MenuProp(Transform parent,string name,PrimitiveType type,Vector3 position,Vector3 scale,Color color)
+    {
+        var obj=GameObject.CreatePrimitive(type);
+        obj.name=name;
+        obj.transform.SetParent(parent,false);
+        obj.transform.localPosition=position;
+        obj.transform.localScale=scale;
+        var renderer=obj.GetComponent<Renderer>();
+        if(renderer)
+        {
+            var material=new Material(Shader.Find("Standard"));
+            material.color=color;
+            material.SetFloat("_Glossiness",.12f);
+            renderer.sharedMaterial=material;
+        }
+        var collider=obj.GetComponent<Collider>();
+        if(collider)Object.DestroyImmediate(collider);
+        return obj;
+    }
+
     static void CreateMainMenu(){
 
         var menu=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         new GameObject("MAIN MENU").AddComponent<DIMainMenu>();
         new GameObject("DISPLAY SETTINGS").AddComponent<DIAndroidDisplay>();
         new GameObject("ANDROID NARRATOR").AddComponent<DIAndroidNarrator>();
+        new GameObject("MENU AMBIENT AUDIO").AddComponent<DISoundManager>();
+
+        var backdrop=new GameObject("RUINED VILLAGE MENU BACKDROP");
+        Color stone=new Color(.105f,.115f,.14f),wood=new Color(.075f,.052f,.04f);
+        MenuProp(backdrop.transform,"Dark Ground",PrimitiveType.Cube,new Vector3(0,-1.1f,15),new Vector3(42,.8f,44),new Color(.055f,.065f,.08f));
+        for(int side=-1;side<=1;side+=2)
+        {
+            float x=side*8f,z=17f+(side>0?3f:0f);
+            MenuProp(backdrop.transform,"Ruined House Wall",PrimitiveType.Cube,new Vector3(x,1.2f,z),new Vector3(5.4f,4.6f,.5f),stone);
+            MenuProp(backdrop.transform,"Broken Side Wall",PrimitiveType.Cube,new Vector3(x+side*2.45f,.7f,z-1.6f),new Vector3(.45f,3.2f,4.2f),stone);
+            var beam=MenuProp(backdrop.transform,"Collapsed Roof Beam",PrimitiveType.Cube,new Vector3(x-side*.5f,3.7f,z-.5f),new Vector3(6f,.22f,.28f),wood);
+            beam.transform.localRotation=Quaternion.Euler(0,0,side*13f);
+            MenuProp(backdrop.transform,"Dark Window",PrimitiveType.Cube,new Vector3(x,1.9f,z-.27f),new Vector3(1.1f,1.4f,.06f),new Color(.018f,.022f,.032f));
+        }
+        var tree=MenuProp(backdrop.transform,"Old Dead Tree Trunk",PrimitiveType.Cylinder,new Vector3(-3.8f,2.4f,12f),new Vector3(.34f,2.5f,.34f),wood);
+        tree.transform.localRotation=Quaternion.Euler(0,0,-8f);
+        var branchA=MenuProp(backdrop.transform,"Dead Tree Branch A",PrimitiveType.Cube,new Vector3(-4.8f,4.1f,12f),new Vector3(2.5f,.18f,.2f),wood);
+        branchA.transform.localRotation=Quaternion.Euler(0,0,-32f);
+        var branchB=MenuProp(backdrop.transform,"Dead Tree Branch B",PrimitiveType.Cube,new Vector3(-2.8f,4.5f,12.2f),new Vector3(2.2f,.16f,.18f),wood);
+        branchB.transform.localRotation=Quaternion.Euler(0,0,27f);
+        var moon=MenuProp(backdrop.transform,"Pale Moon",PrimitiveType.Sphere,new Vector3(1.5f,8.2f,26f),new Vector3(4.5f,4.5f,.35f),new Color(.58f,.65f,.78f));
+        var moonRenderer=moon.GetComponent<Renderer>();
+        if(moonRenderer && moonRenderer.sharedMaterial.HasProperty("_EmissionColor"))
+        {
+            moonRenderer.sharedMaterial.EnableKeyword("_EMISSION");
+            moonRenderer.sharedMaterial.SetColor("_EmissionColor",new Color(.34f,.42f,.62f)*.7f);
+        }
+        for(int i=0;i<5;i++)
+        {
+            float x=-12f+i*6f;
+            var rubble=MenuProp(backdrop.transform,"Silhouette Rubble",PrimitiveType.Cube,new Vector3(x,-.45f,8f+(i%2)*2f),new Vector3(2.2f,.55f,1.4f),new Color(.09f,.095f,.11f));
+            rubble.transform.localRotation=Quaternion.Euler(0,i*17f,(i%2==0)?8f:-7f);
+        }
+
+        var moonlight=new GameObject("MENU MOONLIGHT");
+        var light=moonlight.AddComponent<Light>();
+        light.type=LightType.Directional;
+        light.intensity=.72f;
+        light.color=new Color(.54f,.63f,.86f);
+        moonlight.transform.rotation=Quaternion.Euler(36f,-28f,0f);
+        RenderSettings.ambientLight=new Color(.12f,.13f,.18f);
+        RenderSettings.fog=true;
+        RenderSettings.fogColor=new Color(.035f,.045f,.07f);
+        RenderSettings.fogMode=FogMode.Linear;
+        RenderSettings.fogStartDistance=16f;
+        RenderSettings.fogEndDistance=42f;
+
         var cam=new GameObject("MENU CAMERA");
         cam.tag="MainCamera";
-        cam.AddComponent<Camera>();
+        cam.transform.position=new Vector3(0,2.2f,-8.5f);
+        cam.transform.rotation=Quaternion.Euler(4f,0f,0f);
+        var menuCamera=cam.AddComponent<Camera>();
+        menuCamera.fieldOfView=54f;
+        menuCamera.farClipPlane=100f;
         cam.AddComponent<AudioListener>();
         EditorSceneManager.SaveScene(menu,"Assets/Scenes/MainMenu.unity");
     }
