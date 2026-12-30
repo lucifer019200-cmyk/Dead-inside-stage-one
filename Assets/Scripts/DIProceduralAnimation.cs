@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm;
-    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest;
     CharacterController controller;
     DIPlayer player;
     DIHealth health;
@@ -16,10 +16,14 @@ public class DIProceduralAnimation : MonoBehaviour
         rightLeg = transform.Find("Right Leg Pivot");
         leftArm = transform.Find("Left Arm Pivot");
         rightArm = transform.Find("Right Arm Pivot");
+        leftElbow = leftArm ? leftArm.Find("Left Elbow Pivot") : null;
+        rightElbow = rightArm ? rightArm.Find("Right Elbow Pivot") : null;
         if (leftLeg) leftLegRest = leftLeg.localRotation;
         if (rightLeg) rightLegRest = rightLeg.localRotation;
         if (leftArm) leftArmRest = leftArm.localRotation;
         if (rightArm) rightArmRest = rightArm.localRotation;
+        if (leftElbow) leftElbowRest = leftElbow.localRotation;
+        if (rightElbow) rightElbowRest = rightElbow.localRotation;
         controller = GetComponent<CharacterController>();
         player = GetComponent<DIPlayer>();
         health = GetComponent<DIHealth>();
@@ -52,5 +56,10 @@ public class DIProceduralAnimation : MonoBehaviour
             leftArm.localRotation, leftArmRest * Quaternion.Euler(-armSwing, 0, 0), 10f * dt);
         if (rightArm) rightArm.localRotation = Quaternion.Slerp(
             rightArm.localRotation, rightArmRest * Quaternion.Euler(armSwing, 0, 0), 10f * dt);
+        float elbowBend = 9f * blend;
+        if (leftElbow) leftElbow.localRotation = Quaternion.Slerp(
+            leftElbow.localRotation, leftElbowRest * Quaternion.Euler(8f + elbowBend + Mathf.Max(0f, -legSwing) * .18f, 0, 0), 9f * dt);
+        if (rightElbow) rightElbow.localRotation = Quaternion.Slerp(
+            rightElbow.localRotation, rightElbowRest * Quaternion.Euler(8f + elbowBend + Mathf.Max(0f, legSwing) * .18f, 0, 0), 9f * dt);
     }
 }
