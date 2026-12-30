@@ -22,7 +22,7 @@ The editor setup script generates the Main Menu and Stage One scenes. The genera
 - Four connected regions: abandoned village, dark forest, ancient ruins and Abyss Castle.
 - Region-based objectives, six checkpoints, pickups, upgrades, two bosses and a shrine stage-exit condition.
 - First-launch English/Arabic choice, a three-page intro, Android system text-to-speech when an installed voice is available, and Low/Medium/High quality presets.
-- Static world geometry uses shared materials and runtime static batching to reduce draw calls on mobile.
+- Static world geometry uses shared, tiled procedural weathering materials and runtime static batching to reduce draw calls on mobile.
 
 ## Controls
 
