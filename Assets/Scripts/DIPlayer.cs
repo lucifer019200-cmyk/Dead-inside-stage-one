@@ -33,10 +33,15 @@ public class DIPlayer : MonoBehaviour {
     Vector3 deathStartPosition, deathStartScale, deathSwordLocalPosition, deathSwordLocalScale;
     Quaternion deathStartRotation, deathHeadRotation, deathSwordLocalRotation;
     bool deathPoseSaved; Vector3 normalScale;
+    Transform FindCharacterPart(string partName){
+        Transform[] parts=GetComponentsInChildren<Transform>(true);
+        for(int i=0;i<parts.Length;i++)if(parts[i].name==partName)return parts[i];
+        return null;
+    }
     public bool StompReady => stompTimer<=0 && energy>=stompEnergyCost;
     public bool CanFinisher => finisherTarget && !finisherTarget.IsDead && finisherTarget.health<=finisherTarget.maxHealth*.25f && Vector3.Distance(transform.position,finisherTarget.transform.position)<=3.5f && finisherTimer<=0f && energy>=20f && !finisherBusy;
     public float StompCooldown01 => stompCooldown<=0?0:Mathf.Clamp01(stompTimer/stompCooldown);
-    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
+    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=FindCharacterPart("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
         if(!shield)shield=gameObject.AddComponent<DIShield>();
         if(health)health.OnDeath+=PlayDeathAnimation;}
     void Start(){if(!sword)sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;if(Camera.main)cam=Camera.main.transform;}
