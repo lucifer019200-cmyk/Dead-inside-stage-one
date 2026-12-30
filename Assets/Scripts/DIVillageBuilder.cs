@@ -48,17 +48,20 @@ public class DIVillageBuilder : MonoBehaviour {
         Cube("Dark Forest Ground",new Vector3(112,-.65f,0),new Vector3(110,1,110),new Color(.055f,.09f,.065f));
         Cube("Ancient Ruins Ground",new Vector3(0,-.65f,112),new Vector3(110,1,110),new Color(.19f,.18f,.16f));
         Cube("Abyss Castle Ground",new Vector3(122,-.65f,122),new Vector3(130,1,130),new Color(.065f,.055f,.085f));
-        for(int i=0;i<26;i++){
+        int forestTreeCount=QualitySettings.GetQualityLevel()==0?14:26;
+        for(int i=0;i<forestTreeCount;i++){
             float x=62+(i%7)*15f,z=-48+(i/7)*31f;
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dark Forest Ancient Tree";trunk.transform.position=new Vector3(x,4,z);trunk.transform.localScale=new Vector3(1.1f,4.5f,1.1f);ConfigureStatic(trunk,new Color(.075f,.055f,.045f),Vector2.one);
             var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Dark Forest Canopy";crown.transform.position=new Vector3(x,9,z);crown.transform.localScale=new Vector3(6,7,6);ConfigureStatic(crown,new Color(.035f,.095f,.055f),new Vector2(2.4f,2.4f));Object.Destroy(crown.GetComponent<Collider>());
         }
-        for(int i=0;i<12;i++){
+        int ruinColumnCount=QualitySettings.GetQualityLevel()==0?8:12;
+        for(int i=0;i<ruinColumnCount;i++){
             float x=-42+(i%4)*28f,z=72+(i/4)*35f;
             Cube("Ancient Ruin Column",new Vector3(x,3,z),new Vector3(1.6f,6,1.6f),new Color(.36f,.34f,.29f));
             Cube("Broken Column Capital",new Vector3(x,6.3f,z),new Vector3(2.6f,.7f,2.6f),new Color(.31f,.29f,.25f));
         }
-        for(int i=0;i<9;i++){
+        int castleSegmentCount=QualitySettings.GetQualityLevel()==0?6:9;
+        for(int i=0;i<castleSegmentCount;i++){
             float x=72+(i%3)*43f,z=78+(i/3)*42f;
             Cube("Abyss Castle Wall",new Vector3(x,5,z),new Vector3(18,10,2),new Color(.09f,.085f,.12f));
             Cube("Abyss Castle Tower",new Vector3(x-8,8,z+7),new Vector3(4,16,4),new Color(.12f,.11f,.15f));
@@ -81,8 +84,9 @@ public class DIVillageBuilder : MonoBehaviour {
             new Vector3(-5,0,-42),new Vector3(8,0,43),new Vector3(-43,0,-5),
             new Vector3(43,0,-12),new Vector3(-8,0,22),new Vector3(10,0,-18)
         };
+        bool lowGeometry=QualitySettings.GetQualityLevel()==0;
         for(int i=0;i<sites.Length;i++) {
-            if(i%2==1) continue; // Keep the extra geometry budget small on low-end phones.
+            if(lowGeometry ? i%4!=0 : i%2==1) continue; // Keep the extra geometry budget small on low-end phones.
             Vector3 p=sites[i];
             Color stone=new Color(.29f,.28f,.27f);
             Color dark=new Color(.075f,.078f,.09f);
@@ -102,7 +106,8 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Stone Foundation",p+new Vector3(0,.16f,0),new Vector3(8.5f,.32f,7.5f),new Color(.16f,.16f,.18f));
         }
         // Irregular rubble clusters beside roads, rather than evenly spaced decoration.
-        for(int i=0;i<24;i++) {
+        int rubbleCount=QualitySettings.GetQualityLevel()==0?12:24;
+        for(int i=0;i<rubbleCount;i++) {
             float x=Mathf.Sin(i*12.73f)*49f;
             float z=Mathf.Cos(i*7.91f)*49f;
             if(Mathf.Abs(x)<5f && z>-48f && z<48f) continue;
@@ -115,7 +120,8 @@ public class DIVillageBuilder : MonoBehaviour {
             Object.Destroy(rock.GetComponent<Collider>());
         }
         // Castle wall crowns and narrow defensive openings.
-        for(int i=0;i<9;i++) {
+        int battlementCount=QualitySettings.GetQualityLevel()==0?6:9;
+        for(int i=0;i<battlementCount;i++) {
             float x=72+(i%3)*43f,z=78+(i/3)*42f;
             for(int j=-1;j<=1;j++) {
                 Cube("Castle Battlement",new Vector3(x+j*3.1f,10.7f,z),new Vector3(1.5f,1.2f,2.25f),new Color(.075f,.07f,.095f));
@@ -133,7 +139,8 @@ public class DIVillageBuilder : MonoBehaviour {
     void BuildGround() {
         Cube("Village Ground", new Vector3(0,-.6f,0), new Vector3(110,1,110), new Color(.12f,.13f,.15f));
         // Broken stone path crossing the village.
-        for(int i=0;i<18;i++) {
+        int roadTileCount=QualitySettings.GetQualityLevel()==0?14:18;
+        for(int i=0;i<roadTileCount;i++) {
             float z=-48+i*5.5f;
             Cube("Broken Main Road",new Vector3(0,-.02f,z),new Vector3(5,.12f,4.5f),new Color(.27f,.26f,.25f));
         }
@@ -150,7 +157,8 @@ public class DIVillageBuilder : MonoBehaviour {
             new Vector3(-5,0,-42),new Vector3(8,0,43),new Vector3(-43,0,-5),
             new Vector3(43,0,-12),new Vector3(-8,0,22),new Vector3(10,0,-18)
         };
-        for(int i=0;i<sites.Length;i++) {
+        int houseCount=QualitySettings.GetQualityLevel()==0?8:sites.Length;
+        for(int i=0;i<houseCount;i++) {
             Vector3 p=sites[i];
             Color wall=new Color(.22f+((i%3)*.025f),.22f,.23f);
             // Broken wall sections leave readable doorways and sight lines.
@@ -162,7 +170,8 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Collapsed Roof "+(i+1),p+new Vector3(.5f,3.25f,.4f),new Vector3(8.5f,.32f,3.6f),new Color(.10f,.10f,.12f));
             Cube("Fallen Roof Beam",p+new Vector3(-1.5f,.35f,-.5f),new Vector3(.25f,.35f,6f),new Color(.12f,.085f,.065f));
         }
-        for(int i=0;i<34;i++) {
+        int debrisCount=QualitySettings.GetQualityLevel()==0?18:34;
+        for(int i=0;i<debrisCount;i++) {
             float x=Mathf.Sin(i*17.13f)*47, z=Mathf.Cos(i*9.71f)*47;
             Cube("Debris",new Vector3(x,.25f,z),new Vector3(.6f,.5f,.8f),new Color(.29f,.28f,.27f));
         }
@@ -200,7 +209,8 @@ public class DIVillageBuilder : MonoBehaviour {
 
     void BuildGraveyard() {
         Vector3 center=new Vector3(-39,0,-4);
-        for(int i=0;i<9;i++) {
+        int graveCount=QualitySettings.GetQualityLevel()==0?6:9;
+        for(int i=0;i<graveCount;i++) {
             float x=(i%3)*2.4f-2.4f, z=(i/3)*3.1f-3.1f;
             Cube("Forgotten Grave",center+new Vector3(x,.35f,z),new Vector3(1.15f,.22f,1.9f),new Color(.19f,.20f,.22f));
             Cube("Weathered Headstone",center+new Vector3(x,.95f,z+1.1f),new Vector3(.75f,1.2f,.22f),new Color(.27f,.28f,.30f));
@@ -210,7 +220,8 @@ public class DIVillageBuilder : MonoBehaviour {
 
     void BuildDeadTrees() {
         Vector3[] roots={new Vector3(-46,0,18),new Vector3(46,0,28),new Vector3(-44,0,-31),new Vector3(45,0,-42),new Vector3(13,0,47),new Vector3(-13,0,47)};
-        for(int i=0;i<roots.Length;i++) {
+        int treeCount=QualitySettings.GetQualityLevel()==0?4:roots.Length;
+        for(int i=0;i<treeCount;i++) {
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dead Village Tree";trunk.transform.position=roots[i]+Vector3.up*2.2f;trunk.transform.localScale=new Vector3(.48f,2.3f,.48f);trunk.transform.rotation=Quaternion.Euler(0,0,(i%2==0?8f:-9f));
             ConfigureStatic(trunk,new Color(.13f,.105f,.095f),Vector2.one);
             Cube("Broken Branch",roots[i]+new Vector3(i%2==0?-.9f:1f,3.7f,.1f),new Vector3(2.2f,.22f,.24f),new Color(.13f,.105f,.095f));
