@@ -21,6 +21,7 @@ public static class DIProjectSetup {
         if(castiel){Make("Long tied hair",new Vector3(0,.92f,-.28f),new Vector3(.18f,.65f,.18f),hair);Make("Red scarf",new Vector3(0,.62f,-.05f),new Vector3(.72f,.18f,.34f),cloth);}
         else Make("Blue scarf",new Vector3(0,.62f,-.05f),new Vector3(.68f,.16f,.3f),cloth);
         Make("Black chest armor",new Vector3(0,.38f,.02f),new Vector3(.78f,.62f,.48f),armor);
+        Make("Lower Torso Armor",new Vector3(0,-.12f,.015f),new Vector3(.66f,.30f,.43f),armor);
         Make("Left shoulder armor",new Vector3(-.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
         Make("Right shoulder armor",new Vector3(.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
         // Layered torso and arm silhouette; deliberately primitive until rigged character assets are imported.
@@ -154,10 +155,10 @@ public static class DIProjectSetup {
         player.GetComponent<Renderer>().material.color=new Color(.105f,.12f,.16f);Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         var cc=player.AddComponent<CharacterController>();cc.height=2.05f;cc.radius=.42f;cc.center=new Vector3(0,.36f,0);cc.stepOffset=.35f;cc.slopeLimit=48;
         player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
-        AddHumanDetails(player.transform,true);player.AddComponent<DIProceduralAnimation>();
+        AddHumanDetails(player.transform,true);player.GetComponent<Renderer>().enabled=false;player.AddComponent<DIProceduralAnimation>();
         // Simple readable sword silhouette; replaceable by a rigged model later.
         var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",new Vector3(.58f,.25f,.48f),Quaternion.Euler(12,0,-18),1f);
-        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.AddComponent<DIProceduralAnimation>();
+        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
         var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",new Vector3(.58f,.15f,.48f),Quaternion.Euler(12,0,-18),.84f);
         var cam=new GameObject("MAIN CAMERA");cam.tag="MainCamera";cam.transform.position=new Vector3(0,5,-7);var camera=cam.AddComponent<Camera>();camera.fieldOfView=62;camera.nearClipPlane=.1f;camera.farClipPlane=320;cam.AddComponent<AudioListener>();var follow=cam.AddComponent<DICameraFollow>();follow.target=player.transform;
         var moon=new GameObject("COLD MOONLIGHT");var light=moon.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.72f;light.color=new Color(.55f,.62f,.85f);moon.transform.rotation=Quaternion.Euler(45,-35,0);
