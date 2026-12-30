@@ -11,6 +11,8 @@ public class DIPlayer : MonoBehaviour {
     public float stompEnergyCost=45f, stompCooldown=8f;
     public float groundDamageBonus=0f;
     public bool IsDodging => dodging;
+    public bool IsStomping => stomping;
+    bool stomping;
     DIShield shield;
     Transform stompLeg, sword;
     Quaternion swordRestRotation;
@@ -88,6 +90,7 @@ public class DIPlayer : MonoBehaviour {
     }
     public void GroundStomp(){if(!StompReady||!health||health.IsDown)return;energy-=stompEnergyCost;stompTimer=stompCooldown;comboStep=0;StartCoroutine(StompRoutine());}
     IEnumerator StompRoutine(){
+        stomping=true;
         if(!stompLeg)stompLeg=transform.Find("Right Leg Pivot");
         if(stompLeg){
             Quaternion rest=stompLeg.localRotation;
@@ -106,6 +109,7 @@ public class DIPlayer : MonoBehaviour {
         var rig=FindObjectOfType<DICameraFollow>();
         if(rig)rig.Shake(.25f,.32f);
         FracturePulse(2.8f,24f,7);yield return new WaitForSeconds(.34f);FracturePulse(4.25f,31f,11);
+        stomping=false;
     }
     void FracturePulse(float radius,float damage,int count){
         Vector3 center=transform.position;
@@ -158,6 +162,7 @@ public class DIPlayer : MonoBehaviour {
     void PlayDeathAnimation(){
         if(deathPlaying)return;
         deathPlaying=true;
+        stomping=false;
         StopAllCoroutines();
         StartCoroutine(DeathRoutine());
     }
@@ -214,6 +219,7 @@ public class DIPlayer : MonoBehaviour {
     public void ResetAfterRespawn(){
         potionBusy=false;
         swordSwinging=false;
+        stomping=false;
         StopAllCoroutines();
         if(cc)cc.enabled=false;
         if(deathPoseSaved){
