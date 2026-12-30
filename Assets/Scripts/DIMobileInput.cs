@@ -47,7 +47,7 @@ public class DIMobileInput : MonoBehaviour
             if (t.phase == TouchPhase.Began)
             {
                 // Ignore the lower-left HUD buttons so tapping them never moves Castiel.
-                bool lowerLeftHudTouch = t.position.x <= 165f && t.position.y <= 210f;
+                bool lowerLeftHudTouch = t.position.x <= Mathf.Min(165f, Screen.width * .28f + 12f) && t.position.y <= 210f;
                 if (!lowerLeftHudTouch && t.position.x < Screen.width * .48f && moveFinger == -1)
                 {
                     moveFinger = t.fingerId;
