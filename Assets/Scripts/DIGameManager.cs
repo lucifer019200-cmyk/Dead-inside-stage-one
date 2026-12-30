@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 public class DIGameManager : MonoBehaviour {
     public int gold=100,potions=3,checkpoint=0,materials=0,kills=0,bossesDefeated=0;
     public DIPlayer player; public DIHealth companionHealth; public string objective="Explore the abandoned village";
@@ -11,13 +12,14 @@ public class DIGameManager : MonoBehaviour {
         checkpoint=Mathf.Max(checkpoint,n);
         if(player&&player.health){player.health.Heal(player.health.maxHealth);player.energy=player.maxEnergy;}
         var companion=FindObjectOfType<DIAICompanion>();
-        if(companion&&companion.health){
-            if(companion.IsDown)StartCoroutine(companion.Revive());
-            else companion.health.Heal(companion.health.maxHealth);
-        }
+        if(companion&&companion.health)StartCoroutine(RestoreCompanion(companion));
         Save();
         if(DIProgression.I)DIProgression.I.Save();
         objective="Checkpoint secured. Castiel and Kayan have recovered.";
+    }
+    IEnumerator RestoreCompanion(DIAICompanion companion){
+        if(companion.IsDown)yield return StartCoroutine(companion.Revive());
+        if(companion&&companion.health)companion.health.Heal(companion.health.maxHealth);
     }
     public void BuyPotion(){if(gold>=25){gold-=25;potions++;Save();}}
     public void OnEnemyKilled(DIEnemy enemy){kills++;if(enemy.boss){bossesDefeated++;gold+=150;materials+=3;objective=bossesDefeated>=2?"Return to the shrine — Stage One cleared":"The first guardian has fallen. Find the second.";if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";}else gold+=15;Save();}
