@@ -1,6 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DIEnemy : MonoBehaviour {
+    public static readonly List<DIEnemy> ActiveEnemies=new List<DIEnemy>(64);
+    void OnEnable(){if(!ActiveEnemies.Contains(this))ActiveEnemies.Add(this);}
+    void OnDisable(){ActiveEnemies.Remove(this);}
     public float health=65, maxHealth=65, damage=8, speed=2.2f;
     public bool boss=false; public float activationRadius=18f; public int persistentIndex;
     Transform target, companionTarget, activeTarget; DIHealth targetHealth, companionHealth, activeHealth; DIGameManager gameManager; float timer, slowTimer, slowFactor=1f, staggerTimer, windupTimer;
