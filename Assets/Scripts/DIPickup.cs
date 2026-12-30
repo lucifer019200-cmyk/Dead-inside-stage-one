@@ -9,6 +9,6 @@ public class DIPickup : MonoBehaviour {
         if(kind==Kind.Gold)gm.gold+=amount;
         if(kind==Kind.Potion)gm.potions+=amount;
         if(kind==Kind.Material)gm.materials+=amount;
-        gm.Save(); Destroy(gameObject);
+        gm.Save(); DISoundManager.Play(DISoundManager.Sound.Pickup); Destroy(gameObject);
     }
 }
