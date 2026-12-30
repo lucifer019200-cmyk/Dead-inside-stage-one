@@ -56,6 +56,67 @@ public static class DIProjectSetup {
         MakeOn(leftLegPivot.transform,"Left Leg",new Vector3(0,-.25f,0),new Vector3(.23f,.55f,.25f),armor);
         MakeOn(leftLegPivot.transform,"Left Boot",new Vector3(0,-.51f,.12f),new Vector3(.25f,.14f,.43f),armor);
     }
+
+    static GameObject CreateSword(Transform parent,string objectName,Vector3 localPosition,Quaternion localRotation,float scale)
+    {
+        var sword=new GameObject(objectName);
+        sword.transform.SetParent(parent,false);
+        sword.transform.localPosition=localPosition;
+        sword.transform.localRotation=localRotation;
+        sword.transform.localScale=Vector3.one*scale;
+
+        var bladeMesh=new Mesh();
+        bladeMesh.name=objectName+" Blade Mesh";
+        bladeMesh.vertices=new Vector3[] {
+            new Vector3(-.12f,-.022f,0),new Vector3(0,-.035f,0),
+            new Vector3(.12f,-.022f,0),new Vector3(0,.035f,0),
+            new Vector3(-.075f,-.016f,1.02f),new Vector3(0,-.024f,1.02f),
+            new Vector3(.075f,-.016f,1.02f),new Vector3(0,.024f,1.02f),
+            new Vector3(0,0,1.28f)
+        };
+        bladeMesh.triangles=new int[] {
+            0,1,5,0,5,4, 1,2,6,1,6,5, 2,3,7,2,7,6, 3,0,4,3,4,7,
+            4,5,8,5,6,8,6,7,8,7,4,8,
+            0,3,2,0,2,1
+        };
+        bladeMesh.RecalculateNormals();
+        var filter=sword.AddComponent<MeshFilter>();
+        filter.sharedMesh=bladeMesh;
+        var renderer=sword.AddComponent<MeshRenderer>();
+        var bladeMaterial=new Material(Shader.Find("Standard"));
+        bladeMaterial.color=new Color(.62f,.67f,.74f);
+        bladeMaterial.SetFloat("_Metallic",.78f);
+        bladeMaterial.SetFloat("_Glossiness",.72f);
+        renderer.sharedMaterial=bladeMaterial;
+
+        var guard=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        guard.name="Iron Crossguard";
+        guard.transform.SetParent(sword.transform,false);
+        guard.transform.localPosition=new Vector3(0,0,.045f);
+        guard.transform.localScale=new Vector3(.56f,.075f,.13f);
+        guard.transform.localRotation=Quaternion.Euler(0,0,-4f);
+        guard.GetComponent<Renderer>().material.color=new Color(.24f,.27f,.32f);
+        Object.DestroyImmediate(guard.GetComponent<Collider>());
+
+        var grip=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        grip.name="Leather Sword Grip";
+        grip.transform.SetParent(sword.transform,false);
+        grip.transform.localPosition=new Vector3(0,0,-.17f);
+        grip.transform.localRotation=Quaternion.Euler(90,0,0);
+        grip.transform.localScale=new Vector3(.052f,.13f,.052f);
+        grip.GetComponent<Renderer>().material.color=new Color(.12f,.075f,.05f);
+        Object.DestroyImmediate(grip.GetComponent<Collider>());
+
+        var pommel=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        pommel.name="Iron Pommel";
+        pommel.transform.SetParent(sword.transform,false);
+        pommel.transform.localPosition=new Vector3(0,0,-.31f);
+        pommel.transform.localScale=new Vector3(.13f,.13f,.13f);
+        pommel.GetComponent<Renderer>().material.color=new Color(.31f,.33f,.37f);
+        Object.DestroyImmediate(pommel.GetComponent<Collider>());
+        return sword;
+    }
+
     static void CreateMainMenu(){
 
         var menu=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -81,10 +142,9 @@ public static class DIProjectSetup {
         player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
         AddHumanDetails(player.transform,true);player.AddComponent<DIProceduralAnimation>();
         // Simple readable sword silhouette; replaceable by a rigged model later.
-        var sword=GameObject.CreatePrimitive(PrimitiveType.Cube);sword.name="Castiel - Iron Greatsword";sword.transform.SetParent(player.transform);sword.transform.localPosition=new Vector3(.58f,.25f,.48f);sword.transform.localRotation=Quaternion.Euler(12,0,-18);sword.transform.localScale=new Vector3(.12f,.12f,1.25f);sword.GetComponent<Renderer>().material.color=new Color(.48f,.52f,.58f);Object.DestroyImmediate(sword.GetComponent<Collider>());
-        var grip=GameObject.CreatePrimitive(PrimitiveType.Cube);grip.name="Sword Grip";grip.transform.SetParent(sword.transform);grip.transform.localPosition=new Vector3(0,0,-.52f);grip.transform.localScale=new Vector3(1.5f,1.5f,.22f);grip.GetComponent<Renderer>().material.color=new Color(.16f,.09f,.06f);Object.DestroyImmediate(grip.GetComponent<Collider>());
+        var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",new Vector3(.58f,.25f,.48f),Quaternion.Euler(12,0,-18),1f);
         var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.AddComponent<DIProceduralAnimation>();
-        var kayanSword=GameObject.CreatePrimitive(PrimitiveType.Cube);kayanSword.name="Kayan - Fallen Sword";kayanSword.transform.SetParent(companion.transform);kayanSword.transform.localPosition=new Vector3(.58f,.15f,.48f);kayanSword.transform.localRotation=Quaternion.Euler(12,0,-18);kayanSword.transform.localScale=new Vector3(.09f,.09f,1.05f);kayanSword.GetComponent<Renderer>().material.color=new Color(.55f,.58f,.65f);Object.DestroyImmediate(kayanSword.GetComponent<Collider>());
+        var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",new Vector3(.58f,.15f,.48f),Quaternion.Euler(12,0,-18),.84f);
         var cam=new GameObject("MAIN CAMERA");cam.tag="MainCamera";cam.transform.position=new Vector3(0,5,-7);var camera=cam.AddComponent<Camera>();camera.fieldOfView=62;camera.nearClipPlane=.1f;camera.farClipPlane=320;cam.AddComponent<AudioListener>();var follow=cam.AddComponent<DICameraFollow>();follow.target=player.transform;
         var moon=new GameObject("COLD MOONLIGHT");var light=moon.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.72f;light.color=new Color(.55f,.62f,.85f);moon.transform.rotation=Quaternion.Euler(45,-35,0);
         var gm=manager.GetComponent<DIGameManager>();gm.player=player.GetComponent<DIPlayer>();gm.companionHealth=companion.GetComponent<DIHealth>();
