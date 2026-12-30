@@ -59,7 +59,7 @@ public class DIPlayer : MonoBehaviour {
         HashSet<DIEnemy> hit=new HashSet<DIEnemy>();
         foreach(var c in all){var e=c.GetComponentInParent<DIEnemy>();
         if(e&&hit.Add(e)){e.TakeDamage(attackDamage*mult);}}
-        DISoundManager.Play(DISoundManager.Sound.SwordSwing,power?.9f:.65f);
+        DISoundManager.Play(DISoundManager.Sound.SwordSwing,power ? .9f : .65f);
         if(hit.Count>0){energy=Mathf.Min(maxEnergy,energy+10f);var cameraRig=FindObjectOfType<DICameraFollow>();if(cameraRig)cameraRig.Shake(.10f,.08f);}
         if(sword && !swordSwinging)StartCoroutine(SwordSwingRoutine(power,comboStep));
     }
