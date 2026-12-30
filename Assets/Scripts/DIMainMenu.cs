@@ -130,5 +130,35 @@ public class DIMainMenu : MonoBehaviour
     void ApplyQuality()
     {
         QualitySettings.SetQualityLevel(Mathf.Clamp(quality, 0, 2), true);
+        if (quality == 0)
+        {
+            QualitySettings.shadows = ShadowQuality.Disable;
+            QualitySettings.antiAliasing = 0;
+            QualitySettings.pixelLightCount = 1;
+            QualitySettings.shadowDistance = 0f;
+            QualitySettings.lodBias = .65f;
+            QualitySettings.maximumLODLevel = 1;
+            QualitySettings.vSyncCount = 0;
+        }
+        else if (quality == 1)
+        {
+            QualitySettings.shadows = ShadowQuality.HardOnly;
+            QualitySettings.antiAliasing = 0;
+            QualitySettings.pixelLightCount = 2;
+            QualitySettings.shadowDistance = 25f;
+            QualitySettings.lodBias = 1f;
+            QualitySettings.maximumLODLevel = 0;
+            QualitySettings.vSyncCount = 0;
+        }
+        else
+        {
+            QualitySettings.shadows = ShadowQuality.All;
+            QualitySettings.antiAliasing = 2;
+            QualitySettings.pixelLightCount = 4;
+            QualitySettings.shadowDistance = 45f;
+            QualitySettings.lodBias = 1.35f;
+            QualitySettings.maximumLODLevel = 0;
+            QualitySettings.vSyncCount = 1;
+        }
     }
 }
