@@ -326,6 +326,8 @@ public class DIVillageBuilder : MonoBehaviour {
         if(!shader) return renderer?renderer.sharedMaterial:null;
         var material=new Material(shader);
         material.color=color;
+        material.SetFloat("_Glossiness",.18f);
+        material.SetFloat("_Metallic",0f);
         material.mainTexture=GetWorldSurfaceTexture();
         material.mainTextureScale=tileScale;
         sharedWorldMaterials[key]=material;
