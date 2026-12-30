@@ -283,6 +283,16 @@ public class DIPlayer : MonoBehaviour {
         finisherBusy=false;
         finisherTarget=null;
         stomping=false;
+        attackCooldown=0f;
+        stompTimer=0f;
+        dodgeTimer=0f;
+        comboTimer=0f;
+        comboStep=0;
+        finisherTimer=0f;
+        finisherScanTimer=0f;
+        lastMove=Vector3.zero;
+        if(shield){shield.MobileToggle=false;}
+        if(sword)sword.localRotation=swordRestRotation;
         StopAllCoroutines();
         if(cc)cc.enabled=false;
         if(deathPoseSaved){
