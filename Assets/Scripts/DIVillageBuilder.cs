@@ -251,8 +251,9 @@ public class DIVillageBuilder : MonoBehaviour {
         SpawnEnemy("Village Stalker",new Vector3(40,1,0),50,7,2.8f,false,new Color(.25f,.12f,.16f));
         SpawnEnemy("Ash Guard",new Vector3(-40,1,28),95,11,1.8f,false,new Color(.22f,.24f,.29f));
         SpawnEnemy("Ruin Hound",new Vector3(36,1,-38),42,6,3.8f,false,new Color(.32f,.18f,.12f));
-        SpawnEnemy("Boss - The Fallen Knight",new Vector3(35,1,153),450,18,1.6f,true,new Color(.45f,.08f,.08f));
-        SpawnEnemy("Boss - The Abyss Lord",new Vector3(178,1,145),520,20,1.4f,true,new Color(.12f,.12f,.38f));
+        var progress=FindObjectOfType<DIGameManager>();
+        if(!progress||!progress.fallenKnightDefeated)SpawnEnemy("Boss - The Fallen Knight",new Vector3(35,1,153),450,18,1.6f,true,new Color(.45f,.08f,.08f));
+        if(!progress||!progress.abyssLordDefeated)SpawnEnemy("Boss - The Abyss Lord",new Vector3(178,1,145),520,20,1.4f,true,new Color(.12f,.12f,.38f));
         SpawnEnemy("Forest Stalker",new Vector3(102,1,20),90,11,2.7f,false,new Color(.13f,.20f,.14f));
         SpawnEnemy("Forest Stalker",new Vector3(145,1,32),105,12,2.5f,false,new Color(.13f,.20f,.14f));
         SpawnEnemy("Ruin Sentinel",new Vector3(25,1,120),130,14,1.8f,false,new Color(.28f,.25f,.19f));
