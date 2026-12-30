@@ -22,6 +22,11 @@ public class DIPlayer : MonoBehaviour {
     bool dodging, deathPlaying, finisherBusy; float invulnerableTimer, finisherTimer, finisherScanTimer; Vector3 lastMove;
     DIEnemy finisherTarget;
     readonly Collider[] finisherHits=new Collider[16];
+    readonly Collider[] attackHits=new Collider[48];
+    readonly DIEnemy[] attackEnemies=new DIEnemy[48];
+    static MaterialPropertyBlock crackProperties;
+    static readonly int CrackColorProperty=Shader.PropertyToID("_Color");
+    static readonly int CrackBaseColorProperty=Shader.PropertyToID("_BaseColor");
     Transform deathSword, deathSwordParent, deathHead;
     Vector3 deathStartPosition, deathStartScale, deathSwordLocalPosition, deathSwordLocalScale;
     Quaternion deathStartRotation, deathHeadRotation, deathSwordLocalRotation;
@@ -61,12 +66,22 @@ public class DIPlayer : MonoBehaviour {
         if(power){energy-=35;attackCooldown=.9f;comboStep=0;comboTimer=0;}
         else{comboStep=comboTimer>0?(comboStep%3)+1:1;comboTimer=1.0f;attackCooldown=.34f;}
         float mult=power?2.15f:(comboStep==3?1.7f:comboStep==2?1.18f:1f);
-        var all=Physics.OverlapSphere(transform.position+transform.forward*1.35f,power?attackRange+.6f:attackRange);
-        HashSet<DIEnemy> hit=new HashSet<DIEnemy>();
-        foreach(var c in all){var e=c.GetComponentInParent<DIEnemy>();
-        if(e&&hit.Add(e)){e.TakeDamage(attackDamage*mult);}}
+        int count=Physics.OverlapSphereNonAlloc(transform.position+transform.forward*1.35f,power?attackRange+.6f:attackRange,attackHits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        int uniqueHits=0;
+        for(int i=0;i<count;i++){
+            var collider=attackHits[i];
+            if(!collider)continue;
+            var enemy=collider.GetComponentInParent<DIEnemy>();
+            if(!enemy)continue;
+            bool alreadyHit=false;
+            for(int j=0;j<uniqueHits;j++)if(attackEnemies[j]==enemy){alreadyHit=true;break;}
+            if(alreadyHit||uniqueHits>=attackEnemies.Length)continue;
+            attackEnemies[uniqueHits++]=enemy;
+            enemy.TakeDamage(attackDamage*mult);
+        }
+        for(int i=0;i<uniqueHits;i++)attackEnemies[i]=null;
         DISoundManager.Play(DISoundManager.Sound.SwordSwing,power ? .9f : .65f);
-        if(hit.Count>0){energy=Mathf.Min(maxEnergy,energy+10f);var cameraRig=FindObjectOfType<DICameraFollow>();if(cameraRig)cameraRig.Shake(.10f,.08f);}
+        if(uniqueHits>0){energy=Mathf.Min(maxEnergy,energy+10f);var cameraRig=FindObjectOfType<DICameraFollow>();if(cameraRig)cameraRig.Shake(.10f,.08f);}
         if(sword && !swordSwinging)StartCoroutine(SwordSwingRoutine(power,comboStep));
     }
 
@@ -182,10 +197,11 @@ public class DIPlayer : MonoBehaviour {
         if(col)Destroy(col);
         var r=crack.GetComponent<Renderer>();
         if(r){
-            var properties=new MaterialPropertyBlock();
-            properties.SetColor(Shader.PropertyToID("_Color"),new Color(.045f,.035f,.03f));
-            properties.SetColor(Shader.PropertyToID("_BaseColor"),new Color(.045f,.035f,.03f));
-            r.SetPropertyBlock(properties);
+            if(crackProperties==null)crackProperties=new MaterialPropertyBlock();
+            crackProperties.Clear();
+            crackProperties.SetColor(CrackColorProperty,new Color(.045f,.035f,.03f));
+            crackProperties.SetColor(CrackBaseColorProperty,new Color(.045f,.035f,.03f));
+            r.SetPropertyBlock(crackProperties);
         }
         Destroy(crack,1.15f);
         }
@@ -195,7 +211,7 @@ public class DIPlayer : MonoBehaviour {
     bool potionBusy;
     public void UsePotion(){if(!potionBusy)StartCoroutine(DrinkPotionRoutine());}
     IEnumerator DrinkPotionRoutine(){
-        if(health.IsDown)yield break;
+        if(!health||health.IsDown)yield break;
         var g=FindObjectOfType<DIGameManager>();
         if(!g||g.potions<=0||!health||health.health>=health.maxHealth)yield break;
         potionBusy=true;g.potions--;g.Save();
