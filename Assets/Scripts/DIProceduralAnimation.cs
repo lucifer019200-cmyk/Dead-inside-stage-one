@@ -10,6 +10,7 @@ public class DIProceduralAnimation : MonoBehaviour
     DIHealth health;
     Vector3 previousPosition;
     float phase;
+    readonly List<Mesh> generatedMeshes=new List<Mesh>();
 
     void Start()
     {
@@ -77,10 +78,18 @@ public class DIProceduralAnimation : MonoBehaviour
             Mesh mesh=new Mesh();
             mesh.name=combined.name;
             mesh.CombineMeshes(group.Value.ToArray(),true,true,false);
+            generatedMeshes.Add(mesh);
             combined.AddComponent<MeshFilter>().sharedMesh=mesh;
             combined.AddComponent<MeshRenderer>().sharedMaterial=group.Key;
         }
         for(int i=0;i<originals.Count;i++)Destroy(originals[i]);
+    }
+
+    void OnDestroy()
+    {
+        for(int i=0;i<generatedMeshes.Count;i++)
+            if(generatedMeshes[i])Destroy(generatedMeshes[i]);
+        generatedMeshes.Clear();
     }
 
     void Update()
