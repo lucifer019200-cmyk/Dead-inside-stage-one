@@ -5,6 +5,7 @@ public class DIVillageBuilder : MonoBehaviour {
     static readonly Dictionary<string,Material> sharedWorldMaterials=new Dictionary<string,Material>();
     static readonly Dictionary<string,Material> sharedPartMaterials=new Dictionary<string,Material>();
     static Texture2D worldSurfaceTexture;
+    static Texture2D worldNormalTexture;
     int nextEnemyId;
     int nextPickupId;
     void Start() {
@@ -367,6 +368,33 @@ public class DIVillageBuilder : MonoBehaviour {
         return worldSurfaceTexture;
     }
 
+    static Texture2D GetWorldNormalTexture() {
+        if(worldNormalTexture)return worldNormalTexture;
+        const int size=256;
+        float[] heights=new float[size*size];
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            float u=(float)x/size,v=(float)y/size;
+            heights[y*size+x]=TileNoise(u,v,4f)*.38f+TileNoise(u,v,17f)*.22f+TileNoise(u,v,73f)*.12f+Mathf.Abs(TileNoise(u,v,23f)-.5f)*.28f;
+        }
+        worldNormalTexture=new Texture2D(size,size,TextureFormat.RGBA32,true,true);
+        worldNormalTexture.name="DEAD INSIDE - Weathered Stone Normal";
+        worldNormalTexture.wrapMode=TextureWrapMode.Repeat;
+        worldNormalTexture.filterMode=FilterMode.Trilinear;
+        worldNormalTexture.anisoLevel=2;
+        Color[] pixels=new Color[size*size];
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            int left=y*size+(x+size-1)%size;
+            int right=y*size+(x+1)%size;
+            int down=((y+size-1)%size)*size+x;
+            int up=((y+1)%size)*size+x;
+            Vector3 normal=new Vector3((heights[left]-heights[right])*2.4f,1f,(heights[down]-heights[up])*2.4f).normalized;
+            pixels[y*size+x]=new Color(normal.x*.5f+.5f,normal.y*.5f+.5f,normal.z*.5f+.5f,1f);
+        }
+        worldNormalTexture.SetPixels(pixels);
+        worldNormalTexture.Apply(true,true);
+        return worldNormalTexture;
+    }
+
     Material SharedWorldMaterial(Color color, Renderer renderer, Vector2 tileScale) {
         string key=ColorUtility.ToHtmlStringRGBA(color)+"_"+Mathf.RoundToInt(tileScale.x*10f)+"_"+Mathf.RoundToInt(tileScale.y*10f);
         if(sharedWorldMaterials.TryGetValue(key,out Material cached) && cached) return cached;
@@ -380,6 +408,11 @@ public class DIVillageBuilder : MonoBehaviour {
         material.SetFloat("_Metallic",0f);
         material.mainTexture=GetWorldSurfaceTexture();
         material.mainTextureScale=tileScale;
+        if(material.HasProperty("_BumpMap")){
+            material.EnableKeyword("_NORMALMAP");
+            material.SetTexture("_BumpMap",GetWorldNormalTexture());
+            material.SetFloat("_BumpScale",.22f);
+        }
         sharedWorldMaterials[key]=material;
         return material;
     }
@@ -410,6 +443,10 @@ public class DIVillageBuilder : MonoBehaviour {
         if(worldSurfaceTexture) {
             Destroy(worldSurfaceTexture);
             worldSurfaceTexture=null;
+        }
+        if(worldNormalTexture) {
+            Destroy(worldNormalTexture);
+            worldNormalTexture=null;
         }
     }
 
