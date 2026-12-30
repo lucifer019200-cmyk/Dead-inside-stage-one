@@ -213,6 +213,7 @@ public class DIPlayer : MonoBehaviour {
     }
     public void ResetAfterRespawn(){
         potionBusy=false;
+        swordSwinging=false;
         StopAllCoroutines();
         if(cc)cc.enabled=false;
         if(deathPoseSaved){
