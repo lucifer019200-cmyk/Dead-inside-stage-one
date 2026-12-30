@@ -5,7 +5,32 @@ public class DIGameManager : MonoBehaviour {
     public DIPlayer player; public DIHealth companionHealth; public string objective="Explore the abandoned village";
     public bool stageComplete, showDeathScreen; public bool fallenKnightDefeated, abyssLordDefeated; Vector3 startPoint=new Vector3(0,.73f,0);
     void Awake(){Load();}
-    void Start(){if(player&&player.health){player.health.OnDeath+=OnPlayerDown;}if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";else if(fallenKnightDefeated)objective="The first guardian has fallen. Find the second.";}
+    void Start(){
+        if(player&&player.health)player.health.OnDeath+=OnPlayerDown;
+        if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";
+        else if(fallenKnightDefeated)objective="The first guardian has fallen. Find the second.";
+        if(checkpoint>0)StartCoroutine(RestoreSavedCheckpoint());
+    }
+    IEnumerator RestoreSavedCheckpoint(){
+        // Wait until DIVillageBuilder.Start has created the checkpoint objects.
+        yield return null;
+        var savedCheckpoint=FindCheckpoint(checkpoint);
+        if(!savedCheckpoint||!player)yield break;
+        player.ResetAfterRespawn();
+        Vector3 spawn=new Vector3(savedCheckpoint.transform.position.x+2f,.73f,savedCheckpoint.transform.position.z);
+        var controller=player.GetComponent<CharacterController>();
+        if(controller)controller.enabled=false;
+        player.transform.position=spawn;
+        if(controller)controller.enabled=true;
+        var companion=FindObjectOfType<DIAICompanion>();
+        if(companion)companion.ResetAfterRespawn();
+        objective="Resumed at the last secured checkpoint.";
+    }
+    DICheckpoint FindCheckpoint(int index){
+        var checkpoints=FindObjectsOfType<DICheckpoint>();
+        foreach(var cp in checkpoints)if(cp.index==index)return cp;
+        return null;
+    }
     void Update(){}
     public void Save(){PlayerPrefs.SetInt("DI_Gold",gold);PlayerPrefs.SetInt("DI_Potions",potions);PlayerPrefs.SetInt("DI_Materials",materials);PlayerPrefs.SetInt("DI_Checkpoint",checkpoint);PlayerPrefs.SetInt("DI_Kills",kills);PlayerPrefs.SetInt("DI_Bosses",bossesDefeated);PlayerPrefs.SetInt("DI_Complete",stageComplete?1:0);PlayerPrefs.SetInt("DI_FallenKnightDefeated",fallenKnightDefeated?1:0);PlayerPrefs.SetInt("DI_AbyssLordDefeated",abyssLordDefeated?1:0);PlayerPrefs.Save();}
     public void Load(){gold=PlayerPrefs.GetInt("DI_Gold",100);potions=PlayerPrefs.GetInt("DI_Potions",3);materials=PlayerPrefs.GetInt("DI_Materials",0);checkpoint=PlayerPrefs.GetInt("DI_Checkpoint",0);kills=PlayerPrefs.GetInt("DI_Kills",0);bossesDefeated=PlayerPrefs.GetInt("DI_Bosses",0);stageComplete=PlayerPrefs.GetInt("DI_Complete",0)==1;fallenKnightDefeated=PlayerPrefs.GetInt("DI_FallenKnightDefeated",0)==1;abyssLordDefeated=PlayerPrefs.GetInt("DI_AbyssLordDefeated",0)==1;if(bossesDefeated>=2){fallenKnightDefeated=true;abyssLordDefeated=true;}else if(bossesDefeated==1&&!fallenKnightDefeated&&!abyssLordDefeated){fallenKnightDefeated=true;}bossesDefeated=(fallenKnightDefeated?1:0)+(abyssLordDefeated?1:0);}
