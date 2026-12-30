@@ -9,6 +9,28 @@ public class DIMobileInput : MonoBehaviour
     Vector2 origin, lastLookPosition, lastMouseLookPosition;
     bool mouseMove;
 
+    public static void ResetAll()
+    {
+        Move = Vector2.zero;
+        Look = Vector2.zero;
+        AttackPressed = PowerPressed = SpecialPressed = DodgePressed = PotionPressed = InteractPressed = false;
+        ShieldHeld = false;
+        ShieldToggle = false;
+        var inputs = FindObjectsOfType<DIMobileInput>();
+        foreach (var input in inputs)
+        {
+            input.moveFinger = -1;
+            input.lookFinger = -1;
+            input.origin = Vector2.zero;
+            input.lastLookPosition = Vector2.zero;
+            input.lastMouseLookPosition = Vector2.zero;
+            input.mouseMove = false;
+        }
+    }
+
+    void OnApplicationPause(bool paused) { if (paused) ResetAll(); }
+    void OnApplicationFocus(bool focused) { if (!focused) ResetAll(); }
+
     void Update()
     {
         Move = Vector2.zero;
