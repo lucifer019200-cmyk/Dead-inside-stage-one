@@ -32,5 +32,5 @@ public class DIEnemy : MonoBehaviour {
     public void TakeDamage(float n){if(dead)return;health=Mathf.Max(0,health-n);if(body)body.material.color=new Color(1f,.72f,.62f);CancelInvoke(nameof(RestoreColor));Invoke(nameof(RestoreColor),.12f);if(health<=0)Die();}
     void RestoreColor(){if(body&&!dead)body.material.color=baseColor;}
     void Die(){dead=true;var dialogue=GetComponent<DIBossDialogue>();if(dialogue)dialogue.Defeated();if(gameManager)gameManager.OnEnemyKilled(this);if(DIProgression.I)DIProgression.I.AwardSouls(boss?(name.Contains("Fallen")?250:350):name.Contains("Guard")?25:name.Contains("Hound")?10:15);Destroy(gameObject, boss?7.2f:.12f);}
-    void OnGUI(){if(!boss||dead||!target||Vector3.Distance(transform.position,target.position)>activationRadius+8)return;Vector3 p=Camera.main?Camera.main.WorldToScreenPoint(transform.position+Vector3.up*3.4f):Vector3.zero;if(p.z<0)return;float w=180;Rect r=new Rect(p.x-w/2,Screen.height-p.y,w,9);GUI.color=Color.black;GUI.Box(r,GUIContent.none);GUI.color=new Color(.72f,.08f,.1f);GUI.Box(new Rect(r.x+1,r.y+1,(w-2)*Mathf.Clamp01(health/maxHealth),7),GUIContent.none);GUI.color=Color.white;}
+
 }
