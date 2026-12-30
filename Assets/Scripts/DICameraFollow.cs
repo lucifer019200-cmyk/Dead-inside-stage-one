@@ -8,11 +8,21 @@ public class DICameraFollow : MonoBehaviour {
     public float collisionRadius=.22f;
     Vector3 shakeOffset;
     Coroutine shakeRoutine;
+    float orbitYaw, orbitPitch;
+    float previousTargetYaw;
+    bool orbitInitialized;
 
     void LateUpdate(){
         if(!target)return;
         Vector3 focus=target.position+Vector3.up*1.25f;
-        Vector3 desired=target.position+target.TransformDirection(offset);
+        if(!orbitInitialized){orbitYaw=target.eulerAngles.y;previousTargetYaw=orbitYaw;orbitPitch=Mathf.Atan2(offset.y,-offset.z)*Mathf.Rad2Deg;orbitInitialized=true;}
+        float targetYaw=target.eulerAngles.y;
+        orbitYaw+=Mathf.DeltaAngle(previousTargetYaw,targetYaw);
+        previousTargetYaw=targetYaw;
+        Vector2 look=DIMobileInput.Look;
+        orbitYaw+=look.x*.18f;
+        orbitPitch=Mathf.Clamp(orbitPitch-look.y*.16f,18f,58f);
+        Vector3 desired=focus+Quaternion.Euler(orbitPitch,orbitYaw,0f)*Vector3.back*offset.magnitude;
         Vector3 origin=focus;
         Vector3 toCamera=desired-origin;
         float distance=toCamera.magnitude;
