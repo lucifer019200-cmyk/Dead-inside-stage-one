@@ -128,7 +128,7 @@ public class DIMainMenu : MonoBehaviour
             "DI_Gold", "DI_Potions", "DI_Materials", "DI_Checkpoint",
             "DI_Kills", "DI_Bosses", "DI_Complete", "DI_Souls",
             "DI_HPLevel", "DI_PhysicalLevel", "DI_MagicLevel",
-            "DI_SwordLevel", "DI_GroundLevel", "DI_Started"
+            "DI_SwordLevel", "DI_GroundLevel", "DI_FallenKnightDefeated", "DI_AbyssLordDefeated", "DI_Started"
         };
         foreach (string key in progressKeys) PlayerPrefs.DeleteKey(key);
         PlayerPrefs.Save();
