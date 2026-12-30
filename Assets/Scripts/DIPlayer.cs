@@ -59,6 +59,14 @@ public class DIPlayer : MonoBehaviour {
     public void Dodge(){if(dodgeTimer>0||dodging||!cc)return;StartCoroutine(DodgeRoutine());}
     IEnumerator DodgeRoutine(){dodging=true;dodgeTimer=dodgeCooldown;invulnerableTimer=.42f;Vector3 dir=lastMove.sqrMagnitude>.01f?lastMove:transform.forward;float t=0;while(t<.22f){cc.Move(dir.normalized*(dodgeDistance/.22f)*Time.deltaTime);t+=Time.deltaTime;yield return null;}dodging=false;}
     public bool IsInvulnerable(){return invulnerableTimer>0;}
+    public bool TryParry(DIEnemy attacker){
+        if(!shield||!shield.TryParry())return false;
+        energy=Mathf.Min(maxEnergy,energy+15f);
+        if(attacker)attacker.OnParried();
+        var rig=FindObjectOfType<DICameraFollow>();
+        if(rig)rig.Shake(.16f,.18f);
+        return true;
+    }
     public void GroundStomp(){if(!StompReady||!health||health.IsDown)return;energy-=stompEnergyCost;stompTimer=stompCooldown;comboStep=0;StartCoroutine(StompRoutine());}
     IEnumerator StompRoutine(){
         Vector3 s=transform.localScale;transform.localScale=new Vector3(s.x,s.y*.78f,s.z);
