@@ -7,7 +7,8 @@ public class DIGameManager : MonoBehaviour {
     void Awake(){Load();}
     void Start(){
         if(player&&player.health)player.health.OnDeath+=OnPlayerDown;
-        if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";
+        if(stageComplete)objective="Stage One complete. The village is silent.";
+        else if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";
         else if(fallenKnightDefeated)objective="The first guardian has fallen. Find the second.";
         if(checkpoint>0)StartCoroutine(RestoreSavedCheckpoint());
     }
