@@ -24,6 +24,8 @@ public class DIPlayer : MonoBehaviour {
     readonly Collider[] finisherHits=new Collider[16];
     readonly Collider[] attackHits=new Collider[48];
     readonly DIEnemy[] attackEnemies=new DIEnemy[48];
+    readonly Collider[] stompHits=new Collider[128];
+    readonly DIEnemy[] stompEnemies=new DIEnemy[64];
     static MaterialPropertyBlock crackProperties;
     static readonly int CrackColorProperty=Shader.PropertyToID("_Color");
     static readonly int CrackBaseColorProperty=Shader.PropertyToID("_BaseColor");
@@ -205,8 +207,22 @@ public class DIPlayer : MonoBehaviour {
         }
         Destroy(crack,1.15f);
         }
-        HashSet<DIEnemy> hit=new HashSet<DIEnemy>();foreach(var c in Physics.OverlapSphere(center,radius)){var e=c.GetComponentInParent<DIEnemy>();
-        if(e&&hit.Add(e))e.ApplyGroundShockwave(damage+groundDamageBonus,3.5f,.42f,.4f);}
+        int hitCount=Physics.OverlapSphereNonAlloc(center,radius,stompHits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        int uniqueCount=0;
+        for(int i=0;i<hitCount;i++){
+            Collider hit=stompHits[i];
+            if(!hit)continue;
+            DIEnemy enemy=hit.GetComponentInParent<DIEnemy>();
+            if(!enemy)continue;
+            bool alreadyHit=false;
+            for(int j=0;j<uniqueCount;j++)if(stompEnemies[j]==enemy){alreadyHit=true;break;}
+            if(!alreadyHit&&uniqueCount<stompEnemies.Length){
+                stompEnemies[uniqueCount++]=enemy;
+                enemy.ApplyGroundShockwave(damage+groundDamageBonus,3.5f,.42f,.4f);
+            }
+            stompHits[i]=null;
+        }
+        for(int i=0;i<uniqueCount;i++)stompEnemies[i]=null;
     }
     bool potionBusy;
     public void UsePotion(){if(!potionBusy)StartCoroutine(DrinkPotionRoutine());}
