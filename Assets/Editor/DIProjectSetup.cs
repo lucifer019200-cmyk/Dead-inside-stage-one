@@ -61,6 +61,7 @@ public static class DIProjectSetup {
         var menu=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         new GameObject("MAIN MENU").AddComponent<DIMainMenu>();
         new GameObject("DISPLAY SETTINGS").AddComponent<DIAndroidDisplay>();
+        new GameObject("ANDROID NARRATOR").AddComponent<DIAndroidNarrator>();
         var cam=new GameObject("MENU CAMERA");
         cam.tag="MainCamera";
         cam.AddComponent<Camera>();
