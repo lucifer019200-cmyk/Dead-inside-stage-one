@@ -23,6 +23,8 @@ public class DIAICompanion : MonoBehaviour
     Quaternion swordLocalRotation;
     Vector3 swordLocalScale;
     DIHealth castielHealth;
+    CharacterController controller;
+    float verticalVelocity=-1.5f;
     string deathLine="";
     float deathLineTimer;
     int lastDeathLine=-1;
@@ -36,6 +38,7 @@ public class DIAICompanion : MonoBehaviour
         }
 
         health = GetComponent<DIHealth>();
+        controller = GetComponent<CharacterController>();
         var castiel = FindObjectOfType<DIPlayer>();
         if(castiel){castielHealth=castiel.GetComponent<DIHealth>();if(castielHealth)castielHealth.OnDeath+=CastielDown;}
         if (!sword)
@@ -89,11 +92,7 @@ public class DIAICompanion : MonoBehaviour
             Vector3 combatPosition = nearest.transform.position +
                 away.normalized * 2.1f + side * 1.1f;
 
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                combatPosition,
-                followSpeed * Time.deltaTime
-            );
+            MoveCompanionTowards(combatPosition);
 
             Vector3 look = nearest.transform.position - transform.position;
             look.y = 0;
@@ -120,13 +119,24 @@ public class DIAICompanion : MonoBehaviour
 
             if (distance > 1.5f)
             {
-                transform.position = Vector3.MoveTowards(
-                    transform.position,
-                    goal,
-                    followSpeed * Time.deltaTime
-                );
+                MoveCompanionTowards(goal);
             }
         }
+    }
+
+    void MoveCompanionTowards(Vector3 destination)
+    {
+        Vector3 delta=destination-transform.position;
+        delta.y=0;
+        Vector3 motion=Vector3.ClampMagnitude(delta,followSpeed*Time.deltaTime);
+        if(controller && controller.enabled)
+        {
+            if(controller.isGrounded) verticalVelocity=-1.5f;
+            else verticalVelocity-=18f*Time.deltaTime;
+            motion.y=verticalVelocity*Time.deltaTime;
+            controller.Move(motion);
+        }
+        else transform.position+=motion;
     }
 
     void GoDown()
@@ -134,6 +144,7 @@ public class DIAICompanion : MonoBehaviour
         if (IsDown) return;
 
         IsDown = true;
+        if(controller) controller.enabled=false;
         downPosition = transform.position;
 
         if (sword)
@@ -224,6 +235,7 @@ public class DIAICompanion : MonoBehaviour
         }
 
         health.Heal(reviveHealth);
+        if(controller){verticalVelocity=-1.5f;controller.enabled=true;}
         IsDown = false;
         IsBusy = false;
         hitTimer = 0;
@@ -248,6 +260,7 @@ public class DIAICompanion : MonoBehaviour
 
     public void ResetAfterRespawn(){
         StopAllCoroutines();
+        if(controller)controller.enabled=false;
         transform.position=player?player.position+player.right*1.5f:downPosition;
         transform.rotation=standingRotation;
         transform.localScale=standingScale;
@@ -258,6 +271,7 @@ public class DIAICompanion : MonoBehaviour
             sword.localScale=swordLocalScale;
         }
         if(health)health.health=health.maxHealth;
+        if(controller){verticalVelocity=-1.5f;controller.enabled=true;}
         IsDown=false;
         IsBusy=false;
         hitTimer=0;
