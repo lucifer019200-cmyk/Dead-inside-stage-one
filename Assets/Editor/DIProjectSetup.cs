@@ -22,6 +22,18 @@ public static class DIProjectSetup {
         Make("Black chest armor",new Vector3(0,.38f,.02f),new Vector3(.78f,.62f,.48f),armor);
         Make("Left shoulder armor",new Vector3(-.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
         Make("Right shoulder armor",new Vector3(.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
+        // Layered torso and arm silhouette; deliberately primitive until rigged character assets are imported.
+        Make("Leather Waist Belt",new Vector3(0,.08f,.015f),new Vector3(.72f,.16f,.49f),new Color(.12f,.075f,.045f));
+        Make("Iron Belt Buckle",new Vector3(0,.08f,.27f),new Vector3(.16f,.14f,.045f),new Color(.34f,.31f,.25f));
+        Make("Diagonal Chest Strap",new Vector3(-.08f,.39f,.265f),new Vector3(.12f,.66f,.055f),new Color(.14f,.095f,.065f));
+        Make("Left Upper Arm",new Vector3(-.57f,.34f,0),new Vector3(.22f,.48f,.24f),armor);
+        Make("Left Forearm Guard",new Vector3(-.62f,.02f,.04f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
+        Make("Left Glove",new Vector3(-.62f,-.19f,.07f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
+        Make("Right Upper Arm",new Vector3(.57f,.34f,0),new Vector3(.22f,.48f,.24f),armor);
+        Make("Right Forearm Guard",new Vector3(.62f,.02f,.12f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
+        Make("Right Glove",new Vector3(.62f,-.19f,.16f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
+        Make("Scarf Tail Left",new Vector3(-.24f,.42f,-.32f),new Vector3(.16f,.52f,.09f),cloth);
+        Make("Scarf Tail Right",new Vector3(.24f,.39f,-.34f),new Vector3(.16f,castiel?.72f:.38f,.09f),cloth);
         var legPivot=new GameObject("Right Leg Pivot");
         legPivot.transform.SetParent(root,false);
         legPivot.transform.localPosition=new Vector3(.22f,-.02f,.02f);
