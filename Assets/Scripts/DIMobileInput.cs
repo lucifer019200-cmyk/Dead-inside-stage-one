@@ -2,16 +2,17 @@ using UnityEngine;
 
 public class DIMobileInput : MonoBehaviour
 {
-    public static Vector2 Move;
+    public static Vector2 Move, Look;
     public static bool AttackPressed, PowerPressed, SpecialPressed, DodgePressed, PotionPressed, InteractPressed, ShieldHeld, ShieldToggle;
 
-    int moveFinger = -1;
-    Vector2 origin;
+    int moveFinger = -1, lookFinger = -1;
+    Vector2 origin, lastLookPosition, lastMouseLookPosition;
     bool mouseMove;
 
     void Update()
     {
         Move = Vector2.zero;
+        Look = Vector2.zero;
         AttackPressed = PowerPressed = SpecialPressed = DodgePressed = PotionPressed = InteractPressed = false;
         ShieldHeld = ShieldToggle;
         mouseMove = false;
@@ -45,8 +46,18 @@ if (t.position.x < Screen.width * .48f)
             }
         }
 
-        if (Input.touchCount == 0 && moveFinger != -1)
-            moveFinger = -1;
+        if (Input.touchCount == 0)
+        {
+            if (moveFinger != -1) moveFinger = -1;
+            if (lookFinger != -1) lookFinger = -1;
+        }
+
+        if (Input.GetMouseButtonDown(1)) lastMouseLookPosition = Input.mousePosition;
+        if (Input.GetMouseButton(1))
+        {
+            Look = (Vector2)Input.mousePosition - lastMouseLookPosition;
+            lastMouseLookPosition = Input.mousePosition;
+        }
 
         if (Input.GetMouseButton(0) && Input.mousePosition.x < Screen.width * .48f)
         {
