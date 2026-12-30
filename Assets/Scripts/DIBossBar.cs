@@ -25,7 +25,6 @@ public class DIBossBar : MonoBehaviour
         for(int i=0;i<enemies.Count;i++)
         {
             var enemy=enemies[i];
-        {
             if (enemy == null || !enemy.boss || enemy.health <= 0) continue;
             float distance=Vector3.Distance(player.transform.position,enemy.transform.position);
             if (distance < nearestDistance)
