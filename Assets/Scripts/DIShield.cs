@@ -6,6 +6,10 @@ public class DIShield : MonoBehaviour
     public bool MobileToggle;
     public float damageReduction = .72f;
     public float energyDrain = 13f;
+    [Header("Timed Parry")]
+    public float parryWindow = .22f;
+    float parryTimer;
+    bool wasRequested;
 
     DIPlayer player;
 
@@ -21,10 +25,14 @@ public class DIShield : MonoBehaviour
             MobileToggle ||
             DIMobileInput.ShieldHeld;
 
-        IsBlocking = wants && player &&
+        bool canBlock = wants && player &&
                 player.health && !player.health.IsDown &&
-                     player.energy > 0 &&
-                     !player.IsDodging;
+                player.energy > 0 && !player.IsDodging;
+
+        if (wants && !wasRequested) parryTimer = parryWindow;
+        else if (parryTimer > 0) parryTimer -= Time.deltaTime;
+        wasRequested = wants;
+        IsBlocking = canBlock;
 
         if (IsBlocking)
         {
@@ -33,6 +41,13 @@ public class DIShield : MonoBehaviour
                 player.energy - energyDrain * Time.deltaTime
             );
         }
+    }
+
+    public bool TryParry()
+    {
+        if (!IsBlocking || parryTimer <= 0f) return false;
+        parryTimer = 0f;
+        return true;
     }
 
     public float ReduceDamage(float damage)
