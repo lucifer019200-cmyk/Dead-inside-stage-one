@@ -83,7 +83,7 @@ public static class DIProjectSetup {
         var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="CASTIEL - PLAYER (TALLER / BROADER)";player.transform.position=new Vector3(0,1,0);player.transform.localScale=new Vector3(1.02f,1.10f,1.02f);
         player.GetComponent<Renderer>().material.color=new Color(.105f,.12f,.16f);Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         var cc=player.AddComponent<CharacterController>();cc.height=2.05f;cc.radius=.42f;cc.center=new Vector3(0,1,0);cc.stepOffset=.35f;cc.slopeLimit=48;
-        player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();player.AddComponent<DIShield>();
+        player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
         AddHumanDetails(player.transform,true);
         // Simple readable sword silhouette; replaceable by a rigged model later.
         var sword=GameObject.CreatePrimitive(PrimitiveType.Cube);sword.name="Castiel - Iron Greatsword";sword.transform.SetParent(player.transform);sword.transform.localPosition=new Vector3(.58f,.25f,.48f);sword.transform.localRotation=Quaternion.Euler(12,0,-18);sword.transform.localScale=new Vector3(.12f,.12f,1.25f);sword.GetComponent<Renderer>().material.color=new Color(.48f,.52f,.58f);Object.DestroyImmediate(sword.GetComponent<Collider>());
