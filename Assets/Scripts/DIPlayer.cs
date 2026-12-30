@@ -27,7 +27,7 @@ public class DIPlayer : MonoBehaviour {
     void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
         if(!shield)shield=gameObject.AddComponent<DIShield>();
         if(health)health.OnDeath+=PlayDeathAnimation;}
-    void Start(){if(Camera.main)cam=Camera.main.transform;}
+    void Start(){if(!sword)sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;if(Camera.main)cam=Camera.main.transform;}
     void Update(){
         if(health && health.IsDown)return;
         attackCooldown-=Time.deltaTime;stompTimer-=Time.deltaTime;dodgeTimer-=Time.deltaTime;comboTimer-=Time.deltaTime;invulnerableTimer-=Time.deltaTime;
