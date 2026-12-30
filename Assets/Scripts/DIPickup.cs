@@ -1,7 +1,9 @@
 using UnityEngine;
 public class DIPickup : MonoBehaviour {
     public enum Kind { Gold, Potion, Material }
-    public Kind kind=Kind.Gold; public int amount=10;
+    public Kind kind=Kind.Gold; public int amount=10; public int persistentIndex; Vector3 basePosition; float phase; Renderer itemRenderer;
+    void Start(){basePosition=transform.position;phase=Random.Range(0f,6.28f);itemRenderer=GetComponent<Renderer>();if(itemRenderer){var mat=itemRenderer.material;if(mat.HasProperty("_EmissionColor")){mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",mat.color*.32f);}}}
+    void Update(){transform.Rotate(0f,55f*Time.deltaTime,0f,Space.World);Vector3 p=basePosition;p.y+=Mathf.Sin(Time.time*2f+phase)*.12f;transform.position=p;}
     void OnTriggerEnter(Collider other){
         if(amount<=0)return;
         if(!other.GetComponent<DIPlayer>())return;
@@ -9,6 +11,6 @@ public class DIPickup : MonoBehaviour {
         if(kind==Kind.Gold)gm.gold+=amount;
         if(kind==Kind.Potion)gm.potions+=amount;
         if(kind==Kind.Material)gm.materials+=amount;
-        gm.Save(); DISoundManager.Play(DISoundManager.Sound.Pickup); Destroy(gameObject);
+        gm.Save();if(persistentIndex>0){PlayerPrefs.SetInt("DI_PickupDefeated_"+persistentIndex,1);PlayerPrefs.Save();}DISoundManager.Play(DISoundManager.Sound.Pickup);Destroy(gameObject);
     }
 }
