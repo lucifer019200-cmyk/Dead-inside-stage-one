@@ -12,6 +12,7 @@ public class DIPlayer : MonoBehaviour {
     public float groundDamageBonus=0f;
     public bool IsDodging => dodging;
     DIShield shield;
+    Transform stompLeg;
     public DIHealth health;
     CharacterController cc; Transform cam; float attackCooldown, stompTimer, dodgeTimer, comboTimer; int comboStep;
     bool dodging, deathPlaying; float invulnerableTimer; Vector3 lastMove;
@@ -21,7 +22,7 @@ public class DIPlayer : MonoBehaviour {
     bool deathPoseSaved; Vector3 normalScale;
     public bool StompReady => stompTimer<=0 && energy>=stompEnergyCost;
     public float StompCooldown01 => stompCooldown<=0?0:Mathf.Clamp01(stompTimer/stompCooldown);
-    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();
+    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");
         if(!shield)shield=gameObject.AddComponent<DIShield>();
         if(health)health.OnDeath+=PlayDeathAnimation;}
     void Start(){if(Camera.main)cam=Camera.main.transform;}
@@ -69,8 +70,21 @@ public class DIPlayer : MonoBehaviour {
     }
     public void GroundStomp(){if(!StompReady||!health||health.IsDown)return;energy-=stompEnergyCost;stompTimer=stompCooldown;comboStep=0;StartCoroutine(StompRoutine());}
     IEnumerator StompRoutine(){
-        Vector3 s=transform.localScale;transform.localScale=new Vector3(s.x,s.y*.78f,s.z);
-        yield return new WaitForSeconds(.18f);transform.localScale=s;
+        if(!stompLeg)stompLeg=transform.Find("Right Leg Pivot");
+        if(stompLeg){
+            Quaternion rest=stompLeg.localRotation;
+            Quaternion lift=rest*Quaternion.Euler(-48f,0f,0f);
+            float t=0;
+            while(t<.16f){t+=Time.deltaTime;stompLeg.localRotation=Quaternion.Slerp(rest,lift,Mathf.Clamp01(t/.16f));yield return null;}
+            t=0;
+            while(t<.10f){t+=Time.deltaTime;stompLeg.localRotation=Quaternion.Slerp(lift,rest,Mathf.Clamp01(t/.10f));yield return null;}
+            stompLeg.localRotation=rest;
+        } else {
+            Vector3 s=transform.localScale;
+            transform.localScale=new Vector3(s.x,s.y*.88f,s.z);
+            yield return new WaitForSeconds(.12f);
+            transform.localScale=s;
+        }
         var rig=FindObjectOfType<DICameraFollow>();
         if(rig)rig.Shake(.25f,.32f);
         FracturePulse(2.8f,24f,7);yield return new WaitForSeconds(.34f);FracturePulse(4.25f,31f,11);
