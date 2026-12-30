@@ -1,24 +1,104 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
-public class DIAtmosphere : MonoBehaviour {
-    void Start(){
-        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight=new Color(.16f,.18f,.24f);
-        RenderSettings.fog=true; RenderSettings.fogColor=new Color(.075f,.085f,.12f); RenderSettings.fogMode=FogMode.Exponential; RenderSettings.fogDensity=.012f;
-        var moon=FindObjectOfType<Light>(); if(moon){moon.intensity=.72f;moon.color=new Color(.55f,.62f,.82f);}
-        for(int i=0;i<7;i++){
-            float a=i*Mathf.PI*2f/7f; Vector3 p=new Vector3(Mathf.Cos(a)*35f,2.2f,Mathf.Sin(a)*35f);
-            var flame=GameObject.CreatePrimitive(PrimitiveType.Sphere);flame.name="Village Ember Lantern";flame.transform.position=p;flame.transform.localScale=Vector3.one*.22f;
-            var col=flame.GetComponent<Collider>();if(col)Destroy(col);
-            var mr=flame.GetComponent<Renderer>();mr.material=new Material(Shader.Find("Standard"));mr.material.color=new Color(1f,.34f,.08f);mr.material.EnableKeyword("_EMISSION");mr.material.SetColor("_EmissionColor",new Color(1f,.18f,.025f)*1.8f);
-            var light=flame.AddComponent<Light>();light.type=LightType.Point;light.range=9;light.intensity=0.55f;light.color=new Color(1f,.32f,.12f);
-            flame.AddComponent<DIFlicker>();
+public class DIAtmosphere : MonoBehaviour
+{
+    [Header("Low-end cinematic atmosphere")]
+    public Color ambientColor = new Color(.105f, .12f, .17f);
+    public Color fogColor = new Color(.045f, .055f, .085f);
+    public float fogDensity = .009f;
+    public float moonIntensity = .82f;
+
+    void Start()
+    {
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = ambientColor;
+        RenderSettings.ambientIntensity = 1f;
+        RenderSettings.fog = true;
+        RenderSettings.fogColor = fogColor;
+        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogDensity = fogDensity;
+
+        // A procedural skybox gives the scene a night-sky gradient without a large texture.
+        if (RenderSettings.skybox == null || RenderSettings.skybox.shader.name.Contains("Default"))
+        {
+            var sky = new Material(Shader.Find("Skybox/Procedural"));
+            if (sky.shader != null)
+            {
+                sky.SetFloat("_SunSize", .015f);
+                sky.SetFloat("_AtmosphereThickness", .55f);
+                sky.SetColor("_SkyTint", new Color(.19f, .22f, .31f));
+                sky.SetColor("_GroundColor", new Color(.055f, .06f, .075f));
+                RenderSettings.skybox = sky;
+            }
         }
+
+        Light moon = null;
+        foreach (Light candidate in FindObjectsOfType<Light>())
+        {
+            if (candidate.type == LightType.Directional) { moon = candidate; break; }
+        }
+        if (moon)
+        {
+            moon.intensity = moonIntensity;
+            moon.color = new Color(.58f, .66f, .88f);
+            moon.shadows = QualitySettings.GetQualityLevel() == 0 ? LightShadows.None : LightShadows.Soft;
+            moon.shadowStrength = .72f;
+            moon.shadowBias = .055f;
+            moon.shadowNormalBias = .35f;
+            RenderSettings.sun = moon;
+        }
+
+        // Small, baked-looking warm light pools; only a few real point lights are used for mobile performance.
+        Vector3[] torchPositions = {
+            new Vector3(-35, 2.4f, -35), new Vector3(35, 2.4f, -24),
+            new Vector3(-38, 2.4f, 22), new Vector3(38, 2.4f, 34),
+            new Vector3(0, 2.4f, -39), new Vector3(112, 2.4f, 0),
+            new Vector3(0, 2.4f, 112), new Vector3(122, 2.4f, 122)
+        };
+        for (int i = 0; i < torchPositions.Length; i++) CreateEmber(torchPositions[i], i);
+    }
+
+    void CreateEmber(Vector3 position, int index)
+    {
+        var ember = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        ember.name = "Warm Ember Torch " + index;
+        ember.transform.position = position;
+        ember.transform.localScale = Vector3.one * .16f;
+        var collider = ember.GetComponent<Collider>();
+        if (collider) Destroy(collider);
+
+        var renderer = ember.GetComponent<Renderer>();
+        var material = new Material(Shader.Find("Standard"));
+        material.color = new Color(1f, .24f, .045f);
+        material.EnableKeyword("_EMISSION");
+        material.SetColor("_EmissionColor", new Color(1f, .11f, .018f) * 1.7f);
+        renderer.sharedMaterial = material;
+
+        var light = ember.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 7.5f;
+        light.intensity = .48f;
+        light.color = new Color(1f, .31f, .12f);
+        light.shadows = LightShadows.None;
+        ember.AddComponent<DIFlicker>();
     }
 }
 
-public class DIFlicker : MonoBehaviour {
-    Light lamp; float seed;
-    void Start(){lamp=GetComponent<Light>();seed=Random.value*20f;}
-    void Update(){if(lamp)lamp.intensity=0.45f+Mathf.PerlinNoise(seed,Time.time*3.2f)*0.25f;}
+public class DIFlicker : MonoBehaviour
+{
+    Light lamp;
+    float seed;
+
+    void Start()
+    {
+        lamp = GetComponent<Light>();
+        seed = Random.value * 20f;
+    }
+
+    void Update()
+    {
+        if (lamp)
+            lamp.intensity = .38f + Mathf.PerlinNoise(seed, Time.time * 2.7f) * .22f;
+    }
 }
