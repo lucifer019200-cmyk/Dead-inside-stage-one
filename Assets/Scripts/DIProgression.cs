@@ -21,5 +21,5 @@ public class DIProgression : MonoBehaviour {
         Save();return true;
     }
     public void Save(){PlayerPrefs.SetInt("DI_Souls",souls);PlayerPrefs.SetInt("DI_HPLevel",hpLevel);PlayerPrefs.SetInt("DI_PhysicalLevel",physicalLevel);PlayerPrefs.SetInt("DI_MagicLevel",magicalLevel);PlayerPrefs.SetInt("DI_SwordLevel",swordLevel);PlayerPrefs.SetInt("DI_GroundLevel",groundSkillLevel);PlayerPrefs.Save();}
-    public void Load(){souls=PlayerPrefs.GetInt("DI_Souls",0);hpLevel=PlayerPrefs.GetInt("DI_HPLevel",0);physicalLevel=PlayerPrefs.GetInt("DI_PhysicalLevel",0);magicalLevel=PlayerPrefs.GetInt("DI_MagicLevel",0);swordLevel=PlayerPrefs.GetInt("DI_SwordLevel",0);groundSkillLevel=PlayerPrefs.GetInt("DI_GroundLevel",0);}
+    public void Load(){souls=Mathf.Max(0,PlayerPrefs.GetInt("DI_Souls",0));hpLevel=Mathf.Clamp(PlayerPrefs.GetInt("DI_HPLevel",0),0,10);physicalLevel=Mathf.Clamp(PlayerPrefs.GetInt("DI_PhysicalLevel",0),0,10);magicalLevel=Mathf.Clamp(PlayerPrefs.GetInt("DI_MagicLevel",0),0,10);swordLevel=Mathf.Clamp(PlayerPrefs.GetInt("DI_SwordLevel",0),0,MaxSwordLevel);groundSkillLevel=Mathf.Clamp(PlayerPrefs.GetInt("DI_GroundLevel",0),0,MaxGroundLevel);}
 }
