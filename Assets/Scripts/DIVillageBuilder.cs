@@ -252,9 +252,10 @@ public class DIVillageBuilder : MonoBehaviour {
         var col=part.GetComponent<Collider>();if(col)Destroy(col);
     }
 
-    void Cube(string n,Vector3 p,Vector3 s,Color c) {
+    GameObject Cube(string n,Vector3 p,Vector3 s,Color c) {
         var o=GameObject.CreatePrimitive(PrimitiveType.Cube);
         o.name=n;o.transform.position=p;o.transform.localScale=s;
         o.GetComponent<Renderer>().material.color=c;
+        return o;
     }
 }
