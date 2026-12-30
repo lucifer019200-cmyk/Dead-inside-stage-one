@@ -19,12 +19,15 @@ public class DIPlayer : MonoBehaviour {
     bool swordSwinging;
     public DIHealth health;
     CharacterController cc; Transform cam; float attackCooldown, stompTimer, dodgeTimer, comboTimer; int comboStep;
-    bool dodging, deathPlaying; float invulnerableTimer; Vector3 lastMove;
+    bool dodging, deathPlaying, finisherBusy; float invulnerableTimer, finisherTimer, finisherScanTimer; Vector3 lastMove;
+    DIEnemy finisherTarget;
+    readonly Collider[] finisherHits=new Collider[16];
     Transform deathSword, deathSwordParent, deathHead;
     Vector3 deathStartPosition, deathStartScale, deathSwordLocalPosition, deathSwordLocalScale;
     Quaternion deathStartRotation, deathHeadRotation, deathSwordLocalRotation;
     bool deathPoseSaved; Vector3 normalScale;
     public bool StompReady => stompTimer<=0 && energy>=stompEnergyCost;
+    public bool CanFinisher => finisherTarget && finisherTimer<=0f && energy>=20f && !finisherBusy;
     public float StompCooldown01 => stompCooldown<=0?0:Mathf.Clamp01(stompTimer/stompCooldown);
     void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
         if(!shield)shield=gameObject.AddComponent<DIShield>();
@@ -32,8 +35,10 @@ public class DIPlayer : MonoBehaviour {
     void Start(){if(!sword)sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;if(Camera.main)cam=Camera.main.transform;}
     void Update(){
         if(health && health.IsDown)return;
-        attackCooldown-=Time.deltaTime;stompTimer-=Time.deltaTime;dodgeTimer-=Time.deltaTime;comboTimer-=Time.deltaTime;invulnerableTimer-=Time.deltaTime;
+        attackCooldown-=Time.deltaTime;stompTimer-=Time.deltaTime;dodgeTimer-=Time.deltaTime;comboTimer-=Time.deltaTime;invulnerableTimer-=Time.deltaTime;finisherTimer-=Time.deltaTime;finisherScanTimer-=Time.deltaTime;
+        if(finisherScanTimer<=0f){RefreshFinisherTarget();finisherScanTimer=.18f;}
         if(comboTimer<=0)comboStep=0;
+        if(finisherBusy){energy=Mathf.Min(maxEnergy,energy+Time.deltaTime*2f);return;}
         if(!cam && Camera.main)cam=Camera.main.transform;
         float h=Input.GetAxisRaw("Horizontal"),v=Input.GetAxisRaw("Vertical");
         if(DIMobileInput.Move.sqrMagnitude>.01f){h=DIMobileInput.Move.x;v=DIMobileInput.Move.y;}
@@ -43,6 +48,7 @@ public class DIPlayer : MonoBehaviour {
         if(move.sqrMagnitude>.01f){lastMove=move;transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(move),turnSpeed*Time.deltaTime);}
         if(!dodging)cc.SimpleMove(move*moveSpeed);
         if(Input.GetKeyDown(KeyCode.LeftShift)||DIMobileInput.DodgePressed)Dodge();
+        if(Input.GetKeyDown(KeyCode.F))TryFinisher();
         if((Input.GetMouseButtonDown(0)&&Input.touchCount==0)||Input.GetKeyDown(KeyCode.J)||DIMobileInput.AttackPressed)Attack(false);
         if(Input.GetKeyDown(KeyCode.K)||DIMobileInput.PowerPressed)Attack(true);
         if(Input.GetKeyDown(KeyCode.L)||DIMobileInput.SpecialPressed)GroundStomp();
@@ -78,6 +84,57 @@ public class DIPlayer : MonoBehaviour {
         sword.localRotation=swordRestRotation;
         swordSwinging=false;
     }
+
+    void RefreshFinisherTarget()
+    {
+        finisherTarget=null;
+        if(finisherTimer>0f || energy<20f || !health || health.IsDown)return;
+        int count=Physics.OverlapSphereNonAlloc(transform.position+transform.forward*.8f,2.9f,finisherHits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float nearest=3.1f;
+        for(int i=0;i<count;i++)
+        {
+            var hit=finisherHits[i];
+            if(!hit)continue;
+            var enemy=hit.GetComponentInParent<DIEnemy>();
+            if(!enemy || enemy.IsDead || enemy.health>enemy.maxHealth*.25f)continue;
+            float distance=Vector3.Distance(transform.position,enemy.transform.position);
+            if(distance<nearest){nearest=distance;finisherTarget=enemy;}
+        }
+    }
+
+    public void TryFinisher()
+    {
+        if(!CanFinisher)return;
+        StartCoroutine(FinisherRoutine(finisherTarget));
+    }
+
+    IEnumerator FinisherRoutine(DIEnemy enemy)
+    {
+        finisherBusy=true;
+        finisherTimer=10f;
+        energy-=20f;
+        attackCooldown=1f;
+        comboStep=0;
+        if(enemy)
+        {
+            Vector3 direction=enemy.transform.position-transform.position;
+            direction.y=0f;
+            if(direction.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(direction);
+        }
+        if(sword && !swordSwinging)StartCoroutine(SwordSwingRoutine(true,3));
+        DISoundManager.Play(DISoundManager.Sound.SwordSwing,1f);
+        yield return new WaitForSeconds(.24f);
+        if(enemy && !enemy.IsDead && Vector3.Distance(transform.position,enemy.transform.position)<3.5f)
+        {
+            enemy.TakeDamage(enemy.health);
+            var rig=FindObjectOfType<DICameraFollow>();
+            if(rig)rig.Shake(.32f,.28f);
+        }
+        yield return new WaitForSeconds(.28f);
+        finisherTarget=null;
+        finisherBusy=false;
+    }
+
     public void Dodge(){if(dodgeTimer>0||dodging||!cc)return;StartCoroutine(DodgeRoutine());}
     IEnumerator DodgeRoutine(){dodging=true;dodgeTimer=dodgeCooldown;invulnerableTimer=.42f;Vector3 dir=lastMove.sqrMagnitude>.01f?lastMove:transform.forward;float t=0;while(t<.22f){cc.Move(dir.normalized*(dodgeDistance/.22f)*Time.deltaTime);t+=Time.deltaTime;yield return null;}dodging=false;}
     public bool IsInvulnerable(){return invulnerableTimer>0;}
@@ -166,6 +223,7 @@ public class DIPlayer : MonoBehaviour {
         if(deathPlaying)return;
         deathPlaying=true;
         stomping=false;
+        finisherBusy=false;
         StopAllCoroutines();
         StartCoroutine(DeathRoutine());
     }
@@ -222,6 +280,8 @@ public class DIPlayer : MonoBehaviour {
     public void ResetAfterRespawn(){
         potionBusy=false;
         swordSwinging=false;
+        finisherBusy=false;
+        finisherTarget=null;
         stomping=false;
         StopAllCoroutines();
         if(cc)cc.enabled=false;
