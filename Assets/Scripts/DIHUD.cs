@@ -13,9 +13,9 @@ public class DIHUD : MonoBehaviour {
         if(gm){GUI.Box(new Rect(Screen.width*.28f,10,Screen.width*.44f,54),DILocalization.Text("OBJECTIVE","الهدف"));GUI.Label(new Rect(Screen.width*.28f+10,34,Screen.width*.44f-20,25),DILocalization.Objective(gm.objective),small);}
         var companion=FindObjectOfType<DIAICompanion>();
         float bw=Mathf.Clamp(Screen.width*.19f,92,142),bh=Mathf.Clamp(Screen.height*.075f,42,58),gap=7;float x=Screen.width-bw-12,y=Screen.height-(bh+gap)*6-14;
-        if(GUI.Button(new Rect(x,y,bw,bh),"SWORD\nCOMBO",button))p.Attack(false);
-        if(GUI.Button(new Rect(x,y+(bh+gap),bw,bh),"HEAVY\n35 ENERGY",button))p.Attack(true);
-        if(GUI.Button(new Rect(x,y+2*(bh+gap),bw,bh),"GROUND STOMP\n"+(p.StompReady?"READY":"CHARGING"),button))p.GroundStomp();
+        if(GUI.Button(new Rect(x,y,bw,bh),DILocalization.Text("SWORD\\nCOMBO","ضربات\\nالسيف"),button))p.Attack(false);
+        if(GUI.Button(new Rect(x,y+(bh+gap),bw,bh),DILocalization.Text("HEAVY\\n35 ENERGY","ضربة ثقيلة\\n35 طاقة"),button))p.Attack(true);
+        if(GUI.Button(new Rect(x,y+2*(bh+gap),bw,bh),DILocalization.Text("GROUND STOMP","ضربة الأرض")+"\\n"+(p.StompReady?DILocalization.Text("READY","جاهزة"):DILocalization.Text("CHARGING","تشحن")),button))p.GroundStomp();
         if(GUI.Button(new Rect(x,y+3*(bh+gap),bw,bh),DILocalization.Text("DASH / DODGE","اندفاع / مراوغة"),button))p.Dodge();
         if(GUI.Button(new Rect(x,y+4*(bh+gap),bw,bh),DILocalization.Shield()+"  (C)",button)){var mobileShield=p.GetComponent<DIShield>();if(mobileShield)mobileShield.MobileToggle=!mobileShield.MobileToggle;}
         if(GUI.Button(new Rect(x,y+5*(bh+gap),bw,bh),DILocalization.Text("POTION","جرعة"),button))p.UsePotion();
@@ -24,7 +24,7 @@ public class DIHUD : MonoBehaviour {
         if(GUI.Button(new Rect(12,Screen.height-154,Mathf.Min(150,Screen.width*.28f),42),DILocalization.Text("LANG: ","اللغة: ")+(DILocalization.Current==DILocalization.Language.Arabic?"العربية":"ENGLISH"),button)){DILocalization.Current=DILocalization.Current==DILocalization.Language.Arabic?DILocalization.Language.English:DILocalization.Language.Arabic;PlayerPrefs.SetInt("DI_MenuLanguage",(int)DILocalization.Current);PlayerPrefs.Save();}
         if(GUI.Button(new Rect(12,Screen.height-54,Mathf.Min(150,Screen.width*.28f),42),DILocalization.Text("BUY POTION  25G","شراء جرعة 25 ذهب"),button)&&gm)gm.BuyPotion();
         if(upgradesOpen)DrawUpgrades(scale);
-        float skillW=Mathf.Clamp(Screen.width*.14f,66,100);for(int i=0;i<3;i++){if(GUI.Button(new Rect(Screen.width*.30f+i*(skillW+5),Screen.height-58,skillW,42),"SKILL "+(i+2)+"\nLOCKED",button)){notice=DILocalization.LockedSkill();noticeTimer=2.4f;}}
+        float skillW=Mathf.Clamp(Screen.width*.14f,66,100);for(int i=0;i<3;i++){if(GUI.Button(new Rect(Screen.width*.30f+i*(skillW+5),Screen.height-58,skillW,42),DILocalization.Text("SKILL ","مهارة ")+(i+2)+"\\n"+DILocalization.Text("LOCKED","مغلقة"),button)){notice=DILocalization.LockedSkill();noticeTimer=2.4f;}}
         if(noticeTimer>0){noticeTimer-=Time.deltaTime;GUI.Box(new Rect(Screen.width*.28f,Screen.height*.72f,Screen.width*.44f,42),notice);}
         var prog=DIProgression.I;if(prog)GUI.Label(new Rect(20,132,panelW-20,20),DILocalization.Text("SOULS  ","الأرواح  ")+prog.souls,body);var sh=p.GetComponent<DIShield>();if(sh&&sh.IsBlocking)GUI.Label(new Rect(Screen.width*.72f,10,150,22),DILocalization.Text("SHIELD ACTIVE","الدرع نشط"),body);
         GUI.Label(new Rect(12,Screen.height-82,240,22),DILocalization.Text("LEFT SIDE: TOUCH + DRAG TO MOVE","اسحب في الجهة اليسرى للتحرك"),small);
