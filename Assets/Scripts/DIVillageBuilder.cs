@@ -4,6 +4,7 @@ public class DIVillageBuilder : MonoBehaviour {
     void Start() {
         BuildGround();
         BuildOtherRegions();
+        BuildRegionTriggers();
         BuildRuins();
         BuildLandmarks();
         BuildCheckpoints();
@@ -13,6 +14,27 @@ public class DIVillageBuilder : MonoBehaviour {
         BuildDeadTrees();
         BuildBarricades();
         BuildEnvironmentalDetails();
+    }
+
+
+    void BuildRegionTriggers() {
+        CreateRegionTrigger("Village Region", new Vector3(0,3,0), new Vector3(108,8,108),
+            "Explore the abandoned village and search for the forest road.");
+        CreateRegionTrigger("Dark Forest Region", new Vector3(112,3,0), new Vector3(108,8,108),
+            "Cross the dark forest and reach the ancient ruins.");
+        CreateRegionTrigger("Ancient Ruins Region", new Vector3(0,3,112), new Vector3(108,8,108),
+            "Search the ancient ruins. The Fallen Knight guards the northern path.");
+        CreateRegionTrigger("Abyss Castle Region", new Vector3(122,3,122), new Vector3(128,8,128),
+            "Enter the Abyss Castle and defeat the Abyss Lord.");
+    }
+
+    void CreateRegionTrigger(string label, Vector3 position, Vector3 size, string objective) {
+        var region = new GameObject(label + " Objective Zone");
+        region.transform.position = position;
+        var trigger = region.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = size;
+        region.AddComponent<DIRegionTrigger>().objective = objective;
     }
 
     void BuildOtherRegions(){
