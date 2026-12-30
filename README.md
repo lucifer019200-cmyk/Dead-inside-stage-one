@@ -30,7 +30,7 @@ The editor setup script generates the Main Menu and Stage One scenes. The genera
 - Middle-right area: drag to rotate the camera.
 - Right-side buttons: sword combo, heavy attack, Ground Stomp, dodge, shield and potion.
 - Pause: top-right button.
-- Keyboard testing: WASD/arrows to move, mouse drag/right mouse to rotate, J/K/L for attacks, Shift to dodge, H for potion and C for shield.
+- Keyboard testing: WASD/arrows to move, mouse drag/right mouse to rotate, J/K/L for attacks, F for a contextual finisher, Shift to dodge, H for potion and C for shield.
 
 ## Art and production limitations
 
