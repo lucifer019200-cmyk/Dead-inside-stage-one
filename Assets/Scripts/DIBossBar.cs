@@ -48,7 +48,7 @@ public class DIBossBar : MonoBehaviour
         float y=Screen.width<600?210f:Mathf.Max(140f,Screen.height*.18f);
         GUI.Box(
             new Rect(x, y, width, 25),
-            currentBoss.name + "  " + Mathf.CeilToInt(currentBoss.health) + " HP"
+            DILocalization.BossName(currentBoss.name) + "  " + Mathf.CeilToInt(currentBoss.health) + " HP"
         );
         GUI.Box(new Rect(x, y+26, width, 8), "");
         GUI.Box(new Rect(x, y+26, width * hp, 8), "");
