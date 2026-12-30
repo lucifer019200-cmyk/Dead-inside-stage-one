@@ -78,7 +78,7 @@ public static class DIProjectSetup {
     public static void Create(){
         if(!Directory.Exists("Assets/Scenes"))Directory.CreateDirectory("Assets/Scenes");
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        var manager=new GameObject("GAME SYSTEMS");manager.AddComponent<DIGameManager>();manager.AddComponent<DIHUD>();manager.AddComponent<DIProgression>();manager.AddComponent<DIAndroidDisplay>();
+        var manager=new GameObject("GAME SYSTEMS");manager.AddComponent<DIGameManager>();manager.AddComponent<DIHUD>();manager.AddComponent<DIBossBar>();manager.AddComponent<DIProgression>();manager.AddComponent<DIAndroidDisplay>();
         var world=new GameObject("THE FORGOTTEN VILLAGE");world.AddComponent<DIVillageBuilder>();world.AddComponent<DIAtmosphere>();
         var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="CASTIEL - PLAYER (TALLER / BROADER)";player.transform.position=new Vector3(0,1,0);player.transform.localScale=new Vector3(1.02f,1.10f,1.02f);
         player.GetComponent<Renderer>().material.color=new Color(.105f,.12f,.16f);Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
