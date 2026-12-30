@@ -154,7 +154,11 @@ public class DIMainMenu : MonoBehaviour
 
     void ApplyQuality()
     {
-        QualitySettings.SetQualityLevel(Mathf.Clamp(quality, 0, 2), true);
+        quality=Mathf.Clamp(quality,0,2);
+        QualitySettings.SetQualityLevel(quality,true);
+        Application.targetFrameRate=quality==0?30:quality==1?45:60;
+        QualitySettings.softParticles=false;
+        QualitySettings.realtimeReflectionProbes=false;
         if (quality == 0)
         {
             QualitySettings.shadows = ShadowQuality.Disable;
@@ -164,6 +168,10 @@ public class DIMainMenu : MonoBehaviour
             QualitySettings.lodBias = .65f;
             QualitySettings.maximumLODLevel = 1;
             QualitySettings.vSyncCount = 0;
+            QualitySettings.anisotropicFiltering=AnisotropicFiltering.Enable;
+            QualitySettings.shadowResolution=ShadowResolution.Medium;
+            QualitySettings.anisotropicFiltering=AnisotropicFiltering.Disable;
+            QualitySettings.shadowResolution=ShadowResolution.Low;
         }
         else if (quality == 1)
         {
@@ -184,6 +192,8 @@ public class DIMainMenu : MonoBehaviour
             QualitySettings.lodBias = 1.35f;
             QualitySettings.maximumLODLevel = 0;
             QualitySettings.vSyncCount = 1;
+            QualitySettings.anisotropicFiltering=AnisotropicFiltering.ForceEnable;
+            QualitySettings.shadowResolution=ShadowResolution.High;
         }
     }
 }
