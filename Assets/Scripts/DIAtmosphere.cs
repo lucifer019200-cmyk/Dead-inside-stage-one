@@ -22,9 +22,10 @@ public class DIAtmosphere : MonoBehaviour
         // A procedural skybox gives the scene a night-sky gradient without a large texture.
         if (RenderSettings.skybox == null || RenderSettings.skybox.shader.name.Contains("Default"))
         {
-            var sky = new Material(Shader.Find("Skybox/Procedural"));
-            if (sky.shader != null)
+            Shader skyShader = Shader.Find("Skybox/Procedural");
+            if (skyShader != null)
             {
+                var sky = new Material(skyShader);
                 sky.SetFloat("_SunSize", .015f);
                 sky.SetFloat("_AtmosphereThickness", .55f);
                 sky.SetColor("_SkyTint", new Color(.19f, .22f, .31f));
