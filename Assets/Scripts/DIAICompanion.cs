@@ -28,6 +28,7 @@ public class DIAICompanion : MonoBehaviour
     string deathLine="";
     float deathLineTimer;
     int lastDeathLine=-1;
+    bool swordSwinging;
 
     void Start()
     {
@@ -110,6 +111,7 @@ public class DIAICompanion : MonoBehaviour
                 Vector3.Distance(transform.position, nearest.transform.position) < 3.2f)
             {
                 nearest.TakeDamage(attackDamage);
+                if(sword && !swordSwinging) StartCoroutine(SwordAttackRoutine());
                 hitTimer = attackInterval;
             }
         }
@@ -122,6 +124,38 @@ public class DIAICompanion : MonoBehaviour
                 MoveCompanionTowards(goal);
             }
         }
+    }
+
+
+    IEnumerator SwordAttackRoutine()
+    {
+        swordSwinging=true;
+        Quaternion rest=swordLocalRotation;
+        Quaternion windup=rest*Quaternion.Euler(-18f,-12f,-28f);
+        Quaternion slash=rest*Quaternion.Euler(72f,14f,42f);
+        float elapsed=0f;
+        while(elapsed<.11f)
+        {
+            elapsed+=Time.deltaTime;
+            sword.localRotation=Quaternion.Slerp(rest,windup,Mathf.Clamp01(elapsed/.11f));
+            yield return null;
+        }
+        elapsed=0f;
+        while(elapsed<.13f)
+        {
+            elapsed+=Time.deltaTime;
+            sword.localRotation=Quaternion.Slerp(windup,slash,Mathf.Clamp01(elapsed/.13f));
+            yield return null;
+        }
+        elapsed=0f;
+        while(elapsed<.12f)
+        {
+            elapsed+=Time.deltaTime;
+            sword.localRotation=Quaternion.Slerp(slash,rest,Mathf.Clamp01(elapsed/.12f));
+            yield return null;
+        }
+        sword.localRotation=rest;
+        swordSwinging=false;
     }
 
     void MoveCompanionTowards(Vector3 destination)
@@ -260,6 +294,7 @@ public class DIAICompanion : MonoBehaviour
 
     public void ResetAfterRespawn(){
         StopAllCoroutines();
+        swordSwinging=false;
         if(controller)controller.enabled=false;
         transform.position=player?player.position+player.right*1.5f:downPosition;
         if(player){Vector3 grounded=transform.position;grounded.y=.58f;transform.position=grounded;}
