@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class DIEnemy : MonoBehaviour {
     public float health=65, maxHealth=65, damage=8, speed=2.2f;
-    public bool boss=false; public float activationRadius=18f;
+    public bool boss=false; public float activationRadius=18f; public int persistentIndex;
     Transform target, companionTarget, activeTarget; DIHealth targetHealth, companionHealth, activeHealth; DIGameManager gameManager; float timer, slowTimer, slowFactor=1f, staggerTimer, windupTimer;
     bool dead, windingUp, enraged; Renderer body; Color baseColor; Vector3 home;
     public bool IsDead=>dead;
@@ -31,6 +31,6 @@ public class DIEnemy : MonoBehaviour {
     public void ApplyGroundShockwave(float amount,float slowSeconds,float factor,float staggerSeconds){if(dead)return;TakeDamage(amount);if(dead)return;slowTimer=Mathf.Max(slowTimer,slowSeconds);slowFactor=Mathf.Min(slowFactor,factor);staggerTimer=Mathf.Max(staggerTimer,staggerSeconds);}
     public void TakeDamage(float n){if(dead)return;DISoundManager.Play(DISoundManager.Sound.Impact,.7f);health=Mathf.Max(0,health-n);if(body)body.material.color=new Color(1f,.72f,.62f);CancelInvoke(nameof(RestoreColor));Invoke(nameof(RestoreColor),.12f);if(health<=0)Die();}
     void RestoreColor(){if(body&&!dead)body.material.color=baseColor;}
-    void Die(){dead=true;var dialogue=GetComponent<DIBossDialogue>();if(dialogue)dialogue.Defeated();if(gameManager)gameManager.OnEnemyKilled(this);if(DIProgression.I)DIProgression.I.AwardSouls(boss?(name.Contains("Fallen")?250:350):name.Contains("Guard")?25:name.Contains("Hound")?10:15);Destroy(gameObject, boss?7.2f:.12f);}
+    void Die(){dead=true;var dialogue=GetComponent<DIBossDialogue>();if(dialogue)dialogue.Defeated();if(gameManager)gameManager.OnEnemyKilled(this);if(persistentIndex>0){PlayerPrefs.SetInt("DI_EnemyDefeated_"+persistentIndex,1);PlayerPrefs.Save();}if(DIProgression.I)DIProgression.I.AwardSouls(boss?(name.Contains("Fallen")?250:350):name.Contains("Guard")?25:name.Contains("Hound")?10:15);Destroy(gameObject, boss?7.2f:.12f);}
 
 }
