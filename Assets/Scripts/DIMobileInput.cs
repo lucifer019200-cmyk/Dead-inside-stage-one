@@ -46,7 +46,9 @@ public class DIMobileInput : MonoBehaviour
             // Left half: movement stick. Right-center: camera orbit.
             if (t.phase == TouchPhase.Began)
             {
-                if (t.position.x < Screen.width * .48f && moveFinger == -1)
+                // Ignore the lower-left HUD buttons so tapping them never moves Castiel.
+                bool lowerLeftHudTouch = t.position.x <= 165f && t.position.y <= 210f;
+                if (!lowerLeftHudTouch && t.position.x < Screen.width * .48f && moveFinger == -1)
                 {
                     moveFinger = t.fingerId;
                     origin = t.position;
