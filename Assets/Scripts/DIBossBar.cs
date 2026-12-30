@@ -17,15 +17,19 @@ public class DIBossBar : MonoBehaviour
 
         nextScan = Time.time + 0.5f;
         currentBoss = null;
+        if (!player) player=FindObjectOfType<DIPlayer>();
+        if (!player) return;
 
+        float nearestDistance=float.MaxValue;
         var enemies = FindObjectsOfType<DIEnemy>();
-
         foreach (var enemy in enemies)
         {
-            if (enemy != null && enemy.boss && enemy.health > 0)
+            if (enemy == null || !enemy.boss || enemy.health <= 0) continue;
+            float distance=Vector3.Distance(player.transform.position,enemy.transform.position);
+            if (distance < nearestDistance)
             {
-                currentBoss = enemy;
-                break;
+                nearestDistance=distance;
+                currentBoss=enemy;
             }
         }
     }
