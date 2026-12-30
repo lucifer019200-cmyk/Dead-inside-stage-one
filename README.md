@@ -1,38 +1,46 @@
-# DEAD INSIDE — Stage One Prototype
+# DEAD INSIDE — Stage One
 
-This repository currently contains the Unity C# gameplay prototype and reference images. It is **not a finished game or a ready-to-install APK**.
+This repository contains the Unity source for the first playable-stage candidate. It is still under development and is **not yet a verified Android release**.
 
 ## Open in Unity
 
-1. Create or open a Unity **2022.3 LTS** project.
-2. Copy this repository's `Assets`, `Packages`, and `ProjectSettings` folders into the project, or add the repository folder through Unity Hub if Unity accepts it.
-3. Allow Unity to import scripts and generate missing Unity metadata/default project settings.
-4. In the Unity Editor, use **DEAD INSIDE → CREATE ORIGINAL STAGE ONE** if the scenes have not been generated.
-5. Open `Assets/Scenes/MainMenu.unity` and test in Play Mode.
+1. Open the project with Unity 2022.3 LTS.
+2. Allow Unity to import the assets and packages.
+3. In the Editor, use **DEAD INSIDE → CREATE ORIGINAL STAGE ONE**.
+4. Open `Assets/Scenes/MainMenu.unity` and test the generated scenes in Play Mode.
 
-The editor setup script generates temporary Main Menu and Stage One scenes. The scenes themselves are generated assets and are not currently committed in this repository.
+The editor setup script generates the Main Menu and Stage One scenes. The generated scene files are not committed to the repository; they are recreated by the setup/build hook.
 
-## Implemented prototype systems
+## Current gameplay systems
 
-- Third-person CharacterController movement and follow camera.
-- Dash/dodge action.
-- Sword combo and heavy attack.
-- Shield block with a short timed parry window and enemy stagger response.
-- Ground Stomp with a procedural right-leg swing, two ground-fracture pulses, area damage and knockback/stagger.
-- Health, energy, potion use, Kayan companion follow/combat/revive.
-- Enemies and two boss encounters: The Fallen Knight and The Abyss Lord.
-- Checkpoints that restore Castiel and Kayan, progression, pickups and stage-exit condition.
-- First-launch English/Arabic selection, a three-page text intro, and Low/Medium/High quality presets.
+- Third-person Castiel movement with a follow camera and right-side touch-drag orbit.
+- Left-side touch joystick, sword combo, heavy attack, physical Ground Stomp, dodge, shield toggle and potion controls.
+- Pause/resume and return-to-menu flow.
+- Castiel and Kayan use separate proportions and scarf colors; both now have procedural walk cycles.
+- Kayan follows and fights alongside Castiel, uses collision-aware movement, can be targeted by enemies, and can be revived.
+- Enemy wind-up telegraphs, stagger, parry response, boss enrage and encounter dialogue.
+- Four connected regions: abandoned village, dark forest, ancient ruins and Abyss Castle.
+- Region-based objectives, six checkpoints, pickups, upgrades, two bosses and a shrine stage-exit condition.
+- First-launch English/Arabic choice, a three-page intro, Android system text-to-speech when an installed voice is available, and Low/Medium/High quality presets.
+- Static world geometry uses shared materials and runtime static batching to reduce draw calls on mobile.
 
-## Important limitations
+## Controls
 
-- Castiel, Kayan, enemies, buildings, props and weapons are currently assembled from Unity primitive shapes. The character reference images are present, but final rigged character/enemy models are not.
-- There are no imported animation clips, Animator Controllers, voice-over, music or sound-effect assets in the repository. The Ground Stomp leg movement is procedural placeholder motion, not a final character animation.
-- The intro currently displays text; it does not include recorded narration or subtitles timed to voice.
-- The HUD still has three locked future-skill placeholders. No extra Castiel skill has been invented or assigned to those slots.
-- The game has not been compiled and device-tested from this branch. The Android package identifier, minimum API, IL2CPP setting, Android SDK/NDK and signing configuration must be checked in Unity before release.
-- This prototype needs additional art, animation, audio, gameplay balancing, performance optimization and Android testing before it can be called a finished game.
+- Left side: drag to move.
+- Middle-right area: drag to rotate the camera.
+- Right-side buttons: sword combo, heavy attack, Ground Stomp, dodge, shield and potion.
+- Pause: top-right button.
+- Keyboard testing: WASD/arrows to move, mouse drag/right mouse to rotate, J/K/L for attacks, Shift to dodge, H for potion and C for shield.
+
+## Art and production limitations
+
+- The character designs still use Unity primitive geometry rather than final imported, rigged 3D character models. The Castiel/Kayan reference images remain design references, not in-game models.
+- Environment structures and enemies are still primarily procedural primitive geometry. Static batching improves rendering efficiency but does not replace authored environment assets.
+- Locomotion and the Ground Stomp leg movement are procedural placeholders; there are no imported animation packs or Animator Controllers.
+- Intro narration uses the Android device's installed Text-to-Speech voice. It is not recorded cinematic voice acting.
+- No authored music or sound-effect library is included yet.
+- The project still needs full Unity compilation, Android device testing, combat and progression balancing, art/audio production, and performance profiling before it can be called finished.
 
 ## Character design lock
 
-Use `Assets/ReferenceArt/Castiel_and_Kayan_Official_Reference.jpg` and the other images in `Assets/ReferenceArt/` as the visual source of truth. Keep Castiel visibly taller/broader with the red scarf, and Kayan shorter/slimmer with the blue scarf. Do not replace these designs with unrelated characters.
+Use `Assets/ReferenceArt/Castiel_and_Kayan_Official_Reference.jpg` and the other images in `Assets/ReferenceArt/` as the visual source of truth. Castiel remains the taller, broader older brother with long tied black hair and a red scarf. Kayan remains shorter and slimmer, with short black hair and a blue scarf. Both are human characters; do not add horns, wings or demonic features.
