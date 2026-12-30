@@ -9,6 +9,8 @@ public class DIMainMenu : MonoBehaviour
     int introPage;
     int quality = 0;
     DILocalization.Language language = DILocalization.Language.English;
+    GUIStyle menuTitleStyle, menuBodyStyle, menuButtonStyle;
+    int menuStyleWidth=-1;
 
     readonly string[] introEnglish = {
         "The village has fallen silent. Its homes stand broken, and something moves beyond the ruined roads.",
@@ -45,49 +47,53 @@ public class DIMainMenu : MonoBehaviour
         float y = (Screen.height - h) / 2f;
         float buttonHeight = Mathf.Clamp(h * .12f, 38f, 55f);
         GUI.Box(new Rect(x, y, w, h), "");
-        GUIStyle title = new GUIStyle(GUI.skin.label) {
-            fontSize = Mathf.Clamp(Screen.width / 18, 26, 44),
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        GUIStyle body = new GUIStyle(GUI.skin.label) {
-            fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
-            alignment = TextAnchor.MiddleCenter,
-            wordWrap = true
-        };
-        GUIStyle button = new GUIStyle(GUI.skin.button) {
-            fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
-            fontStyle = FontStyle.Bold,
-            wordWrap = true
-        };
-        GUI.Label(new Rect(x + 12, y + 18, w - 24, 65), "DEAD INSIDE", title);
+        if(menuStyleWidth!=Screen.width)
+        {
+            menuTitleStyle = new GUIStyle(GUI.skin.label) {
+                fontSize = Mathf.Clamp(Screen.width / 18, 26, 44),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
+            menuBodyStyle = new GUIStyle(GUI.skin.label) {
+                fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = true
+            };
+            menuButtonStyle = new GUIStyle(GUI.skin.button) {
+                fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
+            };
+            menuStyleWidth=Screen.width;
+        }
+        GUI.Label(new Rect(x + 12, y + 18, w - 24, 65), "DEAD INSIDE", menuTitleStyle);
 
         if (page == Page.Language)
         {
-            GUI.Label(new Rect(x + 24, y + h * .25f, w - 48, 40), "CHOOSE LANGUAGE  /  اختر اللغة", body);
-            if (GUI.Button(new Rect(x + 40, y + h * .44f, w - 80, buttonHeight), "ENGLISH", button)) ChooseLanguage(DILocalization.Language.English);
-            if (GUI.Button(new Rect(x + 40, y + h * .63f, w - 80, buttonHeight), "العربية", button)) ChooseLanguage(DILocalization.Language.Arabic);
+            GUI.Label(new Rect(x + 24, y + h * .25f, w - 48, 40), "CHOOSE LANGUAGE  /  اختر اللغة", menuBodyStyle);
+            if (GUI.Button(new Rect(x + 40, y + h * .44f, w - 80, buttonHeight), "ENGLISH", menuButtonStyle)) ChooseLanguage(DILocalization.Language.English);
+            if (GUI.Button(new Rect(x + 40, y + h * .63f, w - 80, buttonHeight), "العربية", menuButtonStyle)) ChooseLanguage(DILocalization.Language.Arabic);
             return;
         }
 
         if (page == Page.Main)
         {
-            if (GUI.Button(new Rect(x + 45, y + h * .28f, w - 90, buttonHeight), Text("CONTINUE", "مواصلة"), button)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
-            if (GUI.Button(new Rect(x + 45, y + h * .42f, w - 90, buttonHeight), Text("NEW GAME", "لعبة جديدة"), button)) StartNewGame();
-            if (GUI.Button(new Rect(x + 45, y + h * .56f, w - 90, buttonHeight), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
-            if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), Text("QUIT", "خروج"), button)) Application.Quit();
+            if (GUI.Button(new Rect(x + 45, y + h * .28f, w - 90, buttonHeight), Text("CONTINUE", "مواصلة"), menuButtonStyle)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
+            if (GUI.Button(new Rect(x + 45, y + h * .42f, w - 90, buttonHeight), Text("NEW GAME", "لعبة جديدة"), menuButtonStyle)) StartNewGame();
+            if (GUI.Button(new Rect(x + 45, y + h * .56f, w - 90, buttonHeight), Text("SETTINGS", "الإعدادات"), menuButtonStyle)) page = Page.Settings;
+            if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), Text("QUIT", "خروج"), menuButtonStyle)) Application.Quit();
             return;
         }
 
         if (page == Page.Settings)
         {
-            GUI.Label(new Rect(x + 25, y + h * .25f, w - 50, 42), Text("GRAPHICS QUALITY", "جودة الرسومات"), body);
+            GUI.Label(new Rect(x + 25, y + h * .25f, w - 50, 42), Text("GRAPHICS QUALITY", "جودة الرسومات"), menuBodyStyle);
             string[] levels = { "LOW", "MEDIUM", "HIGH" };
             string[] arLevels = { "منخفض", "متوسط", "مرتفع" };
             for (int i = 0; i < 3; i++)
             {
                 if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + h * .45f, (w - 80) / 3f, buttonHeight),
-                    (language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : ""), button))
+                    (language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : ""), menuButtonStyle))
                 {
                     quality = i;
                     PlayerPrefs.SetInt("DI_Quality", quality);
@@ -95,22 +101,22 @@ public class DIMainMenu : MonoBehaviour
                     ApplyQuality();
                 }
             }
-            if (GUI.Button(new Rect(x + 45, y + h * .65f, w - 90, buttonHeight), Text("BACK", "رجوع"), button)) page = Page.Main;
+            if (GUI.Button(new Rect(x + 45, y + h * .65f, w - 90, buttonHeight), Text("BACK", "رجوع"), menuButtonStyle)) page = Page.Main;
             return;
         }
 
         if (page == Page.Intro)
         {
             string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
-            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), lines[introPage], body);
-            GUI.Label(new Rect(x + 20, y + h * .60f, w - 40, 30), (introPage + 1) + " / 3", body);
+            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), lines[introPage], menuBodyStyle);
+            GUI.Label(new Rect(x + 20, y + h * .60f, w - 40, 30), (introPage + 1) + " / 3", menuBodyStyle);
             string next = introPage < 2 ? Text("NEXT", "التالي") : Text("ENTER THE VILLAGE", "ادخل القرية");
-            if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), next, button))
+            if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), next, menuButtonStyle))
             {
                 if (introPage < 2) { introPage++; SpeakIntroPage(); }
                 else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();PlayerPrefs.SetInt("DI_Started",1); PlayerPrefs.Save(); SceneManager.LoadScene("StageOne"); }
             }
-            if (GUI.Button(new Rect(x + 45, y + h * .84f, w - 90, 34), Text("BACK TO MENU", "العودة للقائمة"), button)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
+            if (GUI.Button(new Rect(x + 45, y + h * .84f, w - 90, 34), Text("BACK TO MENU", "العودة للقائمة"), menuButtonStyle)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
         }
     }
 
@@ -157,7 +163,9 @@ public class DIMainMenu : MonoBehaviour
     void ApplyQuality()
     {
         quality=Mathf.Clamp(quality,0,2);
-        QualitySettings.SetQualityLevel(quality,true);
+        int availableLevels=Mathf.Max(1,QualitySettings.names.Length);
+        int unityQualityIndex=quality==0?0:quality==1?Mathf.Max(0,(availableLevels-1)/2):availableLevels-1;
+        QualitySettings.SetQualityLevel(unityQualityIndex,true);
         Application.targetFrameRate=quality==0?30:quality==1?45:60;
         QualitySettings.softParticles=false;
         QualitySettings.realtimeReflectionProbes=false;
