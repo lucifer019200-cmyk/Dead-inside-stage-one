@@ -111,5 +111,12 @@ public sealed class DISoundManager : MonoBehaviour
     void OnDestroy()
     {
         if(Instance==this)Instance=null;
+        if(swingClip)Destroy(swingClip);
+        if(impactClip)Destroy(impactClip);
+        if(stompClip)Destroy(stompClip);
+        if(parryClip)Destroy(parryClip);
+        if(pickupClip)Destroy(pickupClip);
+        if(ambienceClip)Destroy(ambienceClip);
+        swingClip=impactClip=stompClip=parryClip=pickupClip=ambienceClip=null;
     }
 }
