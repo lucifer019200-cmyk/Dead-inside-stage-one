@@ -2,7 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public class DIVillageBuilder : MonoBehaviour {
-    static readonly Dictionary<Color,Material> sharedWorldMaterials=new Dictionary<Color,Material>();
+    static readonly Dictionary<string,Material> sharedWorldMaterials=new Dictionary<string,Material>();
+    static Texture2D worldSurfaceTexture;
     void Start() {
         BuildGround();
         BuildOtherRegions();
@@ -47,8 +48,8 @@ public class DIVillageBuilder : MonoBehaviour {
         Cube("Abyss Castle Ground",new Vector3(122,-.65f,122),new Vector3(130,1,130),new Color(.065f,.055f,.085f));
         for(int i=0;i<26;i++){
             float x=62+(i%7)*15f,z=-48+(i/7)*31f;
-            var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dark Forest Ancient Tree";trunk.transform.position=new Vector3(x,4,z);trunk.transform.localScale=new Vector3(1.1f,4.5f,1.1f);ConfigureStatic(trunk,new Color(.075f,.055f,.045f));
-            var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Dark Forest Canopy";crown.transform.position=new Vector3(x,9,z);crown.transform.localScale=new Vector3(6,7,6);ConfigureStatic(crown,new Color(.035f,.095f,.055f));Object.Destroy(crown.GetComponent<Collider>());
+            var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dark Forest Ancient Tree";trunk.transform.position=new Vector3(x,4,z);trunk.transform.localScale=new Vector3(1.1f,4.5f,1.1f);ConfigureStatic(trunk,new Color(.075f,.055f,.045f),Vector2.one);
+            var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Dark Forest Canopy";crown.transform.position=new Vector3(x,9,z);crown.transform.localScale=new Vector3(6,7,6);ConfigureStatic(crown,new Color(.035f,.095f,.055f),new Vector2(2.4f,2.4f));Object.Destroy(crown.GetComponent<Collider>());
         }
         for(int i=0;i<12;i++){
             float x=-42+(i%4)*28f,z=72+(i/4)*35f;
@@ -108,7 +109,7 @@ public class DIVillageBuilder : MonoBehaviour {
             rock.transform.position=new Vector3(x,.18f+(i%3)*.05f,z);
             rock.transform.localScale=new Vector3(.45f+(i%4)*.16f,.22f+(i%3)*.12f,.38f+(i%5)*.12f);
             rock.transform.rotation=Quaternion.Euler(i*13f,i*29f,i*7f);
-            ConfigureStatic(rock,new Color(.19f+(i%3)*.025f,.19f+(i%4)*.018f,.21f+(i%2)*.02f));
+            ConfigureStatic(rock,new Color(.19f+(i%3)*.025f,.19f+(i%4)*.018f,.21f+(i%2)*.02f),Vector2.one);
             Object.Destroy(rock.GetComponent<Collider>());
         }
         // Castle wall crowns and narrow defensive openings.
@@ -170,7 +171,7 @@ public class DIVillageBuilder : MonoBehaviour {
         var well=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         well.name="Old Village Well";well.transform.position=new Vector3(0,.55f,8);
         well.transform.localScale=new Vector3(3,1,3);
-        ConfigureStatic(well,new Color(.18f,.19f,.2f));
+        ConfigureStatic(well,new Color(.18f,.19f,.2f),new Vector2(1.2f,1.2f));
         Cube("Shrine Base",new Vector3(0,.3f,-39),new Vector3(12,.6f,8),new Color(.2f,.2f,.22f));
         Cube("Shrine Pillar Left",new Vector3(-4,3,-39),new Vector3(1,6,1),new Color(.28f,.27f,.26f));
         Cube("Shrine Pillar Right",new Vector3(4,3,-39),new Vector3(1,6,1),new Color(.28f,.27f,.26f));
@@ -209,7 +210,7 @@ public class DIVillageBuilder : MonoBehaviour {
         Vector3[] roots={new Vector3(-46,0,18),new Vector3(46,0,28),new Vector3(-44,0,-31),new Vector3(45,0,-42),new Vector3(13,0,47),new Vector3(-13,0,47)};
         for(int i=0;i<roots.Length;i++) {
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dead Village Tree";trunk.transform.position=roots[i]+Vector3.up*2.2f;trunk.transform.localScale=new Vector3(.48f,2.3f,.48f);trunk.transform.rotation=Quaternion.Euler(0,0,(i%2==0?8f:-9f));
-            ConfigureStatic(trunk,new Color(.13f,.105f,.095f));
+            ConfigureStatic(trunk,new Color(.13f,.105f,.095f),Vector2.one);
             Cube("Broken Branch",roots[i]+new Vector3(i%2==0?-.9f:1f,3.7f,.1f),new Vector3(2.2f,.22f,.24f),new Color(.13f,.105f,.095f));
             Cube("Dead Branch Tip",roots[i]+new Vector3(i%2==0?-1.7f:1.8f,4.25f,.1f),new Vector3(.2f,1.2f,.2f),new Color(.13f,.105f,.095f));
         }
@@ -283,23 +284,59 @@ public class DIVillageBuilder : MonoBehaviour {
         var col=part.GetComponent<Collider>();if(col)Destroy(col);
     }
 
-    Material SharedWorldMaterial(Color color, Renderer renderer) {
-        if(sharedWorldMaterials.TryGetValue(color,out Material cached) && cached) return cached;
+    static float TileNoise(float u,float v,float scale) {
+        float a=Mathf.PerlinNoise(u*scale,v*scale);
+        float b=Mathf.PerlinNoise((u-1f)*scale,v*scale);
+        float c=Mathf.PerlinNoise(u*scale,(v-1f)*scale);
+        float d=Mathf.PerlinNoise((u-1f)*scale,(v-1f)*scale);
+        return Mathf.Lerp(Mathf.Lerp(a,b,u),Mathf.Lerp(c,d,u),v);
+    }
+
+    static Texture2D GetWorldSurfaceTexture() {
+        if(worldSurfaceTexture)return worldSurfaceTexture;
+        const int size=256;
+        worldSurfaceTexture=new Texture2D(size,size,TextureFormat.RGBA32,true);
+        worldSurfaceTexture.name="DEAD INSIDE - Tiled Weathered Stone";
+        worldSurfaceTexture.wrapMode=TextureWrapMode.Repeat;
+        worldSurfaceTexture.filterMode=FilterMode.Trilinear;
+        worldSurfaceTexture.anisoLevel=2;
+        Color[] pixels=new Color[size*size];
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++) {
+            float u=(float)x/size,v=(float)y/size;
+            float broad=TileNoise(u,v,4f);
+            float medium=TileNoise(u,v,17f);
+            float fine=TileNoise(u,v,73f);
+            float ridge=Mathf.Abs(TileNoise(u,v,23f)-.5f);
+            float shade=.72f+(broad-.5f)*.38f+(medium-.5f)*.22f+(fine-.5f)*.12f;
+            if(ridge<.018f)shade*=.72f;
+            shade=Mathf.Clamp01(shade);
+            pixels[y*size+x]=new Color(shade,shade,shade,1f);
+        }
+        worldSurfaceTexture.SetPixels(pixels);
+        worldSurfaceTexture.Apply(true,true);
+        return worldSurfaceTexture;
+    }
+
+    Material SharedWorldMaterial(Color color, Renderer renderer, Vector2 tileScale) {
+        string key=ColorUtility.ToHtmlStringRGBA(color)+"_"+Mathf.RoundToInt(tileScale.x*10f)+"_"+Mathf.RoundToInt(tileScale.y*10f);
+        if(sharedWorldMaterials.TryGetValue(key,out Material cached) && cached) return cached;
         Shader shader=Shader.Find("Standard");
         if(!shader) shader=Shader.Find("Universal Render Pipeline/Lit");
         if(!shader && renderer) shader=renderer.sharedMaterial.shader;
         if(!shader) return renderer?renderer.sharedMaterial:null;
         var material=new Material(shader);
         material.color=color;
-        sharedWorldMaterials[color]=material;
+        material.mainTexture=GetWorldSurfaceTexture();
+        material.mainTextureScale=tileScale;
+        sharedWorldMaterials[key]=material;
         return material;
     }
 
-    void ConfigureStatic(GameObject obj,Color color) {
+    void ConfigureStatic(GameObject obj,Color color,Vector2 tileScale) {
         if(!obj) return;
         var renderer=obj.GetComponent<Renderer>();
         if(renderer) {
-            var material=SharedWorldMaterial(color,renderer);
+            var material=SharedWorldMaterial(color,renderer,tileScale);
             if(material) renderer.sharedMaterial=material;
         }
         obj.isStatic=true;
@@ -309,7 +346,8 @@ public class DIVillageBuilder : MonoBehaviour {
     GameObject Cube(string n,Vector3 p,Vector3 s,Color c) {
         var o=GameObject.CreatePrimitive(PrimitiveType.Cube);
         o.name=n;o.transform.position=p;o.transform.localScale=s;
-        ConfigureStatic(o,c);
+        Vector2 tiling=new Vector2(Mathf.Max(1f,s.x/3f),Mathf.Max(1f,s.z/3f));
+        ConfigureStatic(o,c,tiling);
         return o;
     }
 }
