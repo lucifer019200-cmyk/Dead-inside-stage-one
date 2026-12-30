@@ -16,12 +16,12 @@ The editor setup script generates the Main Menu and Stage One scenes. The genera
 - Third-person Castiel movement with a follow camera and right-side touch-drag orbit.
 - Left-side touch joystick, sword combo, heavy attack, physical Ground Stomp, dodge, shield toggle and potion controls.
 - Pause/resume and return-to-menu flow.
-- Castiel and Kayan use separate proportions and scarf colors; both now have procedural walk cycles.
+- Castiel and Kayan have separate proportions, red/blue scarves, face details, hair strands, armor layers, shaped swords and procedural walk cycles.
 - Kayan follows and fights alongside Castiel, uses collision-aware movement, can be targeted by enemies, and can be revived.
-- Enemy wind-up telegraphs, stagger, parry response, boss enrage and encounter dialogue.
+- Enemy wind-up telegraphs, stagger, parry response, boss enrage, distinct guardian armor, encounter dialogue and a contextual low-health finisher.
 - Four connected regions: abandoned village, dark forest, ancient ruins and Abyss Castle.
 - Region-based objectives, six checkpoints, pickups, upgrades, two bosses and a shrine stage-exit condition.
-- First-launch English/Arabic choice, a three-page intro, Android system text-to-speech when an installed voice is available, and Low/Medium/High quality presets.
+- First-launch English/Arabic choice, a three-page intro, Android system text-to-speech when an installed voice is available, and Low/Medium/High presets with frame-rate budgets (30/45/60 FPS).
 - Static world geometry uses shared, tiled procedural weathering materials and runtime static batching to reduce draw calls on mobile.
 
 ## Controls
@@ -38,7 +38,7 @@ The editor setup script generates the Main Menu and Stage One scenes. The genera
 - Environment structures and enemies are still primarily procedural primitive geometry. Static batching improves rendering efficiency but does not replace authored environment assets.
 - Locomotion and the Ground Stomp leg movement are procedural placeholders; there are no imported animation packs or Animator Controllers.
 - Intro narration uses the Android device's installed Text-to-Speech voice. It is not recorded cinematic voice acting.
-- Original procedural audio provides a low ambient drone plus sword, impact, stomp, parry and pickup effects; these are synthesized at runtime, not recorded cinematic audio.
+- A moonlit ruined-village menu backdrop and original procedural audio: low ambient drone plus sword, impact, stomp, parry and pickup effects. These are synthesized at runtime, not recorded cinematic audio.
 - The project still needs full Unity compilation, Android device testing, combat and progression balancing, art/audio production, and performance profiling before it can be called finished.
 
 ## Character design lock
