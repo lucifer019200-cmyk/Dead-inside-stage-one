@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public class DIVillageBuilder : MonoBehaviour {
     static readonly Dictionary<string,Material> sharedWorldMaterials=new Dictionary<string,Material>();
+    static readonly Dictionary<string,Material> sharedPartMaterials=new Dictionary<string,Material>();
     static Texture2D worldSurfaceTexture;
     int nextEnemyId;
     int nextPickupId;
@@ -283,7 +284,12 @@ public class DIVillageBuilder : MonoBehaviour {
         e.name=n+" #"+spawnId;e.transform.position=p;
         bool hound=n.Contains("Hound");
         e.transform.localScale=boss?new Vector3(1.75f,2.25f,1.75f):(hound?new Vector3(1.05f,.62f,1.45f):n.Contains("Guard")?new Vector3(1.18f,1.22f,1.18f):new Vector3(.82f,1.05f,.82f));
-        e.GetComponent<Renderer>().material.color=color;
+        var enemyRenderer=e.GetComponent<Renderer>();
+        if(enemyRenderer)
+        {
+            var sharedMaterial=SharedPartMaterial(color);
+            if(sharedMaterial)enemyRenderer.sharedMaterial=sharedMaterial;
+        }
         if(hound){e.transform.rotation=Quaternion.Euler(90,0,0);}
         else {
             AddPart(e.transform,"Ragged Shoulder Left",new Vector3(-.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
@@ -307,8 +313,24 @@ public class DIVillageBuilder : MonoBehaviour {
         }
         var ai=e.AddComponent<DIEnemy>();ai.health=hp;ai.damage=dmg;ai.speed=speed;ai.boss=boss;ai.persistentIndex=spawnId;ai.activationRadius=boss?18f:52f;if(boss)e.AddComponent<DIBossDialogue>();
     }
+    Material SharedPartMaterial(Color color){
+        string key=ColorUtility.ToHtmlStringRGBA(color);
+        if(sharedPartMaterials.TryGetValue(key,out Material cached)&&cached)return cached;
+        Shader shader=Shader.Find("Standard");
+        if(!shader)shader=Shader.Find("Universal Render Pipeline/Lit");
+        if(!shader)return null;
+        var material=new Material(shader);
+        material.color=color;
+        material.SetFloat("_Glossiness",.16f);
+        material.SetFloat("_Metallic",.04f);
+        sharedPartMaterials[key]=material;
+        return material;
+    }
+
     void AddPart(Transform parent,string n,Vector3 localPos,Vector3 scale,Color color){
-        var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name=n;part.transform.SetParent(parent);part.transform.localPosition=localPos;part.transform.localScale=scale;part.GetComponent<Renderer>().material.color=color;
+        var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name=n;part.transform.SetParent(parent);part.transform.localPosition=localPos;part.transform.localScale=scale;
+        var renderer=part.GetComponent<Renderer>();
+        if(renderer){var material=SharedPartMaterial(color);if(material)renderer.sharedMaterial=material;}
         var col=part.GetComponent<Collider>();if(col)Destroy(col);
     }
 
