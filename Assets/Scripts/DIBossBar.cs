@@ -45,14 +45,12 @@ public class DIBossBar : MonoBehaviour
         float width = Mathf.Min(420, Screen.width * 0.62f);
         float x = (Screen.width - width) / 2f;
 
+        float y=Screen.height*.18f;
         GUI.Box(
-            new Rect(x, Screen.height - 45, width, 25),
+            new Rect(x, y, width, 25),
             currentBoss.name + "  " + Mathf.CeilToInt(currentBoss.health) + " HP"
         );
-
-        GUI.Box(
-            new Rect(x, Screen.height - 20, width * hp, 8),
-            ""
-        );
+        GUI.Box(new Rect(x, y+26, width, 8), "");
+        GUI.Box(new Rect(x, y+26, width * hp, 8), "");
     }
 }
