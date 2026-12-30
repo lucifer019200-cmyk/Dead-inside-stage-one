@@ -395,6 +395,24 @@ public class DIVillageBuilder : MonoBehaviour {
         obj.transform.SetParent(transform,true);
     }
 
+
+    void OnDestroy() {
+        // These caches are static so all generated meshes share them during the scene.
+        // Release them when the builder's scene is unloaded to avoid retaining GPU resources.
+        foreach(Material material in sharedWorldMaterials.Values)
+            if(material)Destroy(material);
+        sharedWorldMaterials.Clear();
+
+        foreach(Material material in sharedPartMaterials.Values)
+            if(material)Destroy(material);
+        sharedPartMaterials.Clear();
+
+        if(worldSurfaceTexture) {
+            Destroy(worldSurfaceTexture);
+            worldSurfaceTexture=null;
+        }
+    }
+
     GameObject Cube(string n,Vector3 p,Vector3 s,Color c) {
         var o=GameObject.CreatePrimitive(PrimitiveType.Cube);
         o.name=n;o.transform.position=p;o.transform.localScale=s;
