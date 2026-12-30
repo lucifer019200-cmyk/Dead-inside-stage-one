@@ -37,6 +37,12 @@ public class DIVillageBuilder : MonoBehaviour {
         }
         // Stone roads connect the four spaces without loading screens.
         for(int i=0;i<20;i++){Cube("Region Connecting Causeway",new Vector3(52+i*5.5f,.02f,0),new Vector3(5,.14f,4),new Color(.22f,.21f,.22f));Cube("Northern Ruin Causeway",new Vector3(0,.02f,52+i*5.5f),new Vector3(4,.14f,5),new Color(.25f,.24f,.22f));}
+        // Explicit low-profile bridges close the gaps between all four playable regions.
+        for(int i=0;i<14;i++) {
+            float t=i*4.2f;
+            Cube("Forest To Castle Causeway",new Vector3(112,.02f,55.5f+t),new Vector3(5,.18f,4.4f),new Color(.20f,.19f,.20f));
+            Cube("Ruins To Castle Causeway",new Vector3(55.5f+t,.02f,112),new Vector3(4.4f,.18f,5),new Color(.23f,.22f,.20f));
+        }
     }
 
     // Extra silhouette and surface details built from low-cost primitives for mobile.
