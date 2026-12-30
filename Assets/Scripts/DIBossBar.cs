@@ -3,7 +3,13 @@ using UnityEngine;
 public class DIBossBar : MonoBehaviour
 {
     private DIEnemy currentBoss;
+    private DIPlayer player;
     private float nextScan;
+
+    void Start()
+    {
+        player=FindObjectOfType<DIPlayer>();
+    }
 
     void Update()
     {
@@ -26,7 +32,8 @@ public class DIBossBar : MonoBehaviour
 
     void OnGUI()
     {
-        if (currentBoss == null) return;
+        if (currentBoss == null || !player) return;
+        if (Vector3.Distance(currentBoss.transform.position,player.transform.position)>currentBoss.activationRadius+8f) return;
 
         float maxHP = Mathf.Max(1f, currentBoss.maxHealth);
         float hp = Mathf.Clamp01(currentBoss.health / maxHP);
