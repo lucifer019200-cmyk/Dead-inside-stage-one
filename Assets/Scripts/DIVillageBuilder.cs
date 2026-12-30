@@ -4,6 +4,8 @@ using System.Collections.Generic;
 public class DIVillageBuilder : MonoBehaviour {
     static readonly Dictionary<string,Material> sharedWorldMaterials=new Dictionary<string,Material>();
     static Texture2D worldSurfaceTexture;
+    int nextEnemyId;
+    int nextPickupId;
     void Start() {
         BuildGround();
         BuildOtherRegions();
@@ -234,11 +236,13 @@ public class DIVillageBuilder : MonoBehaviour {
     }
 
     void MakePickup(string n,Vector3 pos,DIPickup.Kind kind,int amount,Color color) {
+        int pickupId=++nextPickupId;
+        if(PlayerPrefs.GetInt("DI_PickupDefeated_"+pickupId,0)==1)return;
         var o=GameObject.CreatePrimitive(PrimitiveType.Sphere);
         o.name=n;o.transform.position=pos;o.transform.localScale=Vector3.one*.8f;
         o.GetComponent<Renderer>().material.color=color;
         o.GetComponent<Collider>().isTrigger=true;
-        o.AddComponent<DIPickup>().kind=kind;o.GetComponent<DIPickup>().amount=amount;
+        var pickup=o.AddComponent<DIPickup>();pickup.kind=kind;pickup.amount=amount;pickup.persistentIndex=pickupId;
     }
 
     void BuildEnemies() {
@@ -251,9 +255,8 @@ public class DIVillageBuilder : MonoBehaviour {
         SpawnEnemy("Village Stalker",new Vector3(40,1,0),50,7,2.8f,false,new Color(.25f,.12f,.16f));
         SpawnEnemy("Ash Guard",new Vector3(-40,1,28),95,11,1.8f,false,new Color(.22f,.24f,.29f));
         SpawnEnemy("Ruin Hound",new Vector3(36,1,-38),42,6,3.8f,false,new Color(.32f,.18f,.12f));
-        var progress=FindObjectOfType<DIGameManager>();
-        if(!progress||!progress.fallenKnightDefeated)SpawnEnemy("Boss - The Fallen Knight",new Vector3(35,1,153),450,18,1.6f,true,new Color(.45f,.08f,.08f));
-        if(!progress||!progress.abyssLordDefeated)SpawnEnemy("Boss - The Abyss Lord",new Vector3(178,1,145),520,20,1.4f,true,new Color(.12f,.12f,.38f));
+        SpawnEnemy("Boss - The Fallen Knight",new Vector3(35,1,153),450,18,1.6f,true,new Color(.45f,.08f,.08f));
+        SpawnEnemy("Boss - The Abyss Lord",new Vector3(178,1,145),520,20,1.4f,true,new Color(.12f,.12f,.38f));
         SpawnEnemy("Forest Stalker",new Vector3(102,1,20),90,11,2.7f,false,new Color(.13f,.20f,.14f));
         SpawnEnemy("Forest Stalker",new Vector3(145,1,32),105,12,2.5f,false,new Color(.13f,.20f,.14f));
         SpawnEnemy("Ruin Sentinel",new Vector3(25,1,120),130,14,1.8f,false,new Color(.28f,.25f,.19f));
@@ -262,8 +265,12 @@ public class DIVillageBuilder : MonoBehaviour {
     }
 
     void SpawnEnemy(string n,Vector3 p,float hp,float dmg,float speed,bool boss,Color color) {
+        int spawnId=++nextEnemyId;
+        var progress=FindObjectOfType<DIGameManager>();
+        if(boss&&progress){if(n.Contains("Fallen")&&progress.fallenKnightDefeated)return;if(n.Contains("Abyss")&&progress.abyssLordDefeated)return;}
+        if(PlayerPrefs.GetInt("DI_EnemyDefeated_"+spawnId,0)==1)return;
         var e=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        e.name=n;e.transform.position=p;
+        e.name=n+" #"+spawnId;e.transform.position=p;
         bool hound=n.Contains("Hound");
         e.transform.localScale=boss?new Vector3(1.75f,2.25f,1.75f):(hound?new Vector3(1.05f,.62f,1.45f):n.Contains("Guard")?new Vector3(1.18f,1.22f,1.18f):new Vector3(.82f,1.05f,.82f));
         e.GetComponent<Renderer>().material.color=color;
@@ -288,7 +295,7 @@ public class DIVillageBuilder : MonoBehaviour {
                 AddPart(e.transform,"Boss Right Greave",new Vector3(.28f,-.82f,.12f),new Vector3(.28f,.48f,.32f),metal);
             }
         }
-        var ai=e.AddComponent<DIEnemy>();ai.health=hp;ai.damage=dmg;ai.speed=speed;ai.boss=boss;ai.activationRadius=boss?18f:52f;if(boss)e.AddComponent<DIBossDialogue>();
+        var ai=e.AddComponent<DIEnemy>();ai.health=hp;ai.damage=dmg;ai.speed=speed;ai.boss=boss;ai.persistentIndex=spawnId;ai.activationRadius=boss?18f:52f;if(boss)e.AddComponent<DIBossDialogue>();
     }
     void AddPart(Transform parent,string n,Vector3 localPos,Vector3 scale,Color color){
         var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name=n;part.transform.SetParent(parent);part.transform.localPosition=localPos;part.transform.localScale=scale;part.GetComponent<Renderer>().material.color=color;
