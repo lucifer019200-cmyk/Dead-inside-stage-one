@@ -114,6 +114,20 @@ public static class DIProjectSetup {
         pommel.transform.localScale=new Vector3(.13f,.13f,.13f);
         pommel.GetComponent<Renderer>().material.color=new Color(.31f,.33f,.37f);
         Object.DestroyImmediate(pommel.GetComponent<Collider>());
+
+        var trailAnchor=new GameObject("Blade Trail Anchor");
+        trailAnchor.transform.SetParent(sword.transform,false);
+        trailAnchor.transform.localPosition=new Vector3(0,0,1.12f);
+        var trail=trailAnchor.AddComponent<TrailRenderer>();
+        trail.time=.14f;
+        trail.startWidth=.075f;
+        trail.endWidth=.005f;
+        trail.startColor=new Color(.78f,.86f,.96f,.72f);
+        trail.endColor=new Color(.78f,.86f,.96f,0f);
+        Shader trailShader=Shader.Find("Sprites/Default");
+        if(trailShader)trail.material=new Material(trailShader);
+        trail.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        trail.receiveShadows=false;
         return sword;
     }
 
