@@ -84,11 +84,13 @@ public class DIAndroidNarrator : MonoBehaviour
     void OnDestroy()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
+        ready = false;
+        pendingText = null;
         if (textToSpeech != null)
         {
-            textToSpeech.Call("stop");
-            textToSpeech.Call("shutdown");
-            textToSpeech.Dispose();
+            try { textToSpeech.Call("stop"); } catch (System.Exception) { }
+            try { textToSpeech.Call("shutdown"); } catch (System.Exception) { }
+            try { textToSpeech.Dispose(); } catch (System.Exception) { }
             textToSpeech = null;
         }
 #endif
