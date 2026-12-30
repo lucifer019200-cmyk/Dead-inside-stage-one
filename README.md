@@ -1,26 +1,38 @@
-# DEAD INSIDE — Unity Stage One Project
+# DEAD INSIDE — Stage One Prototype
 
-This ZIP is a **complete Unity project folder structure**, not only an Assets export.
+This repository currently contains the Unity C# gameplay prototype and reference images. It is **not a finished game or a ready-to-install APK**.
 
-## Open
-1. Extract the entire ZIP.
-2. In Unity Hub choose **Add > Add project from disk**.
-3. Select the extracted `DEAD_INSIDE_Unity_Stage1_Project` folder.
-4. Open it with **Unity 2022.3 LTS**.
-5. Wait for import, then run **Dead Inside > Create Stage One Test Scene** from the Unity menu.
+## Open in Unity
 
-## Current playable foundation
-- Third-person CharacterController movement and camera follow
-- Dash
-- Sword block and timed parry logic
-- Right-leg Ground Stomp with Humanoid right-foot IK, shockwave, area damage and knockback
-- Health and energy components
-- Enemy damage receiver
-- Editor tool to generate a basic test arena with placeholder enemies
+1. Create or open a Unity **2022.3 LTS** project.
+2. Copy this repository's `Assets`, `Packages`, and `ProjectSettings` folders into the project, or add the repository folder through Unity Hub if Unity accepts it.
+3. Allow Unity to import scripts and generate missing Unity metadata/default project settings.
+4. In the Unity Editor, use **DEAD INSIDE → CREATE ORIGINAL STAGE ONE** if the scenes have not been generated.
+5. Open `Assets/Scenes/MainMenu.unity` and test in Play Mode.
+
+The editor setup script generates temporary Main Menu and Stage One scenes. The scenes themselves are generated assets and are not currently committed in this repository.
+
+## Implemented prototype systems
+
+- Third-person CharacterController movement and follow camera.
+- Dash/dodge action.
+- Sword combo and heavy attack.
+- Shield block with a short timed parry window and enemy stagger response.
+- Ground Stomp with a procedural right-leg swing, two ground-fracture pulses, area damage and knockback/stagger.
+- Health, energy, potion use, Kayan companion follow/combat/revive.
+- Enemies and two boss encounters: The Fallen Knight and The Abyss Lord.
+- Checkpoints that restore Castiel and Kayan, progression, pickups and stage-exit condition.
+- First-launch English/Arabic selection, a three-page text intro, and Low/Medium/High quality presets.
 
 ## Important limitations
-This is a clean starter prototype, not a finished commercial game or ready APK. The test scene uses capsule placeholders. Final Castiel/Kayan models, Humanoid Avatar, animation clips/controller, enemy AI/attacks, shop, potion inventory, skills UI, story, checkpoint/save UI, audio assets, and device testing still need to be implemented.
-For the Ground Stomp leg motion, assign a Humanoid model and Animator Controller with a `GroundStomp` trigger/state, enable IK Pass on the Animator layer, and assign an actual stomp animation clip. The code includes procedural right-foot IK but cannot generate polished character animation by itself.
 
-## Android
-The project is configured with package ID `com.deadinside.stageone`, minimum Android API 23, and IL2CPP backend. Install the Android Build Support module (SDK/NDK + OpenJDK) for the selected Unity editor before building.
+- Castiel, Kayan, enemies, buildings, props and weapons are currently assembled from Unity primitive shapes. The character reference images are present, but final rigged character/enemy models are not.
+- There are no imported animation clips, Animator Controllers, voice-over, music or sound-effect assets in the repository. The Ground Stomp leg movement is procedural placeholder motion, not a final character animation.
+- The intro currently displays text; it does not include recorded narration or subtitles timed to voice.
+- The HUD still has three locked future-skill placeholders. No extra Castiel skill has been invented or assigned to those slots.
+- The game has not been compiled and device-tested from this branch. The Android package identifier, minimum API, IL2CPP setting, Android SDK/NDK and signing configuration must be checked in Unity before release.
+- This prototype needs additional art, animation, audio, gameplay balancing, performance optimization and Android testing before it can be called a finished game.
+
+## Character design lock
+
+Use `Assets/ReferenceArt/Castiel_and_Kayan_Official_Reference.jpg` and the other images in `Assets/ReferenceArt/` as the visual source of truth. Keep Castiel visibly taller/broader with the red scarf, and Kayan shorter/slimmer with the blue scarf. Do not replace these designs with unrelated characters.
