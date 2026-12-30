@@ -49,13 +49,13 @@ public static class DIProjectSetup {
         Object.DestroyImmediate(leg.GetComponent<Collider>());
         var boot=GameObject.CreatePrimitive(PrimitiveType.Cube);
         boot.name="Right Boot";boot.transform.SetParent(legPivot.transform,false);
-        boot.transform.localPosition=new Vector3(0,-.51f,.12f);
+        boot.transform.localPosition=new Vector3(0,castiel?-.59f:-.51f,.12f);
         boot.transform.localScale=new Vector3(.25f,.14f,.43f);
         boot.GetComponent<Renderer>().material.color=armor;
         Object.DestroyImmediate(boot.GetComponent<Collider>());
         var leftLegPivot=new GameObject("Left Leg Pivot");leftLegPivot.transform.SetParent(root,false);leftLegPivot.transform.localPosition=new Vector3(-.22f,-.02f,.02f);
         MakeOn(leftLegPivot.transform,"Left Leg",new Vector3(0,-.25f,0),new Vector3(.23f,.55f,.25f),armor);
-        MakeOn(leftLegPivot.transform,"Left Boot",new Vector3(0,-.51f,.12f),new Vector3(.25f,.14f,.43f),armor);
+        MakeOn(leftLegPivot.transform,"Left Boot",new Vector3(0,castiel?-.59f:-.51f,.12f),new Vector3(.25f,.14f,.43f),armor);
     }
 
     static GameObject CreateSword(Transform parent,string objectName,Vector3 localPosition,Quaternion localRotation,float scale)
