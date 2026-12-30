@@ -19,12 +19,8 @@ public class DIMobileInput : MonoBehaviour
         for (int i = 0; i < Input.touchCount; i++)
         {
             Touch t = Input.GetTouch(i);
-
-            // The shield touch zone is on the lower-right side of the screen.
-            if (t.position.x > Screen.width * .76f && t.position.y < Screen.height * .32f)
-                ShieldHeld = true;
-
-            if (t.position.x < Screen.width * .48f)
+            // Shield activation is handled only by the dedicated HUD toggle.
+if (t.position.x < Screen.width * .48f)
             {
                 if (t.phase == TouchPhase.Began && moveFinger == -1)
                 {
