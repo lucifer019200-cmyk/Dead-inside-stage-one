@@ -7,7 +7,18 @@ public class DIGameManager : MonoBehaviour {
     void Update(){}
     public void Save(){PlayerPrefs.SetInt("DI_Gold",gold);PlayerPrefs.SetInt("DI_Potions",potions);PlayerPrefs.SetInt("DI_Materials",materials);PlayerPrefs.SetInt("DI_Checkpoint",checkpoint);PlayerPrefs.SetInt("DI_Kills",kills);PlayerPrefs.SetInt("DI_Bosses",bossesDefeated);PlayerPrefs.SetInt("DI_Complete",stageComplete?1:0);PlayerPrefs.Save();}
     public void Load(){gold=PlayerPrefs.GetInt("DI_Gold",100);potions=PlayerPrefs.GetInt("DI_Potions",3);materials=PlayerPrefs.GetInt("DI_Materials",0);checkpoint=PlayerPrefs.GetInt("DI_Checkpoint",0);kills=PlayerPrefs.GetInt("DI_Kills",0);bossesDefeated=PlayerPrefs.GetInt("DI_Bosses",0);stageComplete=PlayerPrefs.GetInt("DI_Complete",0)==1;}
-    public void ActivateCheckpoint(int n){checkpoint=Mathf.Max(checkpoint,n);Save();if(DIProgression.I)DIProgression.I.Save();objective="Checkpoint secured. Continue through the village.";}
+    public void ActivateCheckpoint(int n){
+        checkpoint=Mathf.Max(checkpoint,n);
+        if(player&&player.health){player.health.Heal(player.health.maxHealth);player.energy=player.maxEnergy;}
+        var companion=FindObjectOfType<DIAICompanion>();
+        if(companion&&companion.health){
+            if(companion.IsDown)StartCoroutine(companion.Revive());
+            else companion.health.Heal(companion.health.maxHealth);
+        }
+        Save();
+        if(DIProgression.I)DIProgression.I.Save();
+        objective="Checkpoint secured. Castiel and Kayan have recovered.";
+    }
     public void BuyPotion(){if(gold>=25){gold-=25;potions++;Save();}}
     public void OnEnemyKilled(DIEnemy enemy){kills++;if(enemy.boss){bossesDefeated++;gold+=150;materials+=3;objective=bossesDefeated>=2?"Return to the shrine — Stage One cleared":"The first guardian has fallen. Find the second.";if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";}else gold+=15;Save();}
     public void TryCompleteStage(){if(bossesDefeated>=2&&!stageComplete){stageComplete=true;objective="Stage One complete. The village is silent.";Save();}}
