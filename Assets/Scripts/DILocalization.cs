@@ -17,6 +17,7 @@ public class DILocalization : MonoBehaviour {
             case "Search the ancient ruins. The Fallen Knight guards the northern path.": return "فتّش الآثار القديمة. الفارس الساقط يحرس الطريق الشمالي.";
             case "Enter the Abyss Castle and defeat the Abyss Lord.": return "ادخل قلعة الهاوية واهزم سيد الهاوية.";
             case "Checkpoint secured. Castiel and Kayan have recovered.": return "تم تأمين نقطة الحفظ واستعاد كاستيال وكايان عافيتهما.";
+            case "Resumed at the last secured checkpoint.": return "عدت إلى آخر نقطة حفظ آمنة.";
             case "The first guardian has fallen. Find the second.": return "سقط الحارس الأول. اعثر على الحارس الثاني.";
             case "Return to the ruined shrine to finish Stage One.": return "عد إلى المزار المهدّم لإنهاء المرحلة الأولى.";
             case "Stage One complete. The village is silent.": return "اكتملت المرحلة الأولى. عاد الصمت إلى القرية.";
