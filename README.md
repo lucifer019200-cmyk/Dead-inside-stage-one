@@ -38,7 +38,7 @@ The editor setup script generates the Main Menu and Stage One scenes. The genera
 - Environment structures and enemies are still primarily procedural primitive geometry. Static batching improves rendering efficiency but does not replace authored environment assets.
 - Locomotion and the Ground Stomp leg movement are procedural placeholders; there are no imported animation packs or Animator Controllers.
 - Intro narration uses the Android device's installed Text-to-Speech voice. It is not recorded cinematic voice acting.
-- No authored music or sound-effect library is included yet.
+- Original procedural audio provides a low ambient drone plus sword, impact, stomp, parry and pickup effects; these are synthesized at runtime, not recorded cinematic audio.
 - The project still needs full Unity compilation, Android device testing, combat and progression balancing, art/audio production, and performance profiling before it can be called finished.
 
 ## Character design lock
