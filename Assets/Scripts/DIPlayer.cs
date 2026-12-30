@@ -27,7 +27,7 @@ public class DIPlayer : MonoBehaviour {
     Quaternion deathStartRotation, deathHeadRotation, deathSwordLocalRotation;
     bool deathPoseSaved; Vector3 normalScale;
     public bool StompReady => stompTimer<=0 && energy>=stompEnergyCost;
-    public bool CanFinisher => finisherTarget && finisherTimer<=0f && energy>=20f && !finisherBusy;
+    public bool CanFinisher => finisherTarget && !finisherTarget.IsDead && finisherTarget.health<=finisherTarget.maxHealth*.25f && Vector3.Distance(transform.position,finisherTarget.transform.position)<=3.5f && finisherTimer<=0f && energy>=20f && !finisherBusy;
     public float StompCooldown01 => stompCooldown<=0?0:Mathf.Clamp01(stompTimer/stompCooldown);
     void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
         if(!shield)shield=gameObject.AddComponent<DIShield>();
