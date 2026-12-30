@@ -113,6 +113,12 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
 
     public void OnPreprocessBuild(BuildReport report)
     {
+        // Regenerate from the current source before every build so character,
+        // environment and gameplay setup changes cannot be hidden by cached scenes.
+        DIProjectSetup.CreateForBuild();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        generated = true;
+
         EnsureBuildScenes();
         ValidateAndroidConfiguration();
 
