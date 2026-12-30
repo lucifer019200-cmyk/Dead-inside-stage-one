@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using System.Collections.Generic;
 
 public class DIAtmosphere : MonoBehaviour
 {
@@ -8,6 +9,11 @@ public class DIAtmosphere : MonoBehaviour
     public Color fogColor = new Color(.045f, .055f, .085f);
     public float fogDensity = .009f;
     public float moonIntensity = .82f;
+
+    readonly List<Material> generatedMaterials = new List<Material>();
+    Material previousSkybox;
+    Material generatedSkybox;
+    Light moonLight;
 
     void Start()
     {
@@ -19,35 +25,35 @@ public class DIAtmosphere : MonoBehaviour
         RenderSettings.fogMode = FogMode.Exponential;
         RenderSettings.fogDensity = fogDensity;
 
-        // A procedural skybox gives the scene a night-sky gradient without a large texture.
+        // Keep ownership explicit so generated render resources can be released on scene unload.
+        previousSkybox = RenderSettings.skybox;
         if (RenderSettings.skybox == null || RenderSettings.skybox.shader == null || RenderSettings.skybox.shader.name.Contains("Default"))
         {
             Shader skyShader = Shader.Find("Skybox/Procedural");
             if (skyShader != null)
             {
-                var sky = new Material(skyShader);
-                sky.SetFloat("_SunSize", .015f);
-                sky.SetFloat("_AtmosphereThickness", .55f);
-                sky.SetColor("_SkyTint", new Color(.19f, .22f, .31f));
-                sky.SetColor("_GroundColor", new Color(.055f, .06f, .075f));
-                RenderSettings.skybox = sky;
+                generatedSkybox = new Material(skyShader);
+                generatedSkybox.SetFloat("_SunSize", .015f);
+                generatedSkybox.SetFloat("_AtmosphereThickness", .55f);
+                generatedSkybox.SetColor("_SkyTint", new Color(.19f, .22f, .31f));
+                generatedSkybox.SetColor("_GroundColor", new Color(.055f, .06f, .075f));
+                RenderSettings.skybox = generatedSkybox;
             }
         }
 
-        Light moon = null;
         foreach (Light candidate in FindObjectsOfType<Light>())
         {
-            if (candidate.type == LightType.Directional) { moon = candidate; break; }
+            if (candidate.type == LightType.Directional) { moonLight = candidate; break; }
         }
-        if (moon)
+        if (moonLight)
         {
-            moon.intensity = moonIntensity;
-            moon.color = new Color(.58f, .66f, .88f);
-            moon.shadows = QualitySettings.GetQualityLevel() == 0 ? LightShadows.None : LightShadows.Soft;
-            moon.shadowStrength = .72f;
-            moon.shadowBias = .055f;
-            moon.shadowNormalBias = .35f;
-            RenderSettings.sun = moon;
+            moonLight.intensity = moonIntensity;
+            moonLight.color = new Color(.58f, .66f, .88f);
+            moonLight.shadows = QualitySettings.GetQualityLevel() == 0 ? LightShadows.None : LightShadows.Soft;
+            moonLight.shadowStrength = .72f;
+            moonLight.shadowBias = .055f;
+            moonLight.shadowNormalBias = .35f;
+            RenderSettings.sun = moonLight;
         }
 
         // Small, baked-looking warm light pools; only a few real point lights are used for mobile performance.
@@ -57,7 +63,7 @@ public class DIAtmosphere : MonoBehaviour
             new Vector3(0, 2.4f, -39), new Vector3(112, 2.4f, 0),
             new Vector3(0, 2.4f, 112), new Vector3(122, 2.4f, 122)
         };
-        int torchCount=QualitySettings.GetQualityLevel()==0?4:torchPositions.Length;
+        int torchCount = QualitySettings.GetQualityLevel() == 0 ? 4 : torchPositions.Length;
         for (int i = 0; i < torchCount; i++) CreateEmber(torchPositions[i], i);
     }
 
@@ -79,6 +85,7 @@ public class DIAtmosphere : MonoBehaviour
         material.EnableKeyword("_EMISSION");
         material.SetColor("_EmissionColor", new Color(1f, .11f, .018f) * 1.7f);
         renderer.sharedMaterial = material;
+        generatedMaterials.Add(material);
 
         var light = ember.AddComponent<Light>();
         light.type = LightType.Point;
@@ -87,6 +94,17 @@ public class DIAtmosphere : MonoBehaviour
         light.color = new Color(1f, .31f, .12f);
         light.shadows = LightShadows.None;
         ember.AddComponent<DIFlicker>();
+    }
+
+    void OnDestroy()
+    {
+        if (generatedSkybox && RenderSettings.skybox == generatedSkybox)
+            RenderSettings.skybox = previousSkybox;
+        if (generatedSkybox) Destroy(generatedSkybox);
+        if (RenderSettings.sun == moonLight) RenderSettings.sun = null;
+        foreach (Material material in generatedMaterials)
+            if (material) Destroy(material);
+        generatedMaterials.Clear();
     }
 }
 
