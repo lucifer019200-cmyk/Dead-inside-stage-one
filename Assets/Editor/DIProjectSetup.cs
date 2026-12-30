@@ -185,6 +185,9 @@ public static class DIProjectSetup {
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android,"com.deadinside.stageone");
         PlayerSettings.Android.bundleVersionCode=1;
         PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel23;
+        PlayerSettings.Android.startInFullscreen=true;
+        PlayerSettings.Android.optimizedFramePacing=true;
+        PlayerSettings.Android.androidIsGame=true;
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64|AndroidArchitecture.ARMv7;
         PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;
         PlayerSettings.allowedAutorotateToPortrait=true;
