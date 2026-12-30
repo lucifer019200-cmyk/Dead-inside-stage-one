@@ -13,7 +13,7 @@ public class DIEnemy : MonoBehaviour {
         if(targetHealth && targetHealth.IsDown){windingUp=false;if(body)body.material.color=baseColor;if(d<8f){Vector3 away=transform.position-target.position;away.y=0;if(away.sqrMagnitude<0.01f)away=-target.forward;away.Normalize();transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(away),8f*Time.deltaTime);transform.position+=away*speed*1.5f*Time.deltaTime;}return;}
         if(d>activationRadius){if(body)body.material.color=baseColor;return;}
         if(slowTimer>0){slowTimer-=Time.deltaTime;if(slowTimer<=0)slowFactor=1f;}
-        if(staggerTimer>0){staggerTimer-=Time.deltaTime;return;}
+        if(staggerTimer>0){staggerTimer-=Time.deltaTime;if(staggerTimer<=0&&body)body.material.color=baseColor;return;}
         if(boss&&!enraged&&health<=maxHealth*.45f){enraged=true;speed*=1.28f;damage*=1.2f;}
         if(windingUp){windupTimer-=Time.deltaTime;if(body)body.material.color=Color.Lerp(baseColor,new Color(1f,.12f,.06f),Mathf.PingPong(Time.time*5f,1f));if(windupTimer<=0){windingUp=false;if(body)body.material.color=baseColor;PerformAttack();timer=boss?1.9f:1.25f;}return;}
         float range=boss?3.5f:1.8f;
