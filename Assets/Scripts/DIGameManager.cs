@@ -23,6 +23,7 @@ public class DIGameManager : MonoBehaviour {
     }
     public void BuyPotion(){if(gold>=25){gold-=25;potions++;Save();}}
     public void OnEnemyKilled(DIEnemy enemy){kills++;if(enemy.boss){bossesDefeated++;gold+=150;materials+=3;objective=bossesDefeated>=2?"Return to the shrine — Stage One cleared":"The first guardian has fallen. Find the second.";if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";}else gold+=15;Save();}
+    public void SetRegionObjective(string value){if(bossesDefeated<2&&!stageComplete)objective=value;}
     public void TryCompleteStage(){if(bossesDefeated>=2&&!stageComplete){stageComplete=true;objective="Stage One complete. The village is silent.";Save();}}
     void OnPlayerDown(){showDeathScreen=true;objective="YOU DIED";}
     public void Respawn(){showDeathScreen=false;if(player){player.ResetAfterRespawn();Vector3 pos=startPoint;var cps=FindObjectsOfType<DICheckpoint>();foreach(var c in cps)if(c.index==checkpoint)pos=c.transform.position+Vector3.right*2;var cc=player.GetComponent<CharacterController>();if(cc)cc.enabled=false;player.transform.position=pos;if(cc)cc.enabled=true;}var companion=FindObjectOfType<DIAICompanion>();if(companion)companion.ResetAfterRespawn();objective="Regroup and continue the hunt.";}
