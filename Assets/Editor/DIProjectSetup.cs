@@ -13,6 +13,39 @@ public static class DIProjectSetup {
         finally { suppressBuildDialog = false; }
     }
 
+    static void CombineCharacterParts(Transform parent){
+        if(!parent)return;
+        Dictionary<Material,List<CombineInstance>> groups=new Dictionary<Material,List<CombineInstance>>();
+        List<GameObject> originals=new List<GameObject>();
+        for(int i=0;i<parent.childCount;i++){
+            Transform child=parent.GetChild(i);
+            if(child.name=="Human head")continue;
+            MeshFilter filter=child.GetComponent<MeshFilter>();
+            MeshRenderer renderer=child.GetComponent<MeshRenderer>();
+            if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
+            Material material=renderer.sharedMaterial;
+            if(!groups.TryGetValue(material,out List<CombineInstance> instances)){
+                instances=new List<CombineInstance>();
+                groups.Add(material,instances);
+            }
+            CombineInstance combine=new CombineInstance();
+            combine.mesh=filter.sharedMesh;
+            combine.transform=parent.worldToLocalMatrix*child.localToWorldMatrix;
+            instances.Add(combine);
+            originals.Add(child.gameObject);
+        }
+        foreach(KeyValuePair<Material,List<CombineInstance>> group in groups){
+            GameObject combined=new GameObject(parent.name+" - "+group.Key.name+" Mesh");
+            combined.transform.SetParent(parent,false);
+            Mesh mesh=new Mesh();
+            mesh.name=combined.name;
+            mesh.CombineMeshes(group.Value.ToArray(),true,true,false);
+            combined.AddComponent<MeshFilter>().sharedMesh=mesh;
+            combined.AddComponent<MeshRenderer>().sharedMaterial=group.Key;
+        }
+        for(int i=0;i<originals.Count;i++)Object.DestroyImmediate(originals[i]);
+    }
+
     static void AddHumanDetails(Transform root,bool castiel){
         Color armor=new Color(.055f,.065f,.085f);
         Color cloth=castiel?new Color(.55f,.055f,.07f):new Color(.06f,.22f,.48f);
@@ -135,6 +168,17 @@ public static class DIProjectSetup {
         MakeOn(leftKnee.transform,"Left Lower Leg",new Vector3(0,-.06f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
         MakeOn(leftKnee.transform,"Left Knee Guard",new Vector3(0,0,.10f),new Vector3(.21f,.16f,.10f),steel);
         MakeOn(leftKnee.transform,"Left Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
+
+        // Combine static pieces within each articulated section to keep mobile draw calls low.
+        CombineCharacterParts(root);
+        CombineCharacterParts(leftArmPivot);
+        CombineCharacterParts(leftElbow);
+        CombineCharacterParts(rightArmPivot);
+        CombineCharacterParts(rightElbow);
+        CombineCharacterParts(rightLegPivot);
+        CombineCharacterParts(rightKnee);
+        CombineCharacterParts(leftLegPivot);
+        CombineCharacterParts(leftKnee);
     }
 
     static GameObject CreateSword(Transform parent,string objectName,Vector3 localPosition,Quaternion localRotation,float scale)
