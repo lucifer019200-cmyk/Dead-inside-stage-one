@@ -43,6 +43,7 @@ public class DIMainMenu : MonoBehaviour
         float h = Mathf.Min(500, Screen.height * .88f);
         float x = (Screen.width - w) / 2f;
         float y = (Screen.height - h) / 2f;
+        float buttonHeight = Mathf.Clamp(h * .12f, 38f, 55f);
         GUI.Box(new Rect(x, y, w, h), "");
         GUIStyle title = new GUIStyle(GUI.skin.label) {
             fontSize = Mathf.Clamp(Screen.width / 18, 26, 44),
@@ -64,28 +65,28 @@ public class DIMainMenu : MonoBehaviour
         if (page == Page.Language)
         {
             GUI.Label(new Rect(x + 24, y + 105, w - 48, 45), "CHOOSE LANGUAGE  /  اختر اللغة", body);
-            if (GUI.Button(new Rect(x + 40, y + 175, w - 80, 55), "ENGLISH", button)) ChooseLanguage(DILocalization.Language.English);
-            if (GUI.Button(new Rect(x + 40, y + 245, w - 80, 55), "العربية", button)) ChooseLanguage(DILocalization.Language.Arabic);
+            if (GUI.Button(new Rect(x + 40, y + h * .36f, w - 80, buttonHeight), "ENGLISH", button)) ChooseLanguage(DILocalization.Language.English);
+            if (GUI.Button(new Rect(x + 40, y + h * .54f, w - 80, buttonHeight), "العربية", button)) ChooseLanguage(DILocalization.Language.Arabic);
             return;
         }
 
         if (page == Page.Main)
         {
-            if (GUI.Button(new Rect(x + 45, y + 115, w - 90, 48), Text("CONTINUE", "مواصلة"), button)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
-            if (GUI.Button(new Rect(x + 45, y + 175, w - 90, 48), Text("NEW GAME", "لعبة جديدة"), button)) StartNewGame();
-            if (GUI.Button(new Rect(x + 45, y + 235, w - 90, 48), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
-            if (GUI.Button(new Rect(x + 45, y + 295, w - 90, 45), Text("QUIT", "خروج"), button)) Application.Quit();
+            if (GUI.Button(new Rect(x + 45, y + h * .23f, w - 90, buttonHeight), Text("CONTINUE", "مواصلة"), button)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
+            if (GUI.Button(new Rect(x + 45, y + h * .37f, w - 90, buttonHeight), Text("NEW GAME", "لعبة جديدة"), button)) StartNewGame();
+            if (GUI.Button(new Rect(x + 45, y + h * .51f, w - 90, buttonHeight), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
+            if (GUI.Button(new Rect(x + 45, y + h * .65f, w - 90, buttonHeight), Text("QUIT", "خروج"), button)) Application.Quit();
             return;
         }
 
         if (page == Page.Settings)
         {
-            GUI.Label(new Rect(x + 25, y + 105, w - 50, 42), Text("GRAPHICS QUALITY", "جودة الرسومات"), body);
+            GUI.Label(new Rect(x + 25, y + h * .20f, w - 50, 42), Text("GRAPHICS QUALITY", "جودة الرسومات"), body);
             string[] levels = { "LOW", "MEDIUM", "HIGH" };
             string[] arLevels = { "منخفض", "متوسط", "مرتفع" };
             for (int i = 0; i < 3; i++)
             {
-                if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + 165, (w - 80) / 3f, 48),
+                if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + h * .36f, (w - 80) / 3f, buttonHeight),
                     (language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : ""), button))
                 {
                     quality = i;
@@ -94,22 +95,22 @@ public class DIMainMenu : MonoBehaviour
                     ApplyQuality();
                 }
             }
-            if (GUI.Button(new Rect(x + 45, y + 255, w - 90, 50), Text("BACK", "رجوع"), button)) page = Page.Main;
+            if (GUI.Button(new Rect(x + 45, y + h * .60f, w - 90, buttonHeight), Text("BACK", "رجوع"), button)) page = Page.Main;
             return;
         }
 
         if (page == Page.Intro)
         {
             string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
-            GUI.Label(new Rect(x + 28, y + 115, w - 56, 170), lines[introPage], body);
-            GUI.Label(new Rect(x + 20, y + 295, w - 40, 30), (introPage + 1) + " / 3", body);
+            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), lines[introPage], body);
+            GUI.Label(new Rect(x + 20, y + h * .57f, w - 40, 30), (introPage + 1) + " / 3", body);
             string next = introPage < 2 ? Text("NEXT", "التالي") : Text("ENTER THE VILLAGE", "ادخل القرية");
-            if (GUI.Button(new Rect(x + 45, y + 350, w - 90, 55), next, button))
+            if (GUI.Button(new Rect(x + 45, y + h * .68f, w - 90, buttonHeight), next, button))
             {
                 if (introPage < 2) { introPage++; SpeakIntroPage(); }
                 else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();PlayerPrefs.SetInt("DI_Started",1); PlayerPrefs.Save(); SceneManager.LoadScene("StageOne"); }
             }
-            if (GUI.Button(new Rect(x + 45, y + 415, w - 90, 38), Text("BACK TO MENU", "العودة للقائمة"), button)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
+            if (GUI.Button(new Rect(x + 45, y + h * .83f, w - 90, 34), Text("BACK TO MENU", "العودة للقائمة"), button)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
         }
     }
 
