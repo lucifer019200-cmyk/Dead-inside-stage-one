@@ -43,7 +43,7 @@ public class DIPlayer : MonoBehaviour {
         if(move.sqrMagnitude>.01f){lastMove=move;transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(move),turnSpeed*Time.deltaTime);}
         if(!dodging)cc.SimpleMove(move*moveSpeed);
         if(Input.GetKeyDown(KeyCode.LeftShift)||DIMobileInput.DodgePressed)Dodge();
-        if(Input.GetMouseButtonDown(0)||Input.GetKeyDown(KeyCode.J)||DIMobileInput.AttackPressed)Attack(false);
+        if((Input.GetMouseButtonDown(0)&&Input.touchCount==0)||Input.GetKeyDown(KeyCode.J)||DIMobileInput.AttackPressed)Attack(false);
         if(Input.GetKeyDown(KeyCode.K)||DIMobileInput.PowerPressed)Attack(true);
         if(Input.GetKeyDown(KeyCode.L)||DIMobileInput.SpecialPressed)GroundStomp();
         if(Input.GetKeyDown(KeyCode.H)||DIMobileInput.PotionPressed)UsePotion();
