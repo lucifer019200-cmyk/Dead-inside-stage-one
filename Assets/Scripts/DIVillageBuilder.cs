@@ -1,6 +1,8 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class DIVillageBuilder : MonoBehaviour {
+    static readonly Dictionary<Color,Material> sharedWorldMaterials=new Dictionary<Color,Material>();
     void Start() {
         BuildGround();
         BuildOtherRegions();
@@ -14,6 +16,7 @@ public class DIVillageBuilder : MonoBehaviour {
         BuildDeadTrees();
         BuildBarricades();
         BuildEnvironmentalDetails();
+        StaticBatchingUtility.Combine(gameObject);
     }
 
 
@@ -44,8 +47,8 @@ public class DIVillageBuilder : MonoBehaviour {
         Cube("Abyss Castle Ground",new Vector3(122,-.65f,122),new Vector3(130,1,130),new Color(.065f,.055f,.085f));
         for(int i=0;i<26;i++){
             float x=62+(i%7)*15f,z=-48+(i/7)*31f;
-            var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dark Forest Ancient Tree";trunk.transform.position=new Vector3(x,4,z);trunk.transform.localScale=new Vector3(1.1f,4.5f,1.1f);trunk.GetComponent<Renderer>().material.color=new Color(.075f,.055f,.045f);
-            var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Dark Forest Canopy";crown.transform.position=new Vector3(x,9,z);crown.transform.localScale=new Vector3(6,7,6);crown.GetComponent<Renderer>().material.color=new Color(.035f,.095f,.055f);Object.Destroy(crown.GetComponent<Collider>());
+            var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dark Forest Ancient Tree";trunk.transform.position=new Vector3(x,4,z);trunk.transform.localScale=new Vector3(1.1f,4.5f,1.1f);ConfigureStatic(trunk,new Color(.075f,.055f,.045f));
+            var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Dark Forest Canopy";crown.transform.position=new Vector3(x,9,z);crown.transform.localScale=new Vector3(6,7,6);ConfigureStatic(crown,new Color(.035f,.095f,.055f));Object.Destroy(crown.GetComponent<Collider>());
         }
         for(int i=0;i<12;i++){
             float x=-42+(i%4)*28f,z=72+(i/4)*35f;
@@ -105,7 +108,7 @@ public class DIVillageBuilder : MonoBehaviour {
             rock.transform.position=new Vector3(x,.18f+(i%3)*.05f,z);
             rock.transform.localScale=new Vector3(.45f+(i%4)*.16f,.22f+(i%3)*.12f,.38f+(i%5)*.12f);
             rock.transform.rotation=Quaternion.Euler(i*13f,i*29f,i*7f);
-            rock.GetComponent<Renderer>().material.color=new Color(.19f+(i%3)*.025f,.19f+(i%4)*.018f,.21f+(i%2)*.02f);
+            ConfigureStatic(rock,new Color(.19f+(i%3)*.025f,.19f+(i%4)*.018f,.21f+(i%2)*.02f));
             Object.Destroy(rock.GetComponent<Collider>());
         }
         // Castle wall crowns and narrow defensive openings.
@@ -167,7 +170,7 @@ public class DIVillageBuilder : MonoBehaviour {
         var well=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         well.name="Old Village Well";well.transform.position=new Vector3(0,.55f,8);
         well.transform.localScale=new Vector3(3,1,3);
-        well.GetComponent<Renderer>().material.color=new Color(.18f,.19f,.2f);
+        ConfigureStatic(well,new Color(.18f,.19f,.2f));
         Cube("Shrine Base",new Vector3(0,.3f,-39),new Vector3(12,.6f,8),new Color(.2f,.2f,.22f));
         Cube("Shrine Pillar Left",new Vector3(-4,3,-39),new Vector3(1,6,1),new Color(.28f,.27f,.26f));
         Cube("Shrine Pillar Right",new Vector3(4,3,-39),new Vector3(1,6,1),new Color(.28f,.27f,.26f));
@@ -206,7 +209,7 @@ public class DIVillageBuilder : MonoBehaviour {
         Vector3[] roots={new Vector3(-46,0,18),new Vector3(46,0,28),new Vector3(-44,0,-31),new Vector3(45,0,-42),new Vector3(13,0,47),new Vector3(-13,0,47)};
         for(int i=0;i<roots.Length;i++) {
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dead Village Tree";trunk.transform.position=roots[i]+Vector3.up*2.2f;trunk.transform.localScale=new Vector3(.48f,2.3f,.48f);trunk.transform.rotation=Quaternion.Euler(0,0,(i%2==0?8f:-9f));
-            trunk.GetComponent<Renderer>().material.color=new Color(.13f,.105f,.095f);
+            ConfigureStatic(trunk,new Color(.13f,.105f,.095f));
             Cube("Broken Branch",roots[i]+new Vector3(i%2==0?-.9f:1f,3.7f,.1f),new Vector3(2.2f,.22f,.24f),new Color(.13f,.105f,.095f));
             Cube("Dead Branch Tip",roots[i]+new Vector3(i%2==0?-1.7f:1.8f,4.25f,.1f),new Vector3(.2f,1.2f,.2f),new Color(.13f,.105f,.095f));
         }
@@ -280,10 +283,33 @@ public class DIVillageBuilder : MonoBehaviour {
         var col=part.GetComponent<Collider>();if(col)Destroy(col);
     }
 
+    Material SharedWorldMaterial(Color color, Renderer renderer) {
+        if(sharedWorldMaterials.TryGetValue(color,out Material cached) && cached) return cached;
+        Shader shader=Shader.Find("Standard");
+        if(!shader) shader=Shader.Find("Universal Render Pipeline/Lit");
+        if(!shader && renderer) shader=renderer.sharedMaterial.shader;
+        if(!shader) return renderer?renderer.sharedMaterial:null;
+        var material=new Material(shader);
+        material.color=color;
+        sharedWorldMaterials[color]=material;
+        return material;
+    }
+
+    void ConfigureStatic(GameObject obj,Color color) {
+        if(!obj) return;
+        var renderer=obj.GetComponent<Renderer>();
+        if(renderer) {
+            var material=SharedWorldMaterial(color,renderer);
+            if(material) renderer.sharedMaterial=material;
+        }
+        obj.isStatic=true;
+        obj.transform.SetParent(transform,true);
+    }
+
     GameObject Cube(string n,Vector3 p,Vector3 s,Color c) {
         var o=GameObject.CreatePrimitive(PrimitiveType.Cube);
         o.name=n;o.transform.position=p;o.transform.localScale=s;
-        o.GetComponent<Renderer>().material.color=c;
+        ConfigureStatic(o,c);
         return o;
     }
 }
