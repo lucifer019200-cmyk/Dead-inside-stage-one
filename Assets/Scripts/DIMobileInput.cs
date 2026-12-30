@@ -20,29 +20,45 @@ public class DIMobileInput : MonoBehaviour
         for (int i = 0; i < Input.touchCount; i++)
         {
             Touch t = Input.GetTouch(i);
-            // Shield activation is handled only by the dedicated HUD toggle.
-if (t.position.x < Screen.width * .48f)
+
+            // Left half: movement stick. Right-center: camera orbit.
+            if (t.phase == TouchPhase.Began)
             {
-                if (t.phase == TouchPhase.Began && moveFinger == -1)
+                if (t.position.x < Screen.width * .48f && moveFinger == -1)
                 {
                     moveFinger = t.fingerId;
                     origin = t.position;
                 }
-
-                if (t.fingerId == moveFinger)
+                else if (t.position.x >= Screen.width * .50f &&
+                         t.position.x < Screen.width * .82f &&
+                         t.position.y > Screen.height * .18f &&
+                         t.position.y < Screen.height * .82f &&
+                         lookFinger == -1)
                 {
-                    Move = Vector2.ClampMagnitude((t.position - origin) / 85f, 1f);
-                    if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
-                    {
-                        moveFinger = -1;
-                        Move = Vector2.zero;
-                    }
+                    lookFinger = t.fingerId;
+                    lastLookPosition = t.position;
                 }
             }
-            else if (t.fingerId == moveFinger)
+
+            if (t.fingerId == moveFinger)
             {
-                moveFinger = -1;
-                Move = Vector2.zero;
+                Move = Vector2.ClampMagnitude((t.position - origin) / 85f, 1f);
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+                {
+                    moveFinger = -1;
+                    Move = Vector2.zero;
+                }
+            }
+
+            if (t.fingerId == lookFinger)
+            {
+                if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary)
+                {
+                    Look += t.position - lastLookPosition;
+                    lastLookPosition = t.position;
+                }
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+                    lookFinger = -1;
             }
         }
 
