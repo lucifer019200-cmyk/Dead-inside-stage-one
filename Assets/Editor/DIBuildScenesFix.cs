@@ -30,13 +30,20 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
     {
         if (!generated)
         {
-            Debug.Log("DEAD INSIDE: Generating complete game scenes.");
+            bool scenesExist =
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuPath) != null &&
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(StagePath) != null;
 
-            DIProjectSetup.CreateForBuild();
+            if (!scenesExist)
+            {
+                Debug.Log("DEAD INSIDE: Generating missing game scenes.");
 
-            AssetDatabase.Refresh(
-                ImportAssetOptions.ForceSynchronousImport
-            );
+                DIProjectSetup.CreateForBuild();
+
+                AssetDatabase.Refresh(
+                    ImportAssetOptions.ForceSynchronousImport
+                );
+            }
 
             generated = true;
         }
