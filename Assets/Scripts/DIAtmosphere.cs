@@ -20,7 +20,7 @@ public class DIAtmosphere : MonoBehaviour
         RenderSettings.fogDensity = fogDensity;
 
         // A procedural skybox gives the scene a night-sky gradient without a large texture.
-        if (RenderSettings.skybox == null || RenderSettings.skybox.shader.name.Contains("Default"))
+        if (RenderSettings.skybox == null || RenderSettings.skybox.shader == null || RenderSettings.skybox.shader.name.Contains("Default"))
         {
             Shader skyShader = Shader.Find("Skybox/Procedural");
             if (skyShader != null)
@@ -70,7 +70,10 @@ public class DIAtmosphere : MonoBehaviour
         if (collider) Destroy(collider);
 
         var renderer = ember.GetComponent<Renderer>();
-        var material = new Material(Shader.Find("Standard"));
+        Shader standardShader = Shader.Find("Standard");
+        if (standardShader == null) standardShader = Shader.Find("Universal Render Pipeline/Lit");
+        if (standardShader == null) return;
+        var material = new Material(standardShader);
         material.color = new Color(1f, .24f, .045f);
         material.EnableKeyword("_EMISSION");
         material.SetColor("_EmissionColor", new Color(1f, .11f, .018f) * 1.7f);
