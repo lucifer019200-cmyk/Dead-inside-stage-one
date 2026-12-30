@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
 
@@ -28,9 +29,8 @@ public class DIAICompanion : MonoBehaviour
     string deathLine="";
     float deathLineTimer;
     int lastDeathLine=-1;
-    DIEnemy[] cachedEnemies=new DIEnemy[0];
-    float enemyScanTimer;
     bool swordSwinging;
+    List<DIEnemy> cachedEnemies;
     GUIStyle deathLineStyle;
     int deathLineStyleWidth=-1;
 
@@ -43,6 +43,7 @@ public class DIAICompanion : MonoBehaviour
         }
 
         health = GetComponent<DIHealth>();
+        cachedEnemies=DIEnemy.ActiveEnemies;
         controller = GetComponent<CharacterController>();
         var castiel = FindObjectOfType<DIPlayer>();
         if(castiel){castielHealth=castiel.GetComponent<DIHealth>();if(castielHealth)castielHealth.OnDeath+=CastielDown;}
@@ -65,8 +66,6 @@ public class DIAICompanion : MonoBehaviour
     void Update()
     {
         if(deathLineTimer>0)deathLineTimer-=Time.deltaTime;
-        enemyScanTimer-=Time.deltaTime;
-        if(enemyScanTimer<=0f){cachedEnemies=FindObjectsOfType<DIEnemy>();enemyScanTimer=.75f;}
         if (!player || !health || IsDown || IsBusy)
             return;
 
