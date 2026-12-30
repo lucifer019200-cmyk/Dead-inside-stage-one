@@ -12,6 +12,7 @@ public class DIVillageBuilder : MonoBehaviour {
         BuildGraveyard();
         BuildDeadTrees();
         BuildBarricades();
+        BuildEnvironmentalDetails();
     }
 
     void BuildOtherRegions(){
@@ -36,6 +37,62 @@ public class DIVillageBuilder : MonoBehaviour {
         }
         // Stone roads connect the four spaces without loading screens.
         for(int i=0;i<20;i++){Cube("Region Connecting Causeway",new Vector3(52+i*5.5f,.02f,0),new Vector3(5,.14f,4),new Color(.22f,.21f,.22f));Cube("Northern Ruin Causeway",new Vector3(0,.02f,52+i*5.5f),new Vector3(4,.14f,5),new Color(.25f,.24f,.22f));}
+    }
+
+    // Extra silhouette and surface details built from low-cost primitives for mobile.
+    void BuildEnvironmentalDetails() {
+        Vector3[] sites={
+            new Vector3(-25,0,-27),new Vector3(24,0,-30),new Vector3(-35,0,5),
+            new Vector3(32,0,8),new Vector3(-25,0,31),new Vector3(26,0,34),
+            new Vector3(-5,0,-42),new Vector3(8,0,43),new Vector3(-43,0,-5),
+            new Vector3(43,0,-12),new Vector3(-8,0,22),new Vector3(10,0,-18)
+        };
+        for(int i=0;i<sites.Length;i++) {
+            Vector3 p=sites[i];
+            Color stone=new Color(.29f,.28f,.27f);
+            Color dark=new Color(.075f,.078f,.09f);
+            Color wood=new Color(.105f,.073f,.052f);
+            // Recessed-looking window openings and worn stone surrounds.
+            for(int side=-1;side<=1;side+=2) {
+                Vector3 w=p+new Vector3(side*2.15f,2.0f,3.13f);
+                Cube("Ruined Window Shadow",w,new Vector3(.82f,.92f,.07f),dark);
+                Cube("Window Stone Lintel",w+new Vector3(0,.52f,0),new Vector3(1.08f,.16f,.22f),stone);
+                Cube("Window Stone Sill",w+new Vector3(0,-.52f,0),new Vector3(1.08f,.16f,.22f),stone);
+                Cube("Window Stone Left",w+new Vector3(-.48f,0,0),new Vector3(.14f,.94f,.22f),stone);
+                Cube("Window Stone Right",w+new Vector3(.48f,0,0),new Vector3(.14f,.94f,.22f),stone);
+            }
+            // Broken timber braces and exposed roof supports.
+            var brace=Cube("Exposed Roof Timber",p+new Vector3((i%2==0)?-3.2f:3.2f,2.65f,-.5f),new Vector3(.22f,3.2f,.24f),wood);
+            brace.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-13f:13f);
+            Cube("Stone Foundation",p+new Vector3(0,.16f,0),new Vector3(8.5f,.32f,7.5f),new Color(.16f,.16f,.18f));
+        }
+        // Irregular rubble clusters beside roads, rather than evenly spaced decoration.
+        for(int i=0;i<42;i++) {
+            float x=Mathf.Sin(i*12.73f)*49f;
+            float z=Mathf.Cos(i*7.91f)*49f;
+            if(Mathf.Abs(x)<5f && z>-48f && z<48f) continue;
+            var rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            rock.name="Scattered Village Rubble";
+            rock.transform.position=new Vector3(x,.18f+(i%3)*.05f,z);
+            rock.transform.localScale=new Vector3(.45f+(i%4)*.16f,.22f+(i%3)*.12f,.38f+(i%5)*.12f);
+            rock.transform.rotation=Quaternion.Euler(i*13f,i*29f,i*7f);
+            rock.GetComponent<Renderer>().material.color=new Color(.19f+(i%3)*.025f,.19f+(i%4)*.018f,.21f+(i%2)*.02f);
+            Object.Destroy(rock.GetComponent<Collider>());
+        }
+        // Castle wall crowns and narrow defensive openings.
+        for(int i=0;i<9;i++) {
+            float x=72+(i%3)*43f,z=78+(i/3)*42f;
+            for(int j=-2;j<=2;j++) {
+                Cube("Castle Battlement",new Vector3(x+j*3.1f,10.7f,z),new Vector3(1.5f,1.2f,2.25f),new Color(.075f,.07f,.095f));
+            }
+            Cube("Castle Arrow Slit",new Vector3(x,5.8f,z-1.08f),new Vector3(.32f,1.25f,.08f),new Color(.025f,.025f,.035f));
+        }
+        // Stone edging makes the main village road read more clearly at night.
+        for(int i=0;i<18;i++) {
+            float z=-47+i*5.4f;
+            Cube("Road Edge Stone Left",new Vector3(-3.15f,.04f,z),new Vector3(.38f,.18f,2.1f),new Color(.17f,.17f,.19f));
+            Cube("Road Edge Stone Right",new Vector3(3.15f,.04f,z),new Vector3(.38f,.18f,2.1f),new Color(.17f,.17f,.19f));
+        }
     }
 
     void BuildGround() {
