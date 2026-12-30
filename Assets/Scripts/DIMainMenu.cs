@@ -64,9 +64,9 @@ public class DIMainMenu : MonoBehaviour
 
         if (page == Page.Language)
         {
-            GUI.Label(new Rect(x + 24, y + 105, w - 48, 45), "CHOOSE LANGUAGE  /  اختر اللغة", body);
-            if (GUI.Button(new Rect(x + 40, y + h * .36f, w - 80, buttonHeight), "ENGLISH", button)) ChooseLanguage(DILocalization.Language.English);
-            if (GUI.Button(new Rect(x + 40, y + h * .54f, w - 80, buttonHeight), "العربية", button)) ChooseLanguage(DILocalization.Language.Arabic);
+            GUI.Label(new Rect(x + 24, y + h * .25f, w - 48, 40), "CHOOSE LANGUAGE  /  اختر اللغة", body);
+            if (GUI.Button(new Rect(x + 40, y + h * .44f, w - 80, buttonHeight), "ENGLISH", button)) ChooseLanguage(DILocalization.Language.English);
+            if (GUI.Button(new Rect(x + 40, y + h * .63f, w - 80, buttonHeight), "العربية", button)) ChooseLanguage(DILocalization.Language.Arabic);
             return;
         }
 
@@ -86,7 +86,7 @@ public class DIMainMenu : MonoBehaviour
             string[] arLevels = { "منخفض", "متوسط", "مرتفع" };
             for (int i = 0; i < 3; i++)
             {
-                if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + h * .36f, (w - 80) / 3f, buttonHeight),
+                if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + h * .45f, (w - 80) / 3f, buttonHeight),
                     (language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : ""), button))
                 {
                     quality = i;
