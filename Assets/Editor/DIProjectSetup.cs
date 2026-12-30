@@ -93,11 +93,17 @@ public static class DIProjectSetup {
         MakeOn(leftArmPivot.transform,"Left Forearm",new Vector3(-.025f,-.48f,.025f),new Vector3(.17f,.29f,.18f),armor);
         MakeOn(leftArmPivot.transform,"Left Forearm Guard",new Vector3(-.035f,-.48f,.12f),new Vector3(.20f,.22f,.09f),steel);
         MakeOn(leftArmPivot.transform,"Left Glove",new Vector3(-.035f,-.68f,.07f),new Vector3(.16f,.16f,.17f),leather);
+        for(int finger=0;finger<4;finger++)
+            MakeOn(leftArmPivot.transform,"Left Finger "+finger,new Vector3(-.095f+finger*.04f,-.79f,.105f),new Vector3(.032f,.13f,.035f),skin);
+        MakeOn(leftArmPivot.transform,"Left Thumb",new Vector3(-.15f,-.70f,.10f),new Vector3(.045f,.095f,.045f),skin);
         var rightArmPivot=new GameObject("Right Arm Pivot");rightArmPivot.transform.SetParent(root,false);rightArmPivot.transform.localPosition=new Vector3(.44f,.57f,0);
         MakeOn(rightArmPivot.transform,"Right Upper Arm",new Vector3(0,-.22f,0),new Vector3(.19f,.34f,.20f),armor);
         MakeOn(rightArmPivot.transform,"Right Forearm",new Vector3(.025f,-.48f,.025f),new Vector3(.17f,.29f,.18f),armor);
         MakeOn(rightArmPivot.transform,"Right Forearm Guard",new Vector3(.035f,-.48f,.12f),new Vector3(.20f,.22f,.09f),steel);
         MakeOn(rightArmPivot.transform,"Right Glove",new Vector3(.035f,-.68f,.07f),new Vector3(.16f,.16f,.17f),leather);
+        for(int finger=0;finger<4;finger++)
+            MakeOn(rightArmPivot.transform,"Right Finger "+finger,new Vector3(-.025f+finger*.04f,-.79f,.105f),new Vector3(.032f,.13f,.035f),skin);
+        MakeOn(rightArmPivot.transform,"Right Thumb",new Vector3(.15f,-.70f,.10f),new Vector3(.045f,.095f,.045f),skin);
 
         // Scarf tails and fitted legs with knee plates and boots.
         Make("Scarf Tail Left",new Vector3(-.22f,.39f,-.29f),new Vector3(.13f,.43f,.07f),cloth,PrimitiveType.Cube);
