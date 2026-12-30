@@ -71,7 +71,7 @@ public class DIMainMenu : MonoBehaviour
 
         if (page == Page.Main)
         {
-            if (GUI.Button(new Rect(x + 45, y + 115, w - 90, 48), Text("CONTINUE", "مواصلة"), button)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; } }
+            if (GUI.Button(new Rect(x + 45, y + 115, w - 90, 48), Text("CONTINUE", "مواصلة"), button)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
             if (GUI.Button(new Rect(x + 45, y + 175, w - 90, 48), Text("NEW GAME", "لعبة جديدة"), button)) StartNewGame();
             if (GUI.Button(new Rect(x + 45, y + 235, w - 90, 48), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
             if (GUI.Button(new Rect(x + 45, y + 295, w - 90, 45), Text("QUIT", "خروج"), button)) Application.Quit();
@@ -106,11 +106,19 @@ public class DIMainMenu : MonoBehaviour
             string next = introPage < 2 ? Text("NEXT", "التالي") : Text("ENTER THE VILLAGE", "ادخل القرية");
             if (GUI.Button(new Rect(x + 45, y + 350, w - 90, 55), next, button))
             {
-                if (introPage < 2) introPage++;
-                else { PlayerPrefs.SetInt("DI_Started",1); PlayerPrefs.Save(); SceneManager.LoadScene("StageOne"); }
+                if (introPage < 2) { introPage++; SpeakIntroPage(); }
+                else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();PlayerPrefs.SetInt("DI_Started",1); PlayerPrefs.Save(); SceneManager.LoadScene("StageOne"); }
             }
-            if (GUI.Button(new Rect(x + 45, y + 415, w - 90, 38), Text("BACK TO MENU", "العودة للقائمة"), button)) page = Page.Main;
+            if (GUI.Button(new Rect(x + 45, y + 415, w - 90, 38), Text("BACK TO MENU", "العودة للقائمة"), button)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
         }
+    }
+
+
+    void SpeakIntroPage()
+    {
+        string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
+        var narrator = FindObjectOfType<DIAndroidNarrator>();
+        if (narrator) narrator.Speak(lines[introPage], language == DILocalization.Language.Arabic);
     }
 
     void StartNewGame()
@@ -125,6 +133,7 @@ public class DIMainMenu : MonoBehaviour
         PlayerPrefs.Save();
         introPage = 0;
         page = Page.Intro;
+        SpeakIntroPage();
     }
 
     void ChooseLanguage(DILocalization.Language chosen)
