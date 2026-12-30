@@ -68,15 +68,24 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
     {
         if(PlayerSettings.productName!="DEAD INSIDE")
             throw new BuildFailedException("DEAD INSIDE: Android product name is not configured.");
+        if(PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android)!="com.deadinside.stageone")
+            throw new BuildFailedException("DEAD INSIDE: Android application identifier is incorrect.");
         if(!PlayerSettings.Android.startInFullscreen)
             throw new BuildFailedException("DEAD INSIDE: Android fullscreen launch is disabled.");
+        if((int)PlayerSettings.Android.minSdkVersion<(int)AndroidSdkVersions.AndroidApiLevel23)
+            throw new BuildFailedException("DEAD INSIDE: Android minimum SDK must be API 23 or newer.");
+        AndroidArchitecture architectures=PlayerSettings.Android.targetArchitectures;
+        if((architectures&AndroidArchitecture.ARM64)==0)
+            throw new BuildFailedException("DEAD INSIDE: ARM64 Android architecture is required.");
 
         const string manifestPath="Assets/Plugins/Android/AndroidManifest.xml";
         if(!File.Exists(manifestPath))
             throw new BuildFailedException("DEAD INSIDE: Android manifest is missing.");
         string manifest=File.ReadAllText(manifestPath);
         if(!manifest.Contains("UnityPlayerActivity") ||
-           !manifest.Contains("android:exported=") ||
+           !manifest.Contains("android:exported=\"true\"") ||
+           !manifest.Contains("android.intent.action.MAIN") ||
+           !manifest.Contains("android.intent.category.LAUNCHER") ||
            !manifest.Contains("android.intent.action.TTS_SERVICE"))
             throw new BuildFailedException("DEAD INSIDE: Android launcher or text-to-speech entries are incomplete.");
 
