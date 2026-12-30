@@ -15,6 +15,7 @@ public static class DIProjectSetup {
     static void AddHumanDetails(Transform root,bool castiel){
         Color armor=new Color(.055f,.065f,.085f), cloth=castiel?new Color(.55f,.055f,.07f):new Color(.06f,.22f,.48f), hair=new Color(.025f,.02f,.025f);
         GameObject Make(string n,Vector3 pos,Vector3 scale,Color color,PrimitiveType type=PrimitiveType.Cube){var o=GameObject.CreatePrimitive(type);o.name=n;o.transform.SetParent(root);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material.color=color;var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);return o;}
+        GameObject MakeOn(Transform parent,string n,Vector3 pos,Vector3 scale,Color color){var o=GameObject.CreatePrimitive(PrimitiveType.Cube);o.name=n;o.transform.SetParent(parent,false);o.transform.localPosition=pos;o.transform.localScale=scale;o.GetComponent<Renderer>().material.color=color;var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);return o;}
         Make("Human head",new Vector3(0,.92f,.02f),new Vector3(.42f,.48f,.4f),new Color(.68f,.52f,.42f),PrimitiveType.Sphere);
         Make("Black hair",new Vector3(0,1.16f,-.04f),new Vector3(.46f,.25f,.44f),hair,PrimitiveType.Sphere);
         if(castiel){Make("Long tied hair",new Vector3(0,.92f,-.28f),new Vector3(.18f,.65f,.18f),hair);Make("Red scarf",new Vector3(0,.62f,-.05f),new Vector3(.72f,.18f,.34f),cloth);}
@@ -26,12 +27,14 @@ public static class DIProjectSetup {
         Make("Leather Waist Belt",new Vector3(0,.08f,.015f),new Vector3(.72f,.16f,.49f),new Color(.12f,.075f,.045f));
         Make("Iron Belt Buckle",new Vector3(0,.08f,.27f),new Vector3(.16f,.14f,.045f),new Color(.34f,.31f,.25f));
         Make("Diagonal Chest Strap",new Vector3(-.08f,.39f,.265f),new Vector3(.12f,.66f,.055f),new Color(.14f,.095f,.065f));
-        Make("Left Upper Arm",new Vector3(-.57f,.34f,0),new Vector3(.22f,.48f,.24f),armor);
-        Make("Left Forearm Guard",new Vector3(-.62f,.02f,.04f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
-        Make("Left Glove",new Vector3(-.62f,-.19f,.07f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
-        Make("Right Upper Arm",new Vector3(.57f,.34f,0),new Vector3(.22f,.48f,.24f),armor);
-        Make("Right Forearm Guard",new Vector3(.62f,.02f,.12f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
-        Make("Right Glove",new Vector3(.62f,-.19f,.16f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
+        var leftArmPivot=new GameObject("Left Arm Pivot");leftArmPivot.transform.SetParent(root,false);leftArmPivot.transform.localPosition=new Vector3(-.48f,.55f,0);
+        MakeOn(leftArmPivot.transform,"Left Upper Arm",new Vector3(0,-.2f,0),new Vector3(.22f,.48f,.24f),armor);
+        MakeOn(leftArmPivot.transform,"Left Forearm Guard",new Vector3(-.05f,-.53f,.04f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
+        MakeOn(leftArmPivot.transform,"Left Glove",new Vector3(-.05f,-.74f,.07f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
+        var rightArmPivot=new GameObject("Right Arm Pivot");rightArmPivot.transform.SetParent(root,false);rightArmPivot.transform.localPosition=new Vector3(.48f,.55f,0);
+        MakeOn(rightArmPivot.transform,"Right Upper Arm",new Vector3(0,-.2f,0),new Vector3(.22f,.48f,.24f),armor);
+        MakeOn(rightArmPivot.transform,"Right Forearm Guard",new Vector3(.05f,-.53f,.12f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
+        MakeOn(rightArmPivot.transform,"Right Glove",new Vector3(.05f,-.74f,.16f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
         Make("Scarf Tail Left",new Vector3(-.24f,.42f,-.32f),new Vector3(.16f,.52f,.09f),cloth);
         Make("Scarf Tail Right",new Vector3(.24f,.39f,-.34f),new Vector3(.16f,castiel ? .72f : .38f,.09f),cloth);
         var legPivot=new GameObject("Right Leg Pivot");
@@ -49,18 +52,9 @@ public static class DIProjectSetup {
         boot.transform.localScale=new Vector3(.25f,.14f,.43f);
         boot.GetComponent<Renderer>().material.color=armor;
         Object.DestroyImmediate(boot.GetComponent<Collider>());
-        var leftLeg=GameObject.CreatePrimitive(PrimitiveType.Cube);
-        leftLeg.name="Left Leg";leftLeg.transform.SetParent(root,false);
-        leftLeg.transform.localPosition=new Vector3(-.22f,-.38f,.02f);
-        leftLeg.transform.localScale=new Vector3(.23f,.55f,.25f);
-        leftLeg.GetComponent<Renderer>().material.color=armor;
-        Object.DestroyImmediate(leftLeg.GetComponent<Collider>());
-        var leftBoot=GameObject.CreatePrimitive(PrimitiveType.Cube);
-        leftBoot.name="Left Boot";leftBoot.transform.SetParent(root,false);
-        leftBoot.transform.localPosition=new Vector3(-.22f,-.66f,.14f);
-        leftBoot.transform.localScale=new Vector3(.25f,.14f,.43f);
-        leftBoot.GetComponent<Renderer>().material.color=armor;
-        Object.DestroyImmediate(leftBoot.GetComponent<Collider>());
+        var leftLegPivot=new GameObject("Left Leg Pivot");leftLegPivot.transform.SetParent(root,false);leftLegPivot.transform.localPosition=new Vector3(-.22f,-.02f,.02f);
+        MakeOn(leftLegPivot.transform,"Left Leg",new Vector3(0,-.25f,0),new Vector3(.23f,.55f,.25f),armor);
+        MakeOn(leftLegPivot.transform,"Left Boot",new Vector3(0,-.51f,.12f),new Vector3(.25f,.14f,.43f),armor);
     }
     static void CreateMainMenu(){
 
@@ -84,11 +78,11 @@ public static class DIProjectSetup {
         player.GetComponent<Renderer>().material.color=new Color(.105f,.12f,.16f);Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         var cc=player.AddComponent<CharacterController>();cc.height=2.05f;cc.radius=.42f;cc.center=new Vector3(0,1,0);cc.stepOffset=.35f;cc.slopeLimit=48;
         player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
-        AddHumanDetails(player.transform,true);
+        AddHumanDetails(player.transform,true);player.AddComponent<DIProceduralAnimation>();
         // Simple readable sword silhouette; replaceable by a rigged model later.
         var sword=GameObject.CreatePrimitive(PrimitiveType.Cube);sword.name="Castiel - Iron Greatsword";sword.transform.SetParent(player.transform);sword.transform.localPosition=new Vector3(.58f,.25f,.48f);sword.transform.localRotation=Quaternion.Euler(12,0,-18);sword.transform.localScale=new Vector3(.12f,.12f,1.25f);sword.GetComponent<Renderer>().material.color=new Color(.48f,.52f,.58f);Object.DestroyImmediate(sword.GetComponent<Collider>());
         var grip=GameObject.CreatePrimitive(PrimitiveType.Cube);grip.name="Sword Grip";grip.transform.SetParent(sword.transform);grip.transform.localPosition=new Vector3(0,0,-.52f);grip.transform.localScale=new Vector3(1.5f,1.5f,.22f);grip.GetComponent<Renderer>().material.color=new Color(.16f,.09f,.06f);Object.DestroyImmediate(grip.GetComponent<Collider>());
-        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,1,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);
+        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,1,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.AddComponent<DIProceduralAnimation>();
         var kayanSword=GameObject.CreatePrimitive(PrimitiveType.Cube);kayanSword.name="Kayan - Fallen Sword";kayanSword.transform.SetParent(companion.transform);kayanSword.transform.localPosition=new Vector3(.58f,.15f,.48f);kayanSword.transform.localRotation=Quaternion.Euler(12,0,-18);kayanSword.transform.localScale=new Vector3(.09f,.09f,1.05f);kayanSword.GetComponent<Renderer>().material.color=new Color(.55f,.58f,.65f);Object.DestroyImmediate(kayanSword.GetComponent<Collider>());
         var cam=new GameObject("MAIN CAMERA");cam.tag="MainCamera";cam.transform.position=new Vector3(0,5,-7);var camera=cam.AddComponent<Camera>();camera.fieldOfView=62;camera.nearClipPlane=.1f;camera.farClipPlane=320;cam.AddComponent<AudioListener>();var follow=cam.AddComponent<DICameraFollow>();follow.target=player.transform;
         var moon=new GameObject("COLD MOONLIGHT");var light=moon.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.72f;light.color=new Color(.55f,.62f,.85f);moon.transform.rotation=Quaternion.Euler(45,-35,0);
