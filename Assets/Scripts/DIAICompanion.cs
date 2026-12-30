@@ -28,6 +28,8 @@ public class DIAICompanion : MonoBehaviour
     string deathLine="";
     float deathLineTimer;
     int lastDeathLine=-1;
+    DIEnemy[] cachedEnemies=new DIEnemy[0];
+    float enemyScanTimer;
     bool swordSwinging;
 
     void Start()
@@ -61,6 +63,8 @@ public class DIAICompanion : MonoBehaviour
     void Update()
     {
         if(deathLineTimer>0)deathLineTimer-=Time.deltaTime;
+        enemyScanTimer-=Time.deltaTime;
+        if(enemyScanTimer<=0f){cachedEnemies=FindObjectsOfType<DIEnemy>();enemyScanTimer=.75f;}
         if (!player || !health || IsDown || IsBusy)
             return;
 
@@ -70,7 +74,7 @@ public class DIAICompanion : MonoBehaviour
         DIEnemy nearest = null;
         float best = 5.5f;
 
-        foreach (var enemy in FindObjectsOfType<DIEnemy>())
+        foreach (var enemy in cachedEnemies)
         {
             if (!enemy || enemy.health <= 0) continue;
 
