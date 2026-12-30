@@ -33,7 +33,7 @@ public static class DIProjectSetup {
         Make("Right Forearm Guard",new Vector3(.62f,.02f,.12f),new Vector3(.25f,.36f,.29f),new Color(.085f,.095f,.12f));
         Make("Right Glove",new Vector3(.62f,-.19f,.16f),new Vector3(.22f,.18f,.23f),new Color(.12f,.085f,.065f));
         Make("Scarf Tail Left",new Vector3(-.24f,.42f,-.32f),new Vector3(.16f,.52f,.09f),cloth);
-        Make("Scarf Tail Right",new Vector3(.24f,.39f,-.34f),new Vector3(.16f,castiel?.72f:.38f,.09f),cloth);
+        Make("Scarf Tail Right",new Vector3(.24f,.39f,-.34f),new Vector3(.16f,castiel ? .72f : .38f,.09f),cloth);
         var legPivot=new GameObject("Right Leg Pivot");
         legPivot.transform.SetParent(root,false);
         legPivot.transform.localPosition=new Vector3(.22f,-.02f,.02f);
