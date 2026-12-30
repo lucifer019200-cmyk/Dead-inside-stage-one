@@ -1,0 +1,56 @@
+using UnityEngine;
+
+public class DIProceduralAnimation : MonoBehaviour
+{
+    Transform leftLeg, rightLeg, leftArm, rightArm;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest;
+    CharacterController controller;
+    DIPlayer player;
+    DIHealth health;
+    Vector3 previousPosition;
+    float phase;
+
+    void Start()
+    {
+        leftLeg = transform.Find("Left Leg Pivot");
+        rightLeg = transform.Find("Right Leg Pivot");
+        leftArm = transform.Find("Left Arm Pivot");
+        rightArm = transform.Find("Right Arm Pivot");
+        if (leftLeg) leftLegRest = leftLeg.localRotation;
+        if (rightLeg) rightLegRest = rightLeg.localRotation;
+        if (leftArm) leftArmRest = leftArm.localRotation;
+        if (rightArm) rightArmRest = rightArm.localRotation;
+        controller = GetComponent<CharacterController>();
+        player = GetComponent<DIPlayer>();
+        health = GetComponent<DIHealth>();
+        previousPosition = transform.position;
+    }
+
+    void Update()
+    {
+        float dt = Mathf.Max(Time.deltaTime, .0001f);
+        Vector3 velocity = controller ? controller.velocity :
+            (transform.position - previousPosition) / dt;
+        previousPosition = transform.position;
+        velocity.y = 0f;
+
+        if (health && health.IsDown) return;
+        if (player && player.IsStomping) return;
+
+        float speed = velocity.magnitude;
+        float blend = Mathf.Clamp01(speed / 3.5f);
+        if (speed > .08f) phase += dt * Mathf.Clamp(speed, 0f, 6f) * 2.6f;
+
+        float legSwing = Mathf.Sin(phase) * 27f * blend;
+        float armSwing = Mathf.Sin(phase) * 15f * blend;
+
+        if (leftLeg) leftLeg.localRotation = Quaternion.Slerp(
+            leftLeg.localRotation, leftLegRest * Quaternion.Euler(legSwing, 0, 0), 12f * dt);
+        if (rightLeg) rightLeg.localRotation = Quaternion.Slerp(
+            rightLeg.localRotation, rightLegRest * Quaternion.Euler(-legSwing, 0, 0), 12f * dt);
+        if (leftArm) leftArm.localRotation = Quaternion.Slerp(
+            leftArm.localRotation, leftArmRest * Quaternion.Euler(-armSwing, 0, 0), 10f * dt);
+        if (rightArm) rightArm.localRotation = Quaternion.Slerp(
+            rightArm.localRotation, rightArmRest * Quaternion.Euler(armSwing, 0, 0), 10f * dt);
+    }
+}
