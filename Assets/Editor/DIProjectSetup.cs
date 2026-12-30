@@ -22,6 +22,33 @@ public static class DIProjectSetup {
         Make("Black chest armor",new Vector3(0,.38f,.02f),new Vector3(.78f,.62f,.48f),armor);
         Make("Left shoulder armor",new Vector3(-.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
         Make("Right shoulder armor",new Vector3(.48f,.55f,0),new Vector3(.28f,.28f,.34f),armor);
+        var legPivot=new GameObject("Right Leg Pivot");
+        legPivot.transform.SetParent(root,false);
+        legPivot.transform.localPosition=new Vector3(.22f,-.02f,.02f);
+        var leg=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        leg.name="Right Upper Leg";leg.transform.SetParent(legPivot.transform,false);
+        leg.transform.localPosition=new Vector3(0,-.25f,0);
+        leg.transform.localScale=new Vector3(.23f,.55f,.25f);
+        leg.GetComponent<Renderer>().material.color=armor;
+        Object.DestroyImmediate(leg.GetComponent<Collider>());
+        var boot=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        boot.name="Right Boot";boot.transform.SetParent(legPivot.transform,false);
+        boot.transform.localPosition=new Vector3(0,-.51f,.12f);
+        boot.transform.localScale=new Vector3(.25f,.14f,.43f);
+        boot.GetComponent<Renderer>().material.color=armor;
+        Object.DestroyImmediate(boot.GetComponent<Collider>());
+        var leftLeg=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        leftLeg.name="Left Leg";leftLeg.transform.SetParent(root,false);
+        leftLeg.transform.localPosition=new Vector3(-.22f,-.38f,.02f);
+        leftLeg.transform.localScale=new Vector3(.23f,.55f,.25f);
+        leftLeg.GetComponent<Renderer>().material.color=armor;
+        Object.DestroyImmediate(leftLeg.GetComponent<Collider>());
+        var leftBoot=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        leftBoot.name="Left Boot";leftBoot.transform.SetParent(root,false);
+        leftBoot.transform.localPosition=new Vector3(-.22f,-.66f,.14f);
+        leftBoot.transform.localScale=new Vector3(.25f,.14f,.43f);
+        leftBoot.GetComponent<Renderer>().material.color=armor;
+        Object.DestroyImmediate(leftBoot.GetComponent<Collider>());
     }
     static void CreateMainMenu(){
 
