@@ -31,6 +31,8 @@ public class DIAICompanion : MonoBehaviour
     DIEnemy[] cachedEnemies=new DIEnemy[0];
     float enemyScanTimer;
     bool swordSwinging;
+    GUIStyle deathLineStyle;
+    int deathLineStyleWidth=-1;
 
     void Start()
     {
@@ -293,7 +295,7 @@ public class DIAICompanion : MonoBehaviour
         if(deathLineTimer<=0 || string.IsNullOrEmpty(deathLine))return;
         float w=Mathf.Min(650,Screen.width*.84f);
         GUI.Box(new Rect((Screen.width-w)/2,Screen.height-112,w,82),"KAYAN");
-        GUI.Label(new Rect((Screen.width-w)/2+16,Screen.height-80,w-32,52),deathLine,new GUIStyle(GUI.skin.label){fontSize=Mathf.Clamp(Screen.width/42,13,20),wordWrap=true,alignment=TextAnchor.MiddleCenter});
+        if(deathLineStyle==null||deathLineStyleWidth!=Screen.width){deathLineStyle=new GUIStyle(GUI.skin.label){fontSize=Mathf.Clamp(Screen.width/42,13,20),wordWrap=true,alignment=TextAnchor.MiddleCenter};deathLineStyleWidth=Screen.width;}GUI.Label(new Rect((Screen.width-w)/2+16,Screen.height-80,w-32,52),deathLine,deathLineStyle);
     }
 
     public void ResetAfterRespawn(){
