@@ -278,6 +278,7 @@ public class DIPlayer : MonoBehaviour {
         t=0; Quaternion fallRotation=transform.rotation; Vector3 fallPosition=transform.position; Vector3 swordKneelPosition=sword?sword.position:Vector3.zero; Quaternion swordKneelRotation=sword?sword.rotation:Quaternion.identity; while(t<1){ t+=Time.deltaTime/.45f; float a=Mathf.SmoothStep(0,1,Mathf.Clamp01(t)); transform.rotation=Quaternion.Slerp(fallRotation,fallRotation*Quaternion.Euler(0,0,12),a); transform.position=fallPosition+Vector3.down*(.18f*a); if(sword){ sword.position=Vector3.Lerp(swordKneelPosition,swordKneelPosition+Vector3.down*.35f,a); sword.rotation=Quaternion.Slerp(swordKneelRotation,Quaternion.Euler(90,0,75),a); } yield return null; }
     }
     public void ResetAfterRespawn(){
+        DIMobileInput.ResetAll();
         potionBusy=false;
         swordSwinging=false;
         finisherBusy=false;
