@@ -11,6 +11,7 @@ public class DICameraFollow : MonoBehaviour {
     float orbitYaw, orbitPitch;
     float previousTargetYaw;
     bool orbitInitialized;
+    readonly RaycastHit[] collisionHits=new RaycastHit[16];
 
     void LateUpdate(){
         if(!target)return;
@@ -27,9 +28,10 @@ public class DICameraFollow : MonoBehaviour {
         Vector3 toCamera=desired-origin;
         float distance=toCamera.magnitude;
         if(distance>.01f){
-            RaycastHit[] hits=Physics.SphereCastAll(origin,collisionRadius,toCamera.normalized,distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            int hitCount=Physics.SphereCastNonAlloc(origin,collisionRadius,toCamera.normalized,collisionHits,distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
             float nearest=distance;
-            foreach(var hit in hits){
+            for(int i=0;i<hitCount;i++){
+                var hit=collisionHits[i];
                 if(hit.transform==target || hit.transform.IsChildOf(target))continue;
                 if(hit.distance<nearest)nearest=hit.distance;
             }
