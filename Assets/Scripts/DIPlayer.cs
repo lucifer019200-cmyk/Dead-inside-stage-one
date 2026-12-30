@@ -12,7 +12,9 @@ public class DIPlayer : MonoBehaviour {
     public float groundDamageBonus=0f;
     public bool IsDodging => dodging;
     DIShield shield;
-    Transform stompLeg;
+    Transform stompLeg, sword;
+    Quaternion swordRestRotation;
+    bool swordSwinging;
     public DIHealth health;
     CharacterController cc; Transform cam; float attackCooldown, stompTimer, dodgeTimer, comboTimer; int comboStep;
     bool dodging, deathPlaying; float invulnerableTimer; Vector3 lastMove;
@@ -22,7 +24,7 @@ public class DIPlayer : MonoBehaviour {
     bool deathPoseSaved; Vector3 normalScale;
     public bool StompReady => stompTimer<=0 && energy>=stompEnergyCost;
     public float StompCooldown01 => stompCooldown<=0?0:Mathf.Clamp01(stompTimer/stompCooldown);
-    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");
+    void Awake(){normalScale=transform.localScale;cc=GetComponent<CharacterController>();health=GetComponent<DIHealth>();shield=GetComponent<DIShield>();stompLeg=transform.Find("Right Leg Pivot");sword=transform.Find("Castiel - Iron Greatsword");if(sword)swordRestRotation=sword.localRotation;
         if(!shield)shield=gameObject.AddComponent<DIShield>();
         if(health)health.OnDeath+=PlayDeathAnimation;}
     void Start(){if(Camera.main)cam=Camera.main.transform;}
@@ -56,6 +58,22 @@ public class DIPlayer : MonoBehaviour {
         foreach(var c in all){var e=c.GetComponentInParent<DIEnemy>();
         if(e&&hit.Add(e)){e.TakeDamage(attackDamage*mult);}}
         if(hit.Count>0)energy=Mathf.Min(maxEnergy,energy+10f);
+        if(sword && !swordSwinging)StartCoroutine(SwordSwingRoutine(power,comboStep));
+    }
+
+    IEnumerator SwordSwingRoutine(bool heavy,int step){
+        swordSwinging=true;
+        Quaternion start=sword.localRotation;
+        Quaternion windup=swordRestRotation*Quaternion.Euler(heavy?-32f:-18f,heavy?-12f:-8f,heavy?-34f:-22f);
+        Quaternion slash=swordRestRotation*Quaternion.Euler(heavy?92f:(step==3?78f:58f),heavy?18f:8f,heavy?68f:(step==2?48f:35f));
+        float t=0;
+        while(t<.09f){t+=Time.deltaTime;sword.localRotation=Quaternion.Slerp(start,windup,Mathf.Clamp01(t/.09f));yield return null;}
+        t=0;
+        while(t<.13f){t+=Time.deltaTime;sword.localRotation=Quaternion.Slerp(windup,slash,Mathf.Clamp01(t/.13f));yield return null;}
+        t=0;
+        while(t<.12f){t+=Time.deltaTime;sword.localRotation=Quaternion.Slerp(slash,swordRestRotation,Mathf.Clamp01(t/.12f));yield return null;}
+        sword.localRotation=swordRestRotation;
+        swordSwinging=false;
     }
     public void Dodge(){if(dodgeTimer>0||dodging||!cc)return;StartCoroutine(DodgeRoutine());}
     IEnumerator DodgeRoutine(){dodging=true;dodgeTimer=dodgeCooldown;invulnerableTimer=.42f;Vector3 dir=lastMove.sqrMagnitude>.01f?lastMove:transform.forward;float t=0;while(t<.22f){cc.Move(dir.normalized*(dodgeDistance/.22f)*Time.deltaTime);t+=Time.deltaTime;yield return null;}dodging=false;}
