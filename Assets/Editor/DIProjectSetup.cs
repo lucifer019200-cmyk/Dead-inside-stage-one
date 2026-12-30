@@ -329,8 +329,12 @@ public static class DIProjectSetup {
         AddHumanDetails(player.transform,true);player.GetComponent<Renderer>().enabled=false;player.AddComponent<DIProceduralAnimation>();
         // Simple readable sword silhouette; replaceable by a rigged model later.
         var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),1f);
+        var castielHand=player.transform.Find("Right Arm Pivot/Right Elbow Pivot");
+        if(castielHand)sword.transform.SetParent(castielHand,true);
         var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().material.color=new Color(.18f,.23f,.31f);Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
         var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),.84f);
+        var kayanHand=companion.transform.Find("Right Arm Pivot/Right Elbow Pivot");
+        if(kayanHand)kayanSword.transform.SetParent(kayanHand,true);
         var cam=new GameObject("MAIN CAMERA");cam.tag="MainCamera";cam.transform.position=new Vector3(0,5,-7);var camera=cam.AddComponent<Camera>();camera.fieldOfView=62;camera.nearClipPlane=.1f;camera.farClipPlane=320;cam.AddComponent<AudioListener>();var follow=cam.AddComponent<DICameraFollow>();follow.target=player.transform;
         var moon=new GameObject("COLD MOONLIGHT");var light=moon.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.72f;light.color=new Color(.55f,.62f,.85f);moon.transform.rotation=Quaternion.Euler(45,-35,0);
         var gm=manager.GetComponent<DIGameManager>();gm.player=player.GetComponent<DIPlayer>();gm.companionHealth=companion.GetComponent<DIHealth>();
