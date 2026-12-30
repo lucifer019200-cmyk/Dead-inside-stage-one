@@ -14,9 +14,32 @@ public class DIAtmosphere : MonoBehaviour
     Material previousSkybox;
     Material generatedSkybox;
     Light moonLight;
+    Light previousSun;
+    AmbientMode previousAmbientMode;
+    Color previousAmbientLight;
+    float previousAmbientIntensity;
+    bool previousFog;
+    Color previousFogColor;
+    FogMode previousFogMode;
+    float previousFogDensity;
+    Color previousMoonColor;
+    float previousMoonIntensity;
+    LightShadows previousMoonShadows;
+    float previousMoonShadowStrength, previousMoonShadowBias, previousMoonShadowNormalBias;
+    bool atmosphereSettingsCaptured;
 
     void Start()
     {
+        previousAmbientMode = RenderSettings.ambientMode;
+        previousAmbientLight = RenderSettings.ambientLight;
+        previousAmbientIntensity = RenderSettings.ambientIntensity;
+        previousFog = RenderSettings.fog;
+        previousFogColor = RenderSettings.fogColor;
+        previousFogMode = RenderSettings.fogMode;
+        previousFogDensity = RenderSettings.fogDensity;
+        previousSun = RenderSettings.sun;
+        atmosphereSettingsCaptured = true;
+
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = ambientColor;
         RenderSettings.ambientIntensity = 1f;
@@ -47,6 +70,12 @@ public class DIAtmosphere : MonoBehaviour
         }
         if (moonLight)
         {
+            previousMoonColor = moonLight.color;
+            previousMoonIntensity = moonLight.intensity;
+            previousMoonShadows = moonLight.shadows;
+            previousMoonShadowStrength = moonLight.shadowStrength;
+            previousMoonShadowBias = moonLight.shadowBias;
+            previousMoonShadowNormalBias = moonLight.shadowNormalBias;
             moonLight.intensity = moonIntensity;
             moonLight.color = new Color(.58f, .66f, .88f);
             moonLight.shadows = QualitySettings.GetQualityLevel() == 0 ? LightShadows.None : LightShadows.Soft;
@@ -101,7 +130,26 @@ public class DIAtmosphere : MonoBehaviour
         if (generatedSkybox && RenderSettings.skybox == generatedSkybox)
             RenderSettings.skybox = previousSkybox;
         if (generatedSkybox) Destroy(generatedSkybox);
-        if (RenderSettings.sun == moonLight) RenderSettings.sun = null;
+        if (atmosphereSettingsCaptured)
+        {
+            RenderSettings.ambientMode = previousAmbientMode;
+            RenderSettings.ambientLight = previousAmbientLight;
+            RenderSettings.ambientIntensity = previousAmbientIntensity;
+            RenderSettings.fog = previousFog;
+            RenderSettings.fogColor = previousFogColor;
+            RenderSettings.fogMode = previousFogMode;
+            RenderSettings.fogDensity = previousFogDensity;
+            RenderSettings.sun = previousSun;
+        }
+        if (moonLight)
+        {
+            moonLight.color = previousMoonColor;
+            moonLight.intensity = previousMoonIntensity;
+            moonLight.shadows = previousMoonShadows;
+            moonLight.shadowStrength = previousMoonShadowStrength;
+            moonLight.shadowBias = previousMoonShadowBias;
+            moonLight.shadowNormalBias = previousMoonShadowNormalBias;
+        }
         foreach (Material material in generatedMaterials)
             if (material) Destroy(material);
         generatedMaterials.Clear();
