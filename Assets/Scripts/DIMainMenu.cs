@@ -71,7 +71,7 @@ public class DIMainMenu : MonoBehaviour
 
         if (page == Page.Main)
         {
-            if (GUI.Button(new Rect(x + 45, y + 115, w - 90, 48), Text("CONTINUE", "مواصلة"), button)) { introPage = 0; page = Page.Intro; }
+            if (GUI.Button(new Rect(x + 45, y + 115, w - 90, 48), Text("CONTINUE", "مواصلة"), button)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; } }
             if (GUI.Button(new Rect(x + 45, y + 175, w - 90, 48), Text("NEW GAME", "لعبة جديدة"), button)) StartNewGame();
             if (GUI.Button(new Rect(x + 45, y + 235, w - 90, 48), Text("SETTINGS", "الإعدادات"), button)) page = Page.Settings;
             if (GUI.Button(new Rect(x + 45, y + 295, w - 90, 45), Text("QUIT", "خروج"), button)) Application.Quit();
@@ -107,7 +107,7 @@ public class DIMainMenu : MonoBehaviour
             if (GUI.Button(new Rect(x + 45, y + 350, w - 90, 55), next, button))
             {
                 if (introPage < 2) introPage++;
-                else SceneManager.LoadScene("StageOne");
+                else { PlayerPrefs.SetInt("DI_Started",1); PlayerPrefs.Save(); SceneManager.LoadScene("StageOne"); }
             }
             if (GUI.Button(new Rect(x + 45, y + 415, w - 90, 38), Text("BACK TO MENU", "العودة للقائمة"), button)) page = Page.Main;
         }
@@ -119,7 +119,7 @@ public class DIMainMenu : MonoBehaviour
             "DI_Gold", "DI_Potions", "DI_Materials", "DI_Checkpoint",
             "DI_Kills", "DI_Bosses", "DI_Complete", "DI_Souls",
             "DI_HPLevel", "DI_PhysicalLevel", "DI_MagicLevel",
-            "DI_SwordLevel", "DI_GroundLevel"
+            "DI_SwordLevel", "DI_GroundLevel", "DI_Started"
         };
         foreach (string key in progressKeys) PlayerPrefs.DeleteKey(key);
         PlayerPrefs.Save();
