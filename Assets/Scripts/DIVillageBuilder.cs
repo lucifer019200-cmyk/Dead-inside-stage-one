@@ -139,8 +139,7 @@ public class DIVillageBuilder : MonoBehaviour {
     void BuildGround() {
         Cube("Village Ground", new Vector3(0,-.6f,0), new Vector3(110,1,110), new Color(.12f,.13f,.15f));
         // Broken stone path crossing the village.
-        int roadTileCount=QualitySettings.GetQualityLevel()==0?14:18;
-        for(int i=0;i<roadTileCount;i++) {
+        for(int i=0;i<18;i++) {
             float z=-48+i*5.5f;
             Cube("Broken Main Road",new Vector3(0,-.02f,z),new Vector3(5,.12f,4.5f),new Color(.27f,.26f,.25f));
         }
