@@ -272,9 +272,19 @@ public class DIVillageBuilder : MonoBehaviour {
             AddPart(e.transform,"Ragged Shoulder Right",new Vector3(.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
             AddPart(e.transform,"Iron Face Mask",new Vector3(0,.88f,.12f),new Vector3(.42f,.35f,.32f),new Color(.22f,.23f,.25f));
             if(boss){
+                bool fallen=n.Contains("Fallen");
+                Color accent=fallen?new Color(.42f,.075f,.055f):new Color(.12f,.20f,.42f);
+                Color metal=fallen?new Color(.31f,.29f,.27f):new Color(.22f,.25f,.34f);
                 AddPart(e.transform,"Broken Crown",new Vector3(0,1.22f,.05f),new Vector3(.7f,.22f,.48f),new Color(.38f,.31f,.22f));
                 AddPart(e.transform,"Boss Greatblade",new Vector3(.85f,.1f,.3f),new Vector3(.16f,.16f,1.8f),new Color(.48f,.49f,.53f));
-                AddPart(e.transform,"Boss Chest Plate",new Vector3(0,.12f,.43f),new Vector3(.9f,.8f,.22f),new Color(.16f,.16f,.19f));
+                AddPart(e.transform,"Boss Chest Plate",new Vector3(0,.12f,.43f),new Vector3(.9f,.8f,.22f),metal);
+                AddPart(e.transform,"Boss Chest Sigil",new Vector3(0,.18f,.56f),new Vector3(.25f,.42f,.055f),accent);
+                AddPart(e.transform,"Boss War Mantle",new Vector3(0,-.28f,-.48f),new Vector3(1.05f,1.35f,.12f),accent);
+                AddPart(e.transform,"Boss Left Arm Plate",new Vector3(-.58f,.05f,.08f),new Vector3(.32f,.72f,.42f),metal);
+                AddPart(e.transform,"Boss Right Arm Plate",new Vector3(.58f,.05f,.08f),new Vector3(.32f,.72f,.42f),metal);
+                AddPart(e.transform,"Boss Waist Guard",new Vector3(0,-.48f,.34f),new Vector3(.85f,.25f,.2f),accent);
+                AddPart(e.transform,"Boss Left Greave",new Vector3(-.28f,-.82f,.12f),new Vector3(.28f,.48f,.32f),metal);
+                AddPart(e.transform,"Boss Right Greave",new Vector3(.28f,-.82f,.12f),new Vector3(.28f,.48f,.32f),metal);
             }
         }
         var ai=e.AddComponent<DIEnemy>();ai.health=hp;ai.damage=dmg;ai.speed=speed;ai.boss=boss;ai.activationRadius=boss?18f:52f;if(boss)e.AddComponent<DIBossDialogue>();
