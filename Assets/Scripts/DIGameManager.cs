@@ -25,7 +25,7 @@ public class DIGameManager : MonoBehaviour {
         if(controller)controller.enabled=true;
         var companion=FindObjectOfType<DIAICompanion>();
         if(companion)companion.ResetAfterRespawn();
-        objective="Resumed at the last secured checkpoint.";
+        if(!stageComplete&&bossesDefeated<2)objective="Resumed at the last secured checkpoint.";
     }
     DICheckpoint FindCheckpoint(int index){
         var checkpoints=FindObjectsOfType<DICheckpoint>();
@@ -34,7 +34,7 @@ public class DIGameManager : MonoBehaviour {
     }
     void Update(){}
     public void Save(){PlayerPrefs.SetInt("DI_Gold",gold);PlayerPrefs.SetInt("DI_Potions",potions);PlayerPrefs.SetInt("DI_Materials",materials);PlayerPrefs.SetInt("DI_Checkpoint",checkpoint);PlayerPrefs.SetInt("DI_Kills",kills);PlayerPrefs.SetInt("DI_Bosses",bossesDefeated);PlayerPrefs.SetInt("DI_Complete",stageComplete?1:0);PlayerPrefs.SetInt("DI_FallenKnightDefeated",fallenKnightDefeated?1:0);PlayerPrefs.SetInt("DI_AbyssLordDefeated",abyssLordDefeated?1:0);PlayerPrefs.Save();}
-    public void Load(){gold=PlayerPrefs.GetInt("DI_Gold",100);potions=PlayerPrefs.GetInt("DI_Potions",3);materials=PlayerPrefs.GetInt("DI_Materials",0);checkpoint=PlayerPrefs.GetInt("DI_Checkpoint",0);kills=PlayerPrefs.GetInt("DI_Kills",0);bossesDefeated=PlayerPrefs.GetInt("DI_Bosses",0);stageComplete=PlayerPrefs.GetInt("DI_Complete",0)==1;fallenKnightDefeated=PlayerPrefs.GetInt("DI_FallenKnightDefeated",0)==1;abyssLordDefeated=PlayerPrefs.GetInt("DI_AbyssLordDefeated",0)==1;if(bossesDefeated>=2){fallenKnightDefeated=true;abyssLordDefeated=true;}else if(bossesDefeated==1&&!fallenKnightDefeated&&!abyssLordDefeated){fallenKnightDefeated=true;}bossesDefeated=(fallenKnightDefeated?1:0)+(abyssLordDefeated?1:0);}
+    public void Load(){gold=Mathf.Clamp(PlayerPrefs.GetInt("DI_Gold",100),0,1000000);potions=Mathf.Clamp(PlayerPrefs.GetInt("DI_Potions",3),0,9999);materials=Mathf.Clamp(PlayerPrefs.GetInt("DI_Materials",0),0,99999);checkpoint=Mathf.Clamp(PlayerPrefs.GetInt("DI_Checkpoint",0),0,6);kills=Mathf.Max(0,PlayerPrefs.GetInt("DI_Kills",0));bossesDefeated=Mathf.Clamp(PlayerPrefs.GetInt("DI_Bosses",0),0,2);stageComplete=PlayerPrefs.GetInt("DI_Complete",0)==1;fallenKnightDefeated=PlayerPrefs.GetInt("DI_FallenKnightDefeated",0)==1;abyssLordDefeated=PlayerPrefs.GetInt("DI_AbyssLordDefeated",0)==1;if(bossesDefeated>=2){fallenKnightDefeated=true;abyssLordDefeated=true;}else if(bossesDefeated==1&&!fallenKnightDefeated&&!abyssLordDefeated){fallenKnightDefeated=true;}bossesDefeated=(fallenKnightDefeated?1:0)+(abyssLordDefeated?1:0);if(stageComplete){fallenKnightDefeated=true;abyssLordDefeated=true;bossesDefeated=2;}}
     public void ActivateCheckpoint(int n){
         checkpoint=Mathf.Max(checkpoint,n);
         if(player&&player.health){player.health.Heal(player.health.maxHealth);player.energy=player.maxEnergy;}
