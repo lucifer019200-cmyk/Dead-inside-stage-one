@@ -112,7 +112,7 @@ public class DIPlayer : MonoBehaviour {
         stomping=false;
     }
     void FracturePulse(float radius,float damage,int count){
-        Vector3 center=transform.position;
+        Vector3 center=transform.position;center.y=0f;
         for(int i=0;i<count;i++){
             float a=360f/count*i+Random.Range(-8f,8f),len=Random.Range(radius*.58f,radius);
             var crack=GameObject.CreatePrimitive(PrimitiveType.Cube);crack.name="Castiel - Physical Ground Fracture";
