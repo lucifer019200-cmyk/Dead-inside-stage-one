@@ -262,6 +262,7 @@ public class DIAICompanion : MonoBehaviour
         StopAllCoroutines();
         if(controller)controller.enabled=false;
         transform.position=player?player.position+player.right*1.5f:downPosition;
+        if(player){Vector3 grounded=transform.position;grounded.y=.58f;transform.position=grounded;}
         transform.rotation=standingRotation;
         transform.localScale=standingScale;
         if(sword){
