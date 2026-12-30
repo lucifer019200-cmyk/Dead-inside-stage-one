@@ -21,7 +21,7 @@ public class DIHUD : MonoBehaviour {
         if(GUI.Button(new Rect(x,y+5*(bh+gap),bw,bh),"POTION",button))p.UsePotion();
         if(companion && k && gm && gm.potions>0 && Vector3.Distance(p.transform.position,companion.transform.position)<=3f && (companion.IsDown || k.health<k.maxHealth)){string action=companion.IsDown?"REVIVE KAYAN":"GIVE POTION";if(GUI.Button(new Rect(12,Screen.height-204,Mathf.Min(150,Screen.width*.28f),42),action,button))p.GivePotionToKayan();}
         if(GUI.Button(new Rect(12,Screen.height-104,Mathf.Min(150,Screen.width*.28f),42),"UPGRADES",button))upgradesOpen=!upgradesOpen;
-        if(GUI.Button(new Rect(12,Screen.height-154,Mathf.Min(150,Screen.width*.28f),42),"LANG: "+DILocalization.Current,button)){DILocalization.Current=(DILocalization.Language)(((int)DILocalization.Current+1)%3);}
+        if(GUI.Button(new Rect(12,Screen.height-154,Mathf.Min(150,Screen.width*.28f),42),"LANG: "+DILocalization.Current,button)){DILocalization.Current=DILocalization.Current==DILocalization.Language.Arabic?DILocalization.Language.English:DILocalization.Language.Arabic;PlayerPrefs.SetInt("DI_MenuLanguage",(int)DILocalization.Current);PlayerPrefs.Save();}
         if(GUI.Button(new Rect(12,Screen.height-54,Mathf.Min(150,Screen.width*.28f),42),"BUY POTION  25G",button)&&gm)gm.BuyPotion();
         if(upgradesOpen)DrawUpgrades(scale);
         float skillW=Mathf.Clamp(Screen.width*.14f,66,100);for(int i=0;i<3;i++){if(GUI.Button(new Rect(Screen.width*.30f+i*(skillW+5),Screen.height-58,skillW,42),"SKILL "+(i+2)+"\nLOCKED",button)){notice=DILocalization.LockedSkill();noticeTimer=2.4f;}}
