@@ -53,6 +53,11 @@ public static class DIProjectSetup {
         Make("Lower Torso Armor",new Vector3(0,-.12f,.015f),new Vector3(.62f,.31f,.40f),armor,PrimitiveType.Capsule);
         Make("Leather Waist Belt",new Vector3(0,.075f,.015f),new Vector3(.69f,.14f,.46f),leather,PrimitiveType.Cube);
         Make("Iron Belt Buckle",new Vector3(0,.075f,.252f),new Vector3(.14f,.13f,.045f),steel,PrimitiveType.Cube);
+        Make("Front Waist Tabard",new Vector3(0,-.19f,.235f),new Vector3(.48f,.30f,.075f),cloth,PrimitiveType.Cube);
+        Make("Left Waist Armor Flap",new Vector3(-.29f,-.18f,.10f),new Vector3(.16f,.34f,.28f),armor,PrimitiveType.Cube);
+        Make("Right Waist Armor Flap",new Vector3(.29f,-.18f,.10f),new Vector3(.16f,.34f,.28f),armor,PrimitiveType.Cube);
+        Make("Left Belt Pouch",new Vector3(-.40f,.04f,.08f),new Vector3(.15f,.17f,.14f),leather,PrimitiveType.Cube);
+        Make("Right Belt Pouch",new Vector3(.40f,.04f,.08f),new Vector3(.15f,.17f,.14f),leather,PrimitiveType.Cube);
         Make("Diagonal Chest Strap",new Vector3(-.09f,.40f,.285f),new Vector3(.095f,.67f,.045f),leather,PrimitiveType.Cube);
         Make("Brotherhood Chest Crest",new Vector3(0,.43f,.333f),new Vector3(.13f,.18f,.035f),castiel?new Color(.72f,.12f,.08f):new Color(.12f,.38f,.78f));
 
@@ -88,6 +93,9 @@ public static class DIProjectSetup {
         // Shoulder armor and articulated arms.
         Make("Left shoulder armor",new Vector3(-.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
         Make("Right shoulder armor",new Vector3(.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
+        Make("Left Shoulder Crest",new Vector3(-.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        Make("Right Shoulder Crest",new Vector3(.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        Make("Left Chest Strap Buckle",new Vector3(-.19f,.52f,.286f),new Vector3(.11f,.10f,.035f),steel,PrimitiveType.Cube);
         var leftArmPivot=new GameObject("Left Arm Pivot");leftArmPivot.transform.SetParent(root,false);leftArmPivot.transform.localPosition=new Vector3(-.44f,.57f,0);
         MakeOn(leftArmPivot.transform,"Left Upper Arm",new Vector3(0,-.19f,0),new Vector3(.20f,.37f,.21f),armor,PrimitiveType.Capsule);
         MakeOn(leftArmPivot.transform,"Left Upper Arm Plate",new Vector3(-.015f,-.20f,.105f),new Vector3(.17f,.24f,.08f),steel);
