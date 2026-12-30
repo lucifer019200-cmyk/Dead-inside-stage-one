@@ -179,7 +179,15 @@ public class DIPlayer : MonoBehaviour {
             crack.transform.position=center+Quaternion.Euler(0,a,0)*Vector3.forward*(len*.5f)+Vector3.up*.045f;
             crack.transform.rotation=Quaternion.Euler(0,a,Random.Range(-3f,3f));crack.transform.localScale=new Vector3(Random.Range(.045f,.085f),.025f,len);
             var col=crack.GetComponent<Collider>();
-        if(col)Destroy(col);var r=crack.GetComponent<Renderer>();r.material.color=new Color(.045f,.035f,.03f);Destroy(crack,1.15f);
+        if(col)Destroy(col);
+        var r=crack.GetComponent<Renderer>();
+        if(r){
+            var properties=new MaterialPropertyBlock();
+            properties.SetColor(Shader.PropertyToID("_Color"),new Color(.045f,.035f,.03f));
+            properties.SetColor(Shader.PropertyToID("_BaseColor"),new Color(.045f,.035f,.03f));
+            r.SetPropertyBlock(properties);
+        }
+        Destroy(crack,1.15f);
         }
         HashSet<DIEnemy> hit=new HashSet<DIEnemy>();foreach(var c in Physics.OverlapSphere(center,radius)){var e=c.GetComponentInParent<DIEnemy>();
         if(e&&hit.Add(e))e.ApplyGroundShockwave(damage+groundDamageBonus,3.5f,.42f,.4f);}
