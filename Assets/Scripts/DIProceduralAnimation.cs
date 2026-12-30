@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
@@ -32,6 +33,54 @@ public class DIProceduralAnimation : MonoBehaviour
         player = GetComponent<DIPlayer>();
         health = GetComponent<DIHealth>();
         previousPosition = transform.position;
+
+        // Runtime-only mesh merging avoids storing transient Mesh objects in scene assets.
+        CombineCharacterParts(transform);
+        CombineCharacterParts(leftArm);
+        CombineCharacterParts(leftElbow);
+        CombineCharacterParts(rightArm);
+        CombineCharacterParts(rightElbow);
+        CombineCharacterParts(leftLeg);
+        CombineCharacterParts(rightLeg);
+        CombineCharacterParts(leftKnee);
+        CombineCharacterParts(rightKnee);
+    }
+
+    static void CombineCharacterParts(Transform parent)
+    {
+        if(!parent)return;
+        Dictionary<Material,List<CombineInstance>> groups=new Dictionary<Material,List<CombineInstance>>();
+        List<GameObject> originals=new List<GameObject>();
+        for(int i=0;i<parent.childCount;i++)
+        {
+            Transform child=parent.GetChild(i);
+            if(child.name=="Human head"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            MeshFilter filter=child.GetComponent<MeshFilter>();
+            MeshRenderer renderer=child.GetComponent<MeshRenderer>();
+            if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
+            Material material=renderer.sharedMaterial;
+            if(!groups.TryGetValue(material,out List<CombineInstance> instances))
+            {
+                instances=new List<CombineInstance>();
+                groups.Add(material,instances);
+            }
+            CombineInstance combine=new CombineInstance();
+            combine.mesh=filter.sharedMesh;
+            combine.transform=parent.worldToLocalMatrix*child.localToWorldMatrix;
+            instances.Add(combine);
+            originals.Add(child.gameObject);
+        }
+        foreach(KeyValuePair<Material,List<CombineInstance>> group in groups)
+        {
+            GameObject combined=new GameObject(parent.name+" - Character Mesh");
+            combined.transform.SetParent(parent,false);
+            Mesh mesh=new Mesh();
+            mesh.name=combined.name;
+            mesh.CombineMeshes(group.Value.ToArray(),true,true,false);
+            combined.AddComponent<MeshFilter>().sharedMesh=mesh;
+            combined.AddComponent<MeshRenderer>().sharedMaterial=group.Key;
+        }
+        for(int i=0;i<originals.Count;i++)Destroy(originals[i]);
     }
 
     void Update()
