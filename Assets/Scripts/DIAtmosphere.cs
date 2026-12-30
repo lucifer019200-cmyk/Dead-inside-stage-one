@@ -57,7 +57,8 @@ public class DIAtmosphere : MonoBehaviour
             new Vector3(0, 2.4f, -39), new Vector3(112, 2.4f, 0),
             new Vector3(0, 2.4f, 112), new Vector3(122, 2.4f, 122)
         };
-        for (int i = 0; i < torchPositions.Length; i++) CreateEmber(torchPositions[i], i);
+        int torchCount=QualitySettings.GetQualityLevel()==0?4:torchPositions.Length;
+        for (int i = 0; i < torchCount; i++) CreateEmber(torchPositions[i], i);
     }
 
     void CreateEmber(Vector3 position, int index)
