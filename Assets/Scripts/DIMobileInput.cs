@@ -30,8 +30,8 @@ public class DIMobileInput : MonoBehaviour
                     origin = t.position;
                 }
                 else if (t.position.x >= Screen.width * .50f &&
-                         t.position.x < Screen.width * .82f &&
-                         t.position.y > Screen.height * .18f &&
+                         t.position.x < Screen.width * .78f &&
+                         t.position.y > Screen.height * (Screen.width < 600 ? .32f : .18f) &&
                          t.position.y < Screen.height * .82f &&
                          lookFinger == -1)
                 {
