@@ -177,6 +177,25 @@ public static class DIProjectSetup {
         return obj;
     }
 
+
+    static void ConfigureAndroidPlayerSettings()
+    {
+        PlayerSettings.productName="DEAD INSIDE";
+        PlayerSettings.bundleVersion="0.1.0";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android,"com.deadinside.stageone");
+        PlayerSettings.Android.bundleVersionCode=1;
+        PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel23;
+        PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64|AndroidArchitecture.ARMv7;
+        PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait=true;
+        PlayerSettings.allowedAutorotateToLandscapeLeft=true;
+        PlayerSettings.allowedAutorotateToLandscapeRight=true;
+        PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
+        PlayerSettings.colorSpace=ColorSpace.Gamma;
+        PlayerSettings.stripEngineCode=true;
+        PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.Android,ManagedStrippingLevel.Low);
+    }
+
     static void CreateMainMenu(){
 
         var menu=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -243,6 +262,7 @@ public static class DIProjectSetup {
 
     [MenuItem("DEAD INSIDE/CREATE ORIGINAL STAGE ONE")]
     public static void Create(){
+        ConfigureAndroidPlayerSettings();
         if(!Directory.Exists("Assets/Scenes"))Directory.CreateDirectory("Assets/Scenes");
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var manager=new GameObject("GAME SYSTEMS");manager.AddComponent<DIGameManager>();manager.AddComponent<DIHUD>();manager.AddComponent<DIBossBar>();manager.AddComponent<DIProgression>();manager.AddComponent<DIAndroidDisplay>();manager.AddComponent<DISoundManager>();
