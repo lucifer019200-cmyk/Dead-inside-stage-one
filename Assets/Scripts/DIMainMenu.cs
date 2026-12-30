@@ -25,7 +25,7 @@ public class DIMainMenu : MonoBehaviour
     {
         if (PlayerPrefs.GetInt("DI_LanguageChosen", 0) == 1)
         {
-            language = (DILocalization.Language)PlayerPrefs.GetInt("DI_MenuLanguage", 0);
+            language = (DILocalization.Language)Mathf.Clamp(PlayerPrefs.GetInt("DI_MenuLanguage", 0), 0, 1);
             DILocalization.Current = language;
             page = Page.Main;
         }
