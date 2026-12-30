@@ -125,14 +125,16 @@ public static class DIProjectSetup {
         Make("Scarf Tail Right",new Vector3(.22f,.39f,-.30f),new Vector3(.13f,castiel?.62f:.34f,.07f),cloth,PrimitiveType.Cube);
         var rightLegPivot=new GameObject("Right Leg Pivot");rightLegPivot.transform.SetParent(root,false);rightLegPivot.transform.localPosition=new Vector3(.21f,-.02f,.02f);
         MakeOn(rightLegPivot.transform,"Right Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
-        MakeOn(rightLegPivot.transform,"Right Lower Leg",new Vector3(0,-.46f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
-        MakeOn(rightLegPivot.transform,"Right Knee Guard",new Vector3(0,-.43f,.10f),new Vector3(.21f,.16f,.10f),steel);
-        MakeOn(rightLegPivot.transform,"Right Boot",new Vector3(0,-.57f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
+        var rightKnee=new GameObject("Right Knee Pivot");rightKnee.transform.SetParent(rightLegPivot.transform,false);rightKnee.transform.localPosition=new Vector3(0,-.43f,0);
+        MakeOn(rightKnee.transform,"Right Lower Leg",new Vector3(0,-.06f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
+        MakeOn(rightKnee.transform,"Right Knee Guard",new Vector3(0,0,.10f),new Vector3(.21f,.16f,.10f),steel);
+        MakeOn(rightKnee.transform,"Right Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
         var leftLegPivot=new GameObject("Left Leg Pivot");leftLegPivot.transform.SetParent(root,false);leftLegPivot.transform.localPosition=new Vector3(-.21f,-.02f,.02f);
         MakeOn(leftLegPivot.transform,"Left Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
-        MakeOn(leftLegPivot.transform,"Left Lower Leg",new Vector3(0,-.46f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
-        MakeOn(leftLegPivot.transform,"Left Knee Guard",new Vector3(0,-.43f,.10f),new Vector3(.21f,.16f,.10f),steel);
-        MakeOn(leftLegPivot.transform,"Left Boot",new Vector3(0,-.57f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
+        var leftKnee=new GameObject("Left Knee Pivot");leftKnee.transform.SetParent(leftLegPivot.transform,false);leftKnee.transform.localPosition=new Vector3(0,-.43f,0);
+        MakeOn(leftKnee.transform,"Left Lower Leg",new Vector3(0,-.06f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
+        MakeOn(leftKnee.transform,"Left Knee Guard",new Vector3(0,0,.10f),new Vector3(.21f,.16f,.10f),steel);
+        MakeOn(leftKnee.transform,"Left Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
     }
 
     static GameObject CreateSword(Transform parent,string objectName,Vector3 localPosition,Quaternion localRotation,float scale)
