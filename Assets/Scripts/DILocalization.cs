@@ -31,7 +31,7 @@ public class DILocalization : MonoBehaviour {
             if(value.IndexOf("Fallen",System.StringComparison.OrdinalIgnoreCase)>=0)return "الفارس الساقط";
             if(value.IndexOf("Abyss",System.StringComparison.OrdinalIgnoreCase)>=0)return "سيد الهاوية";
         }
-        return value.Replace("Boss - ","");
+        int suffix=value.IndexOf("#");return (suffix>=0?value.Substring(0,suffix):value).Replace("Boss - ","").Trim();
     }
 
     public static string LockedSkill(){switch(Current){case Language.Arabic:return "هذه المهارة لم تُفتح بعد.";case Language.French:return "Cette compétence n'est pas encore débloquée.";default:return "This skill is not unlocked yet.";}}
