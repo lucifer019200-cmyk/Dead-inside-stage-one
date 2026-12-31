@@ -98,6 +98,36 @@ public class DIAtmosphere : MonoBehaviour
 
     void CreateEmber(Vector3 position, int index)
     {
+        // Timber wall-post and iron basket make the light source read as a world prop.
+        var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        post.name = "Torch Timber Post " + index;
+        post.transform.position = position + Vector3.down * 1.05f;
+        post.transform.localScale = new Vector3(.075f, 1.05f, .075f);
+        var postCollider = post.GetComponent<Collider>();
+        if (postCollider) Destroy(postCollider);
+        var timberShader = Shader.Find("Standard");
+        if (timberShader != null) {
+            var timber = new Material(timberShader);
+            timber.color = new Color(.105f,.062f,.038f);
+            if (timber.HasProperty("_Glossiness")) timber.SetFloat("_Glossiness",.18f);
+            post.GetComponent<Renderer>().sharedMaterial = timber;
+            generatedMaterials.Add(timber);
+        }
+
+        var bracket = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bracket.name = "Torch Iron Bracket " + index;
+        bracket.transform.position = position + new Vector3(0,-.18f,-.17f);
+        bracket.transform.localScale = new Vector3(.12f,.10f,.48f);
+        var bracketCollider = bracket.GetComponent<Collider>();
+        if (bracketCollider) Destroy(bracketCollider);
+        if (timberShader != null) {
+            var iron = new Material(timberShader);
+            iron.color = new Color(.12f,.13f,.15f);
+            if (iron.HasProperty("_Metallic")) iron.SetFloat("_Metallic",.72f);
+            bracket.GetComponent<Renderer>().sharedMaterial = iron;
+            generatedMaterials.Add(iron);
+        }
+
         var ember = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         ember.name = "Warm Ember Torch " + index;
         ember.transform.position = position;
