@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow;
     Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale;
-    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest;
     CharacterController controller;
     DIPlayer player;
     DIAICompanion companion;
@@ -35,6 +35,8 @@ public class DIProceduralAnimation : MonoBehaviour
         rightEye = transform.Find("Right Eye");
         leftPupil = transform.Find("Left Pupil");
         rightPupil = transform.Find("Right Pupil");
+        leftEyebrow = transform.Find("Left Eyebrow");
+        rightEyebrow = transform.Find("Right Eyebrow");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
         if(leftPupil)leftPupilScale=leftPupil.localScale;
@@ -80,7 +82,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -246,6 +248,14 @@ public class DIProceduralAnimation : MonoBehaviour
             scale.y=Mathf.Lerp(rightPupilScale.y,rightPupilScale.y*.08f,blink);
             rightPupil.localScale=scale;
         }
+
+        // Subtle brow changes give the face a focused expression during combat and guarding.
+        float browFocus = attacking || finishing ? 7f : blocking ? 11f : 0f;
+        float browTilt = dodging ? 5f : 0f;
+        if(leftEyebrow) leftEyebrow.localRotation=Quaternion.Slerp(
+            leftEyebrow.localRotation,leftEyebrowRest*Quaternion.Euler(0,0,browFocus+browTilt),9f*dt);
+        if(rightEyebrow) rightEyebrow.localRotation=Quaternion.Slerp(
+            rightEyebrow.localRotation,rightEyebrowRest*Quaternion.Euler(0,0,-browFocus-browTilt),9f*dt);
 
         if (head)
         {
