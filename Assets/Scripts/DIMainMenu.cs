@@ -72,7 +72,7 @@ public class DIMainMenu : MonoBehaviour
         {
             GUI.Label(new Rect(x + 24, y + h * .25f, w - 48, 40), "CHOOSE LANGUAGE  /  اختر اللغة", menuBodyStyle);
             if (GUI.Button(new Rect(x + 40, y + h * .44f, w - 80, buttonHeight), "ENGLISH", menuButtonStyle)) ChooseLanguage(DILocalization.Language.English);
-            if (GUI.Button(new Rect(x + 40, y + h * .63f, w - 80, buttonHeight), "العربية", menuButtonStyle)) ChooseLanguage(DILocalization.Language.Arabic);
+            if (GUI.Button(new Rect(x + 40, y + h * .63f, w - 80, buttonHeight), DIArabicText.Shape("العربية"), menuButtonStyle)) ChooseLanguage(DILocalization.Language.Arabic);
             return;
         }
 
@@ -93,7 +93,7 @@ public class DIMainMenu : MonoBehaviour
             for (int i = 0; i < 3; i++)
             {
                 if (GUI.Button(new Rect(x + 35 + i * ((w - 70) / 3f), y + h * .45f, (w - 80) / 3f, buttonHeight),
-                    (language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : ""), menuButtonStyle))
+                    DIArabicText.Shape((language == DILocalization.Language.Arabic ? arLevels[i] : levels[i]) + (quality == i ? "  ✓" : "")), menuButtonStyle))
                 {
                     quality = i;
                     PlayerPrefs.SetInt("DI_Quality", quality);
@@ -108,7 +108,7 @@ public class DIMainMenu : MonoBehaviour
         if (page == Page.Intro)
         {
             string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
-            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), lines[introPage], menuBodyStyle);
+            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), DIArabicText.Shape(lines[introPage]), menuBodyStyle);
             GUI.Label(new Rect(x + 20, y + h * .60f, w - 40, 30), (introPage + 1) + " / 3", menuBodyStyle);
             string next = introPage < 2 ? Text("NEXT", "التالي") : Text("ENTER THE VILLAGE", "ادخل القرية");
             if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), next, menuButtonStyle))
@@ -157,7 +157,7 @@ public class DIMainMenu : MonoBehaviour
 
     string Text(string english, string arabic)
     {
-        return language == DILocalization.Language.Arabic ? arabic : english;
+        return language == DILocalization.Language.Arabic ? DIArabicText.Shape(arabic) : english;
     }
 
     void ApplyQuality()
