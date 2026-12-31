@@ -55,6 +55,7 @@ public class DIAICompanion : MonoBehaviour
 
         if (sword)
         {
+            swordParent = sword.parent;
             swordLocalPosition = sword.localPosition;
             swordLocalRotation = sword.localRotation;
             swordLocalScale = sword.localScale;
@@ -249,11 +250,9 @@ public class DIAICompanion : MonoBehaviour
 
             if (sword)
             {
-                Vector3 handPosition =
-                    transform.TransformPoint(swordLocalPosition);
-
-                Quaternion handRotation =
-                    transform.rotation * swordLocalRotation;
+                Transform hand = swordParent ? swordParent : transform;
+                Vector3 handPosition = hand.TransformPoint(swordLocalPosition);
+                Quaternion handRotation = hand.rotation * swordLocalRotation;
 
                 sword.position = Vector3.Lerp(
                     swordStartPosition, handPosition, t);
@@ -267,7 +266,7 @@ public class DIAICompanion : MonoBehaviour
 
         if (sword)
         {
-            sword.SetParent(transform, false);
+            sword.SetParent(swordParent ? swordParent : transform, false);
             sword.localPosition = swordLocalPosition;
             sword.localRotation = swordLocalRotation;
             sword.localScale = swordLocalScale;
