@@ -42,7 +42,6 @@ public sealed class DICharacterRigMotion : MonoBehaviour
         gait+=dt*frequency;
         float swing=Mathf.Sin(gait)*amount;
         float opposite=Mathf.Sin(gait+Mathf.PI)*amount;
-        float bob=Mathf.Abs(Mathf.Sin(gait*2f))*.025f*amount;
 
         Blend(leftLeg,ll0,Quaternion.Euler(swing*30f,0,0),1f);
         Blend(rightLeg,rl0,Quaternion.Euler(opposite*30f,0,0),1f);
@@ -53,7 +52,6 @@ public sealed class DICharacterRigMotion : MonoBehaviour
         Blend(leftElbow,le0,Quaternion.Euler(8f+Mathf.Max(0,swing)*14f,0,0),1f);
         Blend(rightElbow,re0,Quaternion.Euler(8f+Mathf.Max(0,opposite)*14f,0,0),1f);
         if(head) head.localRotation=h0*Quaternion.Euler(Mathf.Sin(gait*.5f)*1.8f*amount,0,Mathf.Sin(gait)*1.1f*amount);
-        if(amount>.03f) transform.localPosition+=Vector3.up*(bob*dt*8f);
     }
 
     static void Blend(Transform t,Quaternion rest,Quaternion motion,float weight)
