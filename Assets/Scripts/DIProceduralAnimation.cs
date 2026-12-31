@@ -47,7 +47,7 @@ public class DIProceduralAnimation : MonoBehaviour
         CombineCharacterParts(rightKnee);
     }
 
-    static void CombineCharacterParts(Transform parent)
+    void CombineCharacterParts(Transform parent)
     {
         if(!parent)return;
         Dictionary<Material,List<CombineInstance>> groups=new Dictionary<Material,List<CombineInstance>>();
