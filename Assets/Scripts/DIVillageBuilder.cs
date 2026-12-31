@@ -204,6 +204,45 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Broken Front Wall B",p+new Vector3(2.8f,.8f,-3.35f),new Vector3(2.4f,1.6f,.3f),wall);
             Cube("Collapsed Roof "+(i+1),p+new Vector3(.5f,3.25f,.4f),new Vector3(8.5f,.32f,3.6f),new Color(.10f,.10f,.12f));
             Cube("Fallen Roof Beam",p+new Vector3(-1.5f,.35f,-.5f),new Vector3(.25f,.35f,6f),new Color(.12f,.085f,.065f));
+
+            // Layered stone framing, recessed windows and broken roof timbers.
+            Color trim=new Color(.31f,.29f,.27f);
+            Color shadow=new Color(.045f,.05f,.065f);
+            Color timber=new Color(.105f,.068f,.045f);
+            float windowSide=(i%2==0)?-1f:1f;
+            Cube("Window Recess "+i,p+new Vector3(windowSide*3.68f,1.95f,1.25f),
+                new Vector3(.055f,1.05f,1.15f),shadow);
+            Cube("Window Lintel "+i,p+new Vector3(windowSide*3.60f,2.52f,1.25f),
+                new Vector3(.42f,.16f,1.38f),trim);
+            Cube("Window Sill "+i,p+new Vector3(windowSide*3.60f,1.38f,1.25f),
+                new Vector3(.42f,.16f,1.38f),trim);
+            Cube("Door Header "+i,p+new Vector3(0,2.38f,-3.30f),
+                new Vector3(1.65f,.22f,.42f),trim);
+            Cube("Door Left Stone "+i,p+new Vector3(-.78f,1.18f,-3.30f),
+                new Vector3(.20f,2.35f,.42f),trim);
+            Cube("Door Right Stone "+i,p+new Vector3(.78f,1.18f,-3.30f),
+                new Vector3(.20f,2.35f,.42f),trim);
+
+            for(int beamIndex=0;beamIndex<3;beamIndex++) {
+                float bx=-2.6f+beamIndex*2.35f;
+                var rafter=Cube("Exposed Roof Rafter "+i+" "+beamIndex,
+                    p+new Vector3(bx,2.65f,-.15f),new Vector3(.16f,2.6f,.18f),timber);
+                rafter.transform.rotation=Quaternion.Euler(0,0,(beamIndex%2==0)?-17f:13f);
+            }
+            var brokenLintel=Cube("Collapsed Diagonal Lintel "+i,
+                p+new Vector3((i%2==0)?-2.1f:2.1f,2.75f,-2.95f),
+                new Vector3(2.7f,.20f,.24f),timber);
+            brokenLintel.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-21f:18f);
+            for(int stoneIndex=0;stoneIndex<3;stoneIndex++) {
+                float sx=-1.4f+stoneIndex*1.25f;
+                var fallenStone=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                fallenStone.name="House Interior Fallen Masonry "+i+" "+stoneIndex;
+                fallenStone.transform.position=p+new Vector3(sx,.22f+stoneIndex*.035f,.2f+(stoneIndex%2)*.8f);
+                fallenStone.transform.localScale=new Vector3(.8f,.38f,.65f);
+                fallenStone.transform.rotation=Quaternion.Euler(0,i*19f+stoneIndex*23f,(stoneIndex-1)*8f);
+                ConfigureStatic(fallenStone,new Color(.17f+stoneIndex*.018f,.16f+stoneIndex*.016f,.16f+stoneIndex*.014f),new Vector2(1f,1f));
+                Object.Destroy(fallenStone.GetComponent<Collider>());
+            }
         }
         int debrisCount=QualitySettings.GetQualityLevel()==0?18:34;
         for(int i=0;i<debrisCount;i++) {
