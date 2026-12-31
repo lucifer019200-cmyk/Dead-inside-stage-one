@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye;
-    Vector3 leftEyeScale, rightEyeScale;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil;
+    Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale;
     Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest;
     CharacterController controller;
     DIPlayer player;
@@ -32,8 +32,12 @@ public class DIProceduralAnimation : MonoBehaviour
         head = transform.Find("Human head");
         leftEye = transform.Find("Left Eye");
         rightEye = transform.Find("Right Eye");
+        leftPupil = transform.Find("Left Pupil");
+        rightPupil = transform.Find("Right Pupil");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
+        if(leftPupil)leftPupilScale=leftPupil.localScale;
+        if(rightPupil)rightPupilScale=rightPupil.localScale;
         blinkOffset = Mathf.Abs(transform.position.x * .37f + transform.position.z * .19f);
         if (scarfTailLeft) scarfLeftRest = scarfTailLeft.localRotation;
         if (scarfTailRight) scarfRightRest = scarfTailRight.localRotation;
@@ -74,7 +78,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -217,6 +221,18 @@ public class DIProceduralAnimation : MonoBehaviour
             Vector3 scale=rightEyeScale;
             scale.y=Mathf.Lerp(rightEyeScale.y,rightEyeScale.y*.08f,blink);
             rightEye.localScale=scale;
+        }
+        if(leftPupil)
+        {
+            Vector3 scale=leftPupilScale;
+            scale.y=Mathf.Lerp(leftPupilScale.y,leftPupilScale.y*.08f,blink);
+            leftPupil.localScale=scale;
+        }
+        if(rightPupil)
+        {
+            Vector3 scale=rightPupilScale;
+            scale.y=Mathf.Lerp(rightPupilScale.y,rightPupilScale.y*.08f,blink);
+            rightPupil.localScale=scale;
         }
 
         if (head)
