@@ -43,35 +43,40 @@ public static class DIArabicText
     public static string Shape(string value)
     {
         if (string.IsNullOrEmpty(value)) return value;
-        char[] chars=value.ToCharArray();
-        char[] shaped=new char[chars.Length];
-        for(int i=0;i<chars.Length;i++)
+        string[] words=value.Split(' ');
+        StringBuilder result=new StringBuilder(value.Length);
+        for(int w=words.Length-1;w>=0;w--)
+        {
+            if(w<words.Length-1) result.Append(' ');
+            char[] chars=ShapeWord(words[w]);
+            bool containsArabic=false;
+            for(int i=0;i<words[w].Length;i++)
+                if(IsArabic(words[w][i])) { containsArabic=true; break; }
+            if(containsArabic)
+                for(int i=chars.Length-1;i>=0;i--) result.Append(chars[i]);
+            else
+                result.Append(chars);
+        }
+        return result.ToString();
+    }
+
+    static char[] ShapeWord(string word)
+    {
+        char[] source=word.ToCharArray();
+        char[] shaped=new char[source.Length];
+        for(int i=0;i<source.Length;i++)
         {
             Forms current;
-            if(!Map.TryGetValue(chars[i],out current)) { shaped[i]=chars[i]; continue; }
+            if(!Map.TryGetValue(source[i],out current)) { shaped[i]=source[i]; continue; }
             Forms previous,next;
-            bool joinsPrevious=i>0 && Map.TryGetValue(chars[i-1],out previous) && previous.JoinsNext && current.JoinsPrevious;
-            bool joinsNext=i+1<chars.Length && Map.TryGetValue(chars[i+1],out next) && current.JoinsNext && next.JoinsPrevious;
+            bool joinsPrevious=i>0 && Map.TryGetValue(source[i-1],out previous) && previous.JoinsNext && current.JoinsPrevious;
+            bool joinsNext=i+1<source.Length && Map.TryGetValue(source[i+1],out next) && current.JoinsNext && next.JoinsPrevious;
             int code=joinsPrevious && joinsNext && current.medial!=0 ? current.medial :
                      joinsPrevious ? current.final :
                      joinsNext && current.initial!=0 ? current.initial : current.isolated;
             shaped[i]=(char)code;
         }
-        // IMGUI lays text out left-to-right; reverse shaped Arabic runs for visual RTL order.
-        StringBuilder result=new StringBuilder(shaped.Length);
-        int end=shaped.Length-1;
-        while(end>=0)
-        {
-            if(!IsArabicForm(shaped[end]) && !IsArabic(chars[end]))
-            {
-                result.Append(shaped[end]); end--; continue;
-            }
-            int start=end;
-            while(start>=0 && (IsArabicForm(shaped[start]) || IsArabic(chars[start]))) start--;
-            for(int j=end;j>start;j--) result.Append(shaped[j]);
-            end=start;
-        }
-        return result.ToString();
+        return shaped;
     }
 
     static bool IsArabic(char c) { return c>='\u0600' && c<='\u06FF'; }
