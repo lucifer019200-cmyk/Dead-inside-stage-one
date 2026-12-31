@@ -5,7 +5,7 @@ public class DILocalization : MonoBehaviour {
     public static Language Current=Language.English;
 
     public static string Text(string english,string arabic) {
-        return Current==Language.Arabic?arabic:english;
+        return Current==Language.Arabic?DIArabicText.Shape(arabic):english;
     }
 
     public static string Objective(string value) {
@@ -35,6 +35,6 @@ public class DILocalization : MonoBehaviour {
         int suffix=value.IndexOf("#");return (suffix>=0?value.Substring(0,suffix):value).Replace("Boss - ","").Trim();
     }
 
-    public static string LockedSkill(){switch(Current){case Language.Arabic:return "هذه المهارة لم تُفتح بعد.";case Language.French:return "Cette compétence n'est pas encore débloquée.";default:return "This skill is not unlocked yet.";}}
-    public static string Shield(){switch(Current){case Language.Arabic:return "درع";case Language.French:return "BOUCLIER";default:return "SHIELD";}}
+    public static string LockedSkill(){switch(Current){case Language.Arabic:return DIArabicText.Shape("هذه المهارة لم تُفتح بعد.");case Language.French:return "Cette compétence n'est pas encore débloquée.";default:return "This skill is not unlocked yet.";}}
+    public static string Shield(){switch(Current){case Language.Arabic:return DIArabicText.Shape("درع");case Language.French:return "BOUCLIER";default:return "SHIELD";}}
 }
