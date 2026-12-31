@@ -275,7 +275,6 @@ public static class DIProjectSetup {
         Make("Left Shin Plate Rivet",new Vector3(-.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
         Make("Right Shin Plate Rivet",new Vector3(.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
 
-        if(!root.GetComponent<DICharacterRigMotion>()) root.gameObject.AddComponent<DICharacterRigMotion>();
     }
 
     static GameObject CreateSword(Transform parent,string objectName,Vector3 localPosition,Quaternion localRotation,float scale)
