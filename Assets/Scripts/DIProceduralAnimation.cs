@@ -10,6 +10,7 @@ public class DIProceduralAnimation : MonoBehaviour
     DIPlayer player;
     DIAICompanion companion;
     DIHealth health;
+    DIShield shield;
     Vector3 previousPosition;
     float phase;
     float blinkOffset;
@@ -56,6 +57,7 @@ public class DIProceduralAnimation : MonoBehaviour
         player = GetComponent<DIPlayer>();
         companion = GetComponent<DIAICompanion>();
         health = GetComponent<DIHealth>();
+        shield = GetComponent<DIShield>();
         previousPosition = transform.position;
 
         // Runtime-only mesh merging avoids storing transient Mesh objects in scene assets.
@@ -142,6 +144,7 @@ public class DIProceduralAnimation : MonoBehaviour
         bool finishing = player && player.IsFinishing;
         bool dodging = player && player.IsDodging;
         bool stomping = player && player.IsStomping;
+        bool blocking = shield && shield.IsBlocking;
 
         float leftLegPose = legSwing;
         float rightLegPose = -legSwing;
@@ -165,6 +168,14 @@ public class DIProceduralAnimation : MonoBehaviour
             rightElbowPose += 24f;
             leftLegPose -= 12f;
             rightLegPose += 12f;
+        }
+        if(blocking)
+        {
+            // Raised guard: bring the lead arm across the chest and brace the sword arm.
+            leftArmPose -= 42f;
+            rightArmPose -= 13f;
+            leftElbowPose += 34f;
+            rightElbowPose += 17f;
         }
         if(stomping)
         {
