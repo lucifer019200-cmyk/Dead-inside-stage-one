@@ -171,27 +171,35 @@ public class DIMainMenu : MonoBehaviour
     System.Collections.IEnumerator LoadStageOne()
     {
         if (loadingScene) yield break;
-        int stageBuildIndex=SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/StageOne.unity");
-        if(stageBuildIndex<0)
-        {
-            menuStatus=Text("Stage One is not linked in Build Settings. Reopen Unity and run DEAD INSIDE / FIX ANDROID BUILD SCENES.", "المرحلة الأولى موش مربوطة في إعدادات البناء. افتح Unity وشغّل إصلاح مشاهد DEAD INSIDE.");
-            Debug.LogError("DEAD INSIDE: StageOne scene path is not enabled in Build Settings.");
-            yield break;
-        }
-
         loadingScene = true;
         menuStatus = Text("Loading the village...", "جاري تحميل القرية...");
-        PlayerPrefs.SetInt("DI_Started", 1);
-        PlayerPrefs.Save();
+        AsyncOperation operation = null;
+        int stageBuildIndex = SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/StageOne.unity");
 
-        AsyncOperation operation = SceneManager.LoadSceneAsync(stageBuildIndex, LoadSceneMode.Single);
+        // Prefer the exact scene name. The old path-index-only route could leave
+        // the player stuck in the menu when Android's build scene list was stale.
+        try
+        {
+            if (stageBuildIndex >= 0)
+                operation = SceneManager.LoadSceneAsync(stageBuildIndex, LoadSceneMode.Single);
+            if (operation == null)
+                operation = SceneManager.LoadSceneAsync("StageOne", LoadSceneMode.Single);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("DEAD INSIDE: StageOne load request failed: " + exception);
+        }
+
         if (operation == null)
         {
             loadingScene = false;
-            menuStatus = Text("Could not start Stage One. Check the build scenes.", "تعذّر تشغيل المرحلة الأولى. راجع مشاهد البناء.");
-            Debug.LogError("DEAD INSIDE: LoadSceneAsync returned null for StageOne.");
+            menuStatus = Text("Stage One is missing from this build. Rebuild after running FIX ANDROID BUILD SCENES.", "المرحلة الأولى موش موجودة في النسخة هاذي. عاود البناء بعد إصلاح مشاهد Android.");
+            Debug.LogError("DEAD INSIDE: Could not load StageOne by build index or scene name. Check Build Settings.");
             yield break;
         }
+
+        PlayerPrefs.SetInt("DI_Started", 1);
+        PlayerPrefs.Save();
         while (!operation.isDone) yield return null;
     }
 
