@@ -375,6 +375,26 @@ public class DIVillageBuilder : MonoBehaviour {
         well.name="Old Village Well";well.transform.position=new Vector3(0,.55f,8);
         well.transform.localScale=new Vector3(3,1,3);
         ConfigureStatic(well,new Color(.18f,.19f,.2f),new Vector2(1.2f,1.2f));
+        var wellRim=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        wellRim.name="Village Well Carved Stone Rim";
+        wellRim.transform.position=new Vector3(0,1.62f,8);
+        wellRim.transform.localScale=new Vector3(3.25f,.16f,3.25f);
+        ConfigureStatic(wellRim,new Color(.28f,.27f,.25f),Vector2.one);
+        var wellWater=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        wellWater.name="Village Well Dark Water";
+        wellWater.transform.position=new Vector3(0,1.54f,8);
+        wellWater.transform.localScale=new Vector3(2.55f,.035f,2.55f);
+        ConfigureStatic(wellWater,new Color(.018f,.035f,.052f),Vector2.one);
+        for(int side=-1;side<=1;side+=2) {
+            var support=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            support.name="Village Well Timber Support";
+            support.transform.position=new Vector3(side*1.35f,2.85f,8);
+            support.transform.localScale=new Vector3(.13f,1.25f,.13f);
+            ConfigureStatic(support,new Color(.12f,.075f,.045f),Vector2.one);
+        }
+        var wellBeam=Cube("Village Well Crossbeam",new Vector3(0,4.02f,8),new Vector3(3.15f,.16f,.18f),new Color(.11f,.07f,.045f));
+        var wellRoof=Cube("Village Well Broken Canopy",new Vector3(0,4.30f,8),new Vector3(3.5f,.18f,2.5f),new Color(.09f,.075f,.065f));
+        wellRoof.transform.rotation=Quaternion.Euler(0,0,5f);
         Cube("Shrine Base",new Vector3(0,.3f,-39),new Vector3(12,.6f,8),new Color(.2f,.2f,.22f));
         Cube("Shrine Pillar Left",new Vector3(-4,3,-39),new Vector3(1,6,1),new Color(.28f,.27f,.26f));
         Cube("Shrine Pillar Right",new Vector3(4,3,-39),new Vector3(1,6,1),new Color(.28f,.27f,.26f));
