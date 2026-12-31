@@ -35,6 +35,18 @@ public class DIAICompanion : MonoBehaviour
     GUIStyle deathLineStyle;
     int deathLineStyleWidth=-1;
 
+    Transform FindSwordPart(Transform root)
+    {
+        if (!root) return null;
+        if (root.name == "Kayan - Fallen Sword") return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindSwordPart(root.GetChild(i));
+            if (found) return found;
+        }
+        return null;
+    }
+
     void Start()
     {
         if (!player)
@@ -49,7 +61,9 @@ public class DIAICompanion : MonoBehaviour
         var castiel = FindObjectOfType<DIPlayer>();
         if(castiel){castielHealth=castiel.GetComponent<DIHealth>();if(castielHealth)castielHealth.OnDeath+=CastielDown;}
         if (!sword)
-            sword = transform.Find("Kayan - Fallen Sword");
+            sword = FindSwordPart(transform);
+
+
 
         standingRotation = transform.rotation;
         standingScale = transform.localScale;
