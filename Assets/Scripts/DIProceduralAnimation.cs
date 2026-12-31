@@ -226,8 +226,9 @@ public class DIProceduralAnimation : MonoBehaviour
             leftLeg.localRotation, leftLegRest * Quaternion.Euler(leftLegPose, 0, 0), 12f * dt);
         if (rightLeg && !stomping) rightLeg.localRotation = Quaternion.Slerp(
             rightLeg.localRotation, rightLegRest * Quaternion.Euler(rightLegPose, 0, 0), 12f * dt);
-        float leftKneeBend = Mathf.Max(0f, -leftLegPose) * .72f + (stomping ? 10f : 0f);
-        float rightKneeBend = Mathf.Max(0f, -rightLegPose) * .72f;
+        float idleKneeShift = Mathf.Sin(Time.time * .92f + blinkOffset) * (1f - blend) * 1.25f;
+        float leftKneeBend = Mathf.Max(0f, -leftLegPose) * .72f + (stomping ? 10f : 0f) + idleKneeShift;
+        float rightKneeBend = Mathf.Max(0f, -rightLegPose) * .72f - idleKneeShift;
         if (leftKnee) leftKnee.localRotation = Quaternion.Slerp(
             leftKnee.localRotation, leftKneeRest * Quaternion.Euler(leftKneeBend, 0, 0), 12f * dt);
         if (rightKnee) rightKnee.localRotation = Quaternion.Slerp(
@@ -330,7 +331,8 @@ public class DIProceduralAnimation : MonoBehaviour
             float headScan = Mathf.Sin(Time.time * .72f + transform.position.z * .13f) * (attacking ? 1.2f : 3.2f) * (1f - blend);
             float combatPitch = stomping ? 9f : dodging ? -7f : finishing ? -8f : attacking ? -4f : 0f;
             float combatYaw = blocking ? -3f : 0f;
-            float movementTilt = Mathf.Clamp(velocity.x * 1.8f, -4f, 4f) * blend;
+            float localMovementX = transform.InverseTransformDirection(velocity).x;
+            float movementTilt = Mathf.Clamp(localMovementX * 1.8f, -4f, 4f) * blend;
             head.localRotation = Quaternion.Slerp(
                 head.localRotation,
                 headRest * Quaternion.Euler(idleBreath * .7f + guardLean * 3f + combatPitch,
