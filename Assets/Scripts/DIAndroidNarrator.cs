@@ -5,8 +5,8 @@ public class DIAndroidNarrator : MonoBehaviour
 #if UNITY_ANDROID && !UNITY_EDITOR
     AndroidJavaObject textToSpeech;
     bool ready;
-    const float NarratorPitch = 0.78f;
-    const float NarratorSpeechRate = 0.88f;
+    const float NarratorPitch = 0.70f;
+    const float NarratorSpeechRate = 0.80f;
     string pendingText;
     string pendingLanguage = "en";
 
