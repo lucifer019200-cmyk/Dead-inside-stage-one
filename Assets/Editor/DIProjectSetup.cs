@@ -186,7 +186,12 @@ public static class DIProjectSetup {
         MakeOn(leftElbow.transform,"Left Elbow Joint",Vector3.zero,new Vector3(.16f,.16f,.16f),leather);
         MakeOn(leftElbow.transform,"Left Forearm",new Vector3(0,-.15f,.01f),new Vector3(.17f,.30f,.18f),armor,PrimitiveType.Capsule);
         MakeOn(leftElbow.transform,"Left Forearm Guard",new Vector3(-.01f,-.15f,.105f),new Vector3(.19f,.22f,.08f),steel);
+        Color brotherAccent=castiel?new Color(.62f,.075f,.075f):new Color(.08f,.36f,.68f);
+        MakeOn(leftElbow.transform,"Left Bracer Upper Strap",new Vector3(-.01f,-.065f,.025f),new Vector3(.19f,.045f,.20f),leather,PrimitiveType.Cube);
+        MakeOn(leftElbow.transform,"Left Bracer Lower Strap",new Vector3(-.01f,-.245f,.025f),new Vector3(.19f,.04f,.20f),leather,PrimitiveType.Cube);
+        MakeOn(leftElbow.transform,"Left Bracer Crest",new Vector3(-.01f,-.15f,.153f),new Vector3(.075f,.11f,.025f),brotherAccent,PrimitiveType.Cube);
         MakeOn(leftElbow.transform,"Left Glove",new Vector3(-.01f,-.32f,.055f),new Vector3(.16f,.14f,.16f),leather);
+        MakeOn(leftElbow.transform,"Left Glove Knuckle Plate",new Vector3(-.01f,-.29f,.135f),new Vector3(.13f,.055f,.045f),steel,PrimitiveType.Cube);
         for(int finger=0;finger<4;finger++)
             MakeOn(leftElbow.transform,"Left Finger "+finger,new Vector3(-.07f+finger*.04f,-.43f,.09f),new Vector3(.032f,.12f,.035f),skin);
         MakeOn(leftElbow.transform,"Left Thumb",new Vector3(-.13f,-.34f,.085f),new Vector3(.045f,.09f,.045f),skin);
@@ -198,7 +203,11 @@ public static class DIProjectSetup {
         MakeOn(rightElbow.transform,"Right Elbow Joint",Vector3.zero,new Vector3(.16f,.16f,.16f),leather);
         MakeOn(rightElbow.transform,"Right Forearm",new Vector3(0,-.15f,.01f),new Vector3(.17f,.30f,.18f),armor,PrimitiveType.Capsule);
         MakeOn(rightElbow.transform,"Right Forearm Guard",new Vector3(.01f,-.15f,.105f),new Vector3(.19f,.22f,.08f),steel);
+        MakeOn(rightElbow.transform,"Right Bracer Upper Strap",new Vector3(.01f,-.065f,.025f),new Vector3(.19f,.045f,.20f),leather,PrimitiveType.Cube);
+        MakeOn(rightElbow.transform,"Right Bracer Lower Strap",new Vector3(.01f,-.245f,.025f),new Vector3(.19f,.04f,.20f),leather,PrimitiveType.Cube);
+        MakeOn(rightElbow.transform,"Right Bracer Crest",new Vector3(.01f,-.15f,.153f),new Vector3(.075f,.11f,.025f),brotherAccent,PrimitiveType.Cube);
         MakeOn(rightElbow.transform,"Right Glove",new Vector3(.01f,-.32f,.055f),new Vector3(.16f,.14f,.16f),leather);
+        MakeOn(rightElbow.transform,"Right Glove Knuckle Plate",new Vector3(.01f,-.29f,.135f),new Vector3(.13f,.055f,.045f),steel,PrimitiveType.Cube);
         for(int finger=0;finger<4;finger++)
             MakeOn(rightElbow.transform,"Right Finger "+finger,new Vector3(-.025f+finger*.04f,-.43f,.09f),new Vector3(.032f,.12f,.035f),skin);
         MakeOn(rightElbow.transform,"Right Thumb",new Vector3(.13f,-.34f,.085f),new Vector3(.045f,.09f,.045f),skin);
