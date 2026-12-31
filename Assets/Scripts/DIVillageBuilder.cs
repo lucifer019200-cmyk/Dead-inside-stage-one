@@ -76,6 +76,40 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Forest To Castle Causeway",new Vector3(112,.02f,55.5f+t),new Vector3(5,.18f,4.4f),new Color(.20f,.19f,.20f));
             Cube("Ruins To Castle Causeway",new Vector3(55.5f+t,.02f,112),new Vector3(4.4f,.18f,5),new Color(.23f,.22f,.20f));
         }
+        // Low-cost forest floor silhouettes and fallen timber to break up the open ground.
+        int forestFloorCount=QualitySettings.GetQualityLevel()==0?7:14;
+        for(int i=0;i<forestFloorCount;i++){
+            float x=66f+(i%7)*14f,z=-42f+(i/7)*68f;
+            var stone=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            stone.name="Forest Mossy Boulder";
+            stone.transform.position=new Vector3(x,.48f,z);
+            stone.transform.localScale=new Vector3(2.2f,.85f,1.7f);
+            stone.transform.rotation=Quaternion.Euler(0,i*37f,0);
+            ConfigureStatic(stone,new Color(.075f,.105f,.085f),new Vector2(1.4f,1.2f));
+            Object.Destroy(stone.GetComponent<Collider>());
+            var log=Cube("Forest Fallen Timber",new Vector3(x+3f,.38f,z+2.5f),new Vector3(3.6f,.42f,.5f),new Color(.105f,.075f,.052f));
+            log.transform.rotation=Quaternion.Euler(0,i*29f,(i%2==0?8f:-7f));
+        }
+        // Ruin rubble and fractured lintels make the ancient region feel older than the village.
+        int ruinDebrisCount=QualitySettings.GetQualityLevel()==0?8:16;
+        for(int i=0;i<ruinDebrisCount;i++){
+            float x=-48f+(i%8)*13.5f,z=66f+(i/8)*35f;
+            var rubble=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            rubble.name="Ancient Ruin Fallen Masonry";
+            rubble.transform.position=new Vector3(x,.42f,z);
+            rubble.transform.localScale=new Vector3(2.2f,.8f,1.1f);
+            rubble.transform.rotation=Quaternion.Euler(0,i*31f,(i%3-1)*12f);
+            ConfigureStatic(rubble,new Color(.25f,.235f,.205f),new Vector2(1.1f,1f));
+            Object.Destroy(rubble.GetComponent<Collider>());
+        }
+        // Castle buttresses add depth to the defensive walls without expensive effects.
+        for(int i=0;i<castleSegmentCount;i++){
+            float x=72+(i%3)*43f,z=78+(i/3)*42f;
+            for(int side=-1;side<=1;side+=2){
+                var buttress=Cube("Abyss Castle Wall Buttress",new Vector3(x+side*7.2f,4.4f,z-1.25f),new Vector3(1.35f,8.8f,2.5f),new Color(.075f,.07f,.095f));
+                buttress.transform.rotation=Quaternion.Euler(0,0,side*5f);
+            }
+        }
     }
 
     // Extra silhouette and surface details built from low-cost primitives for mobile.
