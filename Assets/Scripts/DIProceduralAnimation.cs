@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth, longHair, hairStrandLeft, hairStrandRight;
     Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale, leftPupilRestPosition, rightPupilRestPosition, mouthScale;
-    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest, longHairRest, hairStrandLeftRest, hairStrandRightRest;
     CharacterController controller;
     DIPlayer player;
     DIAICompanion companion;
@@ -38,6 +38,9 @@ public class DIProceduralAnimation : MonoBehaviour
         leftEyebrow = transform.Find("Left Eyebrow");
         rightEyebrow = transform.Find("Right Eyebrow");
         mouth = transform.Find("Mouth");
+        longHair = transform.Find("Long tied hair");
+        hairStrandLeft = transform.Find("Left Loose Hair Strand");
+        hairStrandRight = transform.Find("Right Loose Hair Strand");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
         if(leftPupil){leftPupilScale=leftPupil.localScale;leftPupilRestPosition=leftPupil.localPosition;}
@@ -49,6 +52,9 @@ public class DIProceduralAnimation : MonoBehaviour
         if (coatTailLeft) coatLeftRest = coatTailLeft.localRotation;
         if (coatTailRight) coatRightRest = coatTailRight.localRotation;
         if (head) headRest = head.localRotation;
+        if(longHair)longHairRest=longHair.localRotation;
+        if(hairStrandLeft)hairStrandLeftRest=hairStrandLeft.localRotation;
+        if(hairStrandRight)hairStrandRightRest=hairStrandRight.localRotation;
         if (leftLeg) leftLegRest = leftLeg.localRotation;
         if (rightLeg) rightLegRest = rightLeg.localRotation;
         if (leftKnee) leftKneeRest = leftKnee.localRotation;
@@ -84,7 +90,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -218,6 +224,10 @@ public class DIProceduralAnimation : MonoBehaviour
         if (scarfTailRight) scarfTailRight.localRotation = Quaternion.Slerp(
             scarfTailRight.localRotation, scarfRightRest * Quaternion.Euler(wind * 20f - tailKick, -wind * 12f, -wind * 9f), 7f * dt);
         float coatFlow=wind*9f+(dodging?10f:attacking||finishing?6f:0f);
+        float hairFlow=wind*5f+(dodging?8f:attacking||finishing?4f:0f);
+        if(longHair)longHair.localRotation=Quaternion.Slerp(longHair.localRotation,longHairRest*Quaternion.Euler(hairFlow,-hairFlow*.25f,wind*3f),5f*dt);
+        if(hairStrandLeft)hairStrandLeft.localRotation=Quaternion.Slerp(hairStrandLeft.localRotation,hairStrandLeftRest*Quaternion.Euler(hairFlow*.8f,0,-hairFlow*.35f),5.5f*dt);
+        if(hairStrandRight)hairStrandRight.localRotation=Quaternion.Slerp(hairStrandRight.localRotation,hairStrandRightRest*Quaternion.Euler(hairFlow,0,hairFlow*.3f),5.5f*dt);
         if (coatTailLeft) coatTailLeft.localRotation=Quaternion.Slerp(
             coatTailLeft.localRotation,coatLeftRest*Quaternion.Euler(-coatFlow,wind*5f,-wind*7f),5.5f*dt);
         if (coatTailRight) coatTailRight.localRotation=Quaternion.Slerp(
