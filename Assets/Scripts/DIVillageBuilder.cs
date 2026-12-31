@@ -83,6 +83,18 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Ancient Ruin Column",new Vector3(x,3,z),new Vector3(1.6f,6,1.6f),new Color(.36f,.34f,.29f));
             Cube("Broken Column Capital",new Vector3(x,6.3f,z),new Vector3(2.6f,.7f,2.6f),new Color(.31f,.29f,.25f));
         }
+        // Broken lintels connect the ancient columns into the remains of a roofed temple.
+        int ruinLintels=QualitySettings.GetQualityLevel()==0?2:4;
+        for(int i=0;i<ruinLintels;i++) {
+            float z=(i<2)?72f:107f;
+            float x=-28f+(i%2)*56f;
+            var lintel=Cube("Ancient Temple Broken Lintel",new Vector3(x,6.45f,z),new Vector3(27.5f,.72f,1.45f),new Color(.28f,.26f,.22f));
+            lintel.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?2.5f:-3.5f);
+            if(i%2==1) {
+                var fallen=Cube("Ancient Temple Fallen Beam",new Vector3(x+2.5f,.48f,z+2.1f),new Vector3(8.5f,.48f,.95f),new Color(.20f,.19f,.17f));
+                fallen.transform.rotation=Quaternion.Euler(0,12f,13f);
+            }
+        }
         int castleSegmentCount=QualitySettings.GetQualityLevel()==0?6:9;
         for(int i=0;i<castleSegmentCount;i++){
             float x=72+(i%3)*43f,z=78+(i/3)*42f;
