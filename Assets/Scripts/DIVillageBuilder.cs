@@ -286,8 +286,10 @@ public class DIVillageBuilder : MonoBehaviour {
         if(PlayerPrefs.GetInt("DI_PickupDefeated_"+pickupId,0)==1)return;
         var o=GameObject.CreatePrimitive(PrimitiveType.Sphere);
         o.name=n;o.transform.position=pos;o.transform.localScale=Vector3.one*.8f;
-        o.GetComponent<Renderer>().material.color=color;
-        o.GetComponent<Collider>().isTrigger=true;
+        var pickupRenderer=o.GetComponent<Renderer>();
+        if(pickupRenderer){var pickupMaterial=SharedPartMaterial(color);if(pickupMaterial)pickupRenderer.sharedMaterial=pickupMaterial;}
+        var pickupCollider=o.GetComponent<Collider>();
+        if(pickupCollider)pickupCollider.isTrigger=true;
         var pickup=o.AddComponent<DIPickup>();pickup.kind=kind;pickup.amount=amount;pickup.persistentIndex=pickupId;
     }
 
