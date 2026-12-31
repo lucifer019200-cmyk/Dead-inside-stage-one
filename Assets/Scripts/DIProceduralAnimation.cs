@@ -141,13 +141,13 @@ public class DIProceduralAnimation : MonoBehaviour
         // Small independent idle motion keeps both brothers from looking frozen
         // when standing still, without changing their gameplay root transforms.
         float idleSway = Mathf.Sin(Time.time * 1.12f + (transform.position.x * .7f)) * (1f - blend);
-        float guardLean = blocking ? 1f : 0f;
         float idleElbow = Mathf.Sin(Time.time * 1.42f + .8f) * (1f - blend) * 2.4f;
         bool attacking = (player && player.IsAttacking) || (companion && companion.IsAttacking);
         bool finishing = player && player.IsFinishing;
         bool dodging = player && player.IsDodging;
         bool stomping = player && player.IsStomping;
         bool blocking = shield && shield.IsBlocking;
+        float guardLean = blocking ? 1f : 0f;
 
         float leftLegPose = legSwing - guardLean * 5f;
         float rightLegPose = -legSwing + guardLean * 5f;
