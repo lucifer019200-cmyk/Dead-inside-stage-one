@@ -1,6 +1,8 @@
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 using System.IO;
 
@@ -71,6 +73,59 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
     }
 
 
+    static void ValidateGeneratedSceneLinks()
+    {
+        Scene stageScene=EditorSceneManager.OpenScene(StagePath,OpenSceneMode.Single);
+        DIGameManager manager=null;
+        DIHUD hud=null;
+        DIVillageBuilder village=null;
+        DIPlayer player=null;
+        DIHealth playerHealth=null;
+        DIAICompanion companion=null;
+        DIHealth companionHealth=null;
+        DICameraFollow cameraFollow=null;
+        foreach(GameObject root in stageScene.GetRootGameObjects())
+        {
+            if(!manager)manager=root.GetComponent<DIGameManager>();
+            if(!hud)hud=root.GetComponent<DIHUD>();
+            if(!village)village=root.GetComponent<DIVillageBuilder>();
+            if(!player)player=root.GetComponent<DIPlayer>();
+            if(!playerHealth)playerHealth=root.GetComponent<DIHealth>();
+            if(!companion)companion=root.GetComponent<DIAICompanion>();
+            if(!companionHealth)companionHealth=root.GetComponent<DIHealth>();
+            if(!cameraFollow)cameraFollow=root.GetComponent<DICameraFollow>();
+            foreach(var child in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if(!manager)manager=child.GetComponent<DIGameManager>();
+                if(!hud)hud=child.GetComponent<DIHUD>();
+                if(!village)village=child.GetComponent<DIVillageBuilder>();
+                if(!player)player=child.GetComponent<DIPlayer>();
+                if(!playerHealth && child.GetComponent<DIPlayer>())playerHealth=child.GetComponent<DIHealth>();
+                if(!companion)companion=child.GetComponent<DIAICompanion>();
+                if(!companionHealth && child.GetComponent<DIAICompanion>())companionHealth=child.GetComponent<DIHealth>();
+                if(!cameraFollow)cameraFollow=child.GetComponent<DICameraFollow>();
+            }
+        }
+        if(!manager||!hud||!village||!player||!playerHealth||!companion||!companionHealth||!cameraFollow)
+            throw new BuildFailedException("DEAD INSIDE: StageOne is missing one or more required gameplay systems, characters, health components, or camera follow.");
+        if(manager.player!=player || manager.companionHealth!=companionHealth || cameraFollow.target!=player.transform)
+            throw new BuildFailedException("DEAD INSIDE: StageOne gameplay references are not connected (manager/player/companion/camera).");
+
+        Scene menuScene=EditorSceneManager.OpenScene(MenuPath,OpenSceneMode.Single);
+        bool menu=false,narrator=false,display=false,audio=false;
+        foreach(GameObject root in menuScene.GetRootGameObjects())
+        {
+            if(root.GetComponent<DIMainMenu>())menu=true;
+            if(root.GetComponent<DIAndroidNarrator>())narrator=true;
+            if(root.GetComponent<DIAndroidDisplay>())display=true;
+            if(root.GetComponent<DISoundManager>())audio=true;
+        }
+        if(!menu||!narrator||!display||!audio||Camera.main==null)
+            throw new BuildFailedException("DEAD INSIDE: MainMenu is missing its menu controller, narrator, display settings, sound manager, or Main Camera.");
+        EditorSceneManager.OpenScene(StagePath,OpenSceneMode.Single);
+        Debug.Log("DEAD INSIDE: Scene links validated: menu, player, companion, HUD, village, camera and audio systems.");
+    }
+
     static void ValidateAndroidConfiguration()
     {
         if(PlayerSettings.productName!="DEAD INSIDE")
@@ -120,6 +175,7 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
         generated = true;
 
         EnsureBuildScenes();
+        ValidateGeneratedSceneLinks();
         ValidateAndroidConfiguration();
 
         if (EditorBuildSettings.scenes == null ||
