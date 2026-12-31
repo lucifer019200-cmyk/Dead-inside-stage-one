@@ -32,22 +32,22 @@ public class DIProceduralAnimation : MonoBehaviour
         coatTailLeft = transform.Find("Back Coat Left Tail");
         coatTailRight = transform.Find("Back Coat Right Tail");
         head = transform.Find("Human head");
-        leftEye = transform.Find("Left Eye");
-        rightEye = transform.Find("Right Eye");
-        leftIris = transform.Find("Left Iris");
-        rightIris = transform.Find("Right Iris");
-        leftPupil = transform.Find("Left Pupil");
-        rightPupil = transform.Find("Right Pupil");
-        leftEyebrow = transform.Find("Left Eyebrow");
-        rightEyebrow = transform.Find("Right Eyebrow");
-        mouth = transform.Find("Mouth");
-        longHair = transform.Find("Long tied hair");
-        hairStrandLeft = transform.Find("Left Loose Hair Strand");
-        hairStrandRight = transform.Find("Right Loose Hair Strand");
-        castielFringeLeft = transform.Find("Castiel Swept Fringe Left");
-        castielFringeRight = transform.Find("Castiel Swept Fringe Right");
-        kayanFringe = transform.Find("Kayan Swept Front Fringe");
-        kayanSideLock = transform.Find("Kayan Side Hair Lock");
+        leftEye = head ? head.Find("Left Eye") : null;
+        rightEye = head ? head.Find("Right Eye") : null;
+        leftIris = head ? head.Find("Left Iris") : null;
+        rightIris = head ? head.Find("Right Iris") : null;
+        leftPupil = head ? head.Find("Left Pupil") : null;
+        rightPupil = head ? head.Find("Right Pupil") : null;
+        leftEyebrow = head ? head.Find("Left Eyebrow") : null;
+        rightEyebrow = head ? head.Find("Right Eyebrow") : null;
+        mouth = head ? head.Find("Mouth") : null;
+        longHair = head ? head.Find("Long tied hair") : null;
+        hairStrandLeft = head ? head.Find("Left Loose Hair Strand") : null;
+        hairStrandRight = head ? head.Find("Right Loose Hair Strand") : null;
+        castielFringeLeft = head ? head.Find("Castiel Swept Fringe Left") : null;
+        castielFringeRight = head ? head.Find("Castiel Swept Fringe Right") : null;
+        kayanFringe = head ? head.Find("Kayan Swept Front Fringe") : null;
+        kayanSideLock = head ? head.Find("Kayan Side Hair Lock") : null;
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
         if(leftIris)leftIrisScale=leftIris.localScale;
@@ -87,6 +87,7 @@ public class DIProceduralAnimation : MonoBehaviour
 
         // Runtime-only mesh merging avoids storing transient Mesh objects in scene assets.
         CombineCharacterParts(transform);
+        CombineCharacterParts(head);
         CombineCharacterParts(leftArm);
         CombineCharacterParts(leftElbow);
         CombineCharacterParts(rightArm);
