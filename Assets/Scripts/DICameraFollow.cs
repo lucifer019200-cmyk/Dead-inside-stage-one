@@ -3,7 +3,7 @@ using System.Collections;
 
 public class DICameraFollow : MonoBehaviour {
     public Transform target;
-    public Vector3 offset=new Vector3(0,5,-7);
+    public Vector3 offset=new Vector3(.55f,4.5f,-6.5f);
     public float smooth=7f;
     public float collisionRadius=.22f;
     Vector3 shakeOffset;
@@ -23,7 +23,7 @@ public class DICameraFollow : MonoBehaviour {
         Vector2 look=DIMobileInput.Look;
         orbitYaw+=look.x*.18f;
         orbitPitch=Mathf.Clamp(orbitPitch-look.y*.16f,18f,58f);
-        Vector3 desired=focus+Quaternion.Euler(orbitPitch,orbitYaw,0f)*Vector3.back*offset.magnitude;
+        Vector3 desired=focus+Quaternion.Euler(orbitPitch,orbitYaw,0f)*offset;
         Vector3 origin=focus;
         Vector3 toCamera=desired-origin;
         float distance=toCamera.magnitude;
@@ -38,7 +38,7 @@ public class DICameraFollow : MonoBehaviour {
             desired=origin+toCamera.normalized*Mathf.Max(.65f,nearest-.12f);
         }
         Vector3 finalPosition=desired+shakeOffset;
-        transform.position=Vector3.Lerp(transform.position,finalPosition,smooth*Time.deltaTime);
+        float damping=1f-Mathf.Exp(-smooth*Time.deltaTime);\n        transform.position=Vector3.Lerp(transform.position,finalPosition,damping);
         transform.LookAt(focus);
     }
 
