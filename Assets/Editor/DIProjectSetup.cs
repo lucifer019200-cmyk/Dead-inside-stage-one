@@ -176,21 +176,16 @@ public static class DIProjectSetup {
         Make("Coat Hem Left",new Vector3(-.20f,-.69f,-.19f),new Vector3(.22f,.035f,.025f),steel,PrimitiveType.Cube);
         Make("Coat Hem Right",new Vector3(.20f,-.69f,-.19f),new Vector3(.22f,.035f,.025f),steel,PrimitiveType.Cube);
 
-        // Shoulder armor and articulated arms.
-        Make("Left shoulder armor",new Vector3(-.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
-        Make("Right shoulder armor",new Vector3(.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
-        Make("Left Shoulder Crest",new Vector3(-.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
-        Make("Right Shoulder Crest",new Vector3(.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
-        Make("Left Pauldron Outer Plate",new Vector3(-.47f,.70f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
-        Make("Right Pauldron Outer Plate",new Vector3(.47f,.70f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
-        Make("Left Pauldron Raised Ridge",new Vector3(-.47f,.80f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
-        Make("Right Pauldron Raised Ridge",new Vector3(.47f,.80f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
-        Make("Left Pauldron Edge Trim",new Vector3(-.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
-        Make("Right Pauldron Edge Trim",new Vector3(.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
-        Make("Left Arm Leather Binding",new Vector3(-.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
-        Make("Right Arm Leather Binding",new Vector3(.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
+        // Shoulder armor is parented to the articulated arm pivots so it follows
+        // the upper arms during locomotion, guarding, dodging and sword attacks.
         Make("Left Chest Strap Buckle",new Vector3(-.19f,.52f,.286f),new Vector3(.11f,.10f,.035f),steel,PrimitiveType.Cube);
         var leftArmPivot=new GameObject("Left Arm Pivot");leftArmPivot.transform.SetParent(root,false);leftArmPivot.transform.localPosition=new Vector3(-.44f,.57f,0);
+        MakeOn(leftArmPivot.transform,"Left shoulder armor",new Vector3(.01f,0,0),new Vector3(.31f,.29f,.34f),steel);
+        MakeOn(leftArmPivot.transform,"Left Shoulder Crest",new Vector3(.01f,0,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        MakeOn(leftArmPivot.transform,"Left Pauldron Outer Plate",new Vector3(-.03f,.13f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
+        MakeOn(leftArmPivot.transform,"Left Pauldron Raised Ridge",new Vector3(-.03f,.23f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
+        MakeOn(leftArmPivot.transform,"Left Pauldron Edge Trim",new Vector3(-.03f,.195f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
+        MakeOn(leftArmPivot.transform,"Left Arm Leather Binding",new Vector3(0,-.27f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
         MakeOn(leftArmPivot.transform,"Left Upper Arm",new Vector3(0,-.19f,0),new Vector3(.20f,.37f,.21f),armor,PrimitiveType.Capsule);
         MakeOn(leftArmPivot.transform,"Left Upper Arm Plate",new Vector3(-.015f,-.20f,.105f),new Vector3(.17f,.24f,.08f),steel);
         var leftElbow=new GameObject("Left Elbow Pivot");leftElbow.transform.SetParent(leftArmPivot.transform,false);leftElbow.transform.localPosition=new Vector3(-.025f,-.37f,.015f);
@@ -207,6 +202,12 @@ public static class DIProjectSetup {
         MakeOn(leftElbow.transform,"Left Thumb",new Vector3(-.13f,-.34f,.085f),new Vector3(.045f,.09f,.045f),skin);
 
         var rightArmPivot=new GameObject("Right Arm Pivot");rightArmPivot.transform.SetParent(root,false);rightArmPivot.transform.localPosition=new Vector3(.44f,.57f,0);
+        MakeOn(rightArmPivot.transform,"Right shoulder armor",new Vector3(-.01f,0,0),new Vector3(.31f,.29f,.34f),steel);
+        MakeOn(rightArmPivot.transform,"Right Shoulder Crest",new Vector3(-.01f,0,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        MakeOn(rightArmPivot.transform,"Right Pauldron Outer Plate",new Vector3(.03f,.13f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
+        MakeOn(rightArmPivot.transform,"Right Pauldron Raised Ridge",new Vector3(.03f,.23f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
+        MakeOn(rightArmPivot.transform,"Right Pauldron Edge Trim",new Vector3(.03f,.195f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
+        MakeOn(rightArmPivot.transform,"Right Arm Leather Binding",new Vector3(0,-.27f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
         MakeOn(rightArmPivot.transform,"Right Upper Arm",new Vector3(0,-.19f,0),new Vector3(.20f,.37f,.21f),armor,PrimitiveType.Capsule);
         MakeOn(rightArmPivot.transform,"Right Upper Arm Plate",new Vector3(.015f,-.20f,.105f),new Vector3(.17f,.24f,.08f),steel);
         var rightElbow=new GameObject("Right Elbow Pivot");rightElbow.transform.SetParent(rightArmPivot.transform,false);rightElbow.transform.localPosition=new Vector3(.025f,-.37f,.015f);
