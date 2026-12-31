@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, head;
-    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, headRest;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest;
     CharacterController controller;
     DIPlayer player;
     DIHealth health;
@@ -24,9 +24,13 @@ public class DIProceduralAnimation : MonoBehaviour
         rightElbow = rightArm ? rightArm.Find("Right Elbow Pivot") : null;
         scarfTailLeft = transform.Find("Scarf Tail Left");
         scarfTailRight = transform.Find("Scarf Tail Right");
+        coatTailLeft = transform.Find("Back Coat Left Tail");
+        coatTailRight = transform.Find("Back Coat Right Tail");
         head = transform.Find("Human head");
         if (scarfTailLeft) scarfLeftRest = scarfTailLeft.localRotation;
         if (scarfTailRight) scarfRightRest = scarfTailRight.localRotation;
+        if (coatTailLeft) coatLeftRest = coatTailLeft.localRotation;
+        if (coatTailRight) coatRightRest = coatTailRight.localRotation;
         if (head) headRest = head.localRotation;
         if (leftLeg) leftLegRest = leftLeg.localRotation;
         if (rightLeg) rightLegRest = rightLeg.localRotation;
@@ -61,7 +65,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -179,6 +183,11 @@ public class DIProceduralAnimation : MonoBehaviour
             scarfTailLeft.localRotation, scarfLeftRest * Quaternion.Euler(-wind * 18f - tailKick, wind * 10f, wind * 8f), 7f * dt);
         if (scarfTailRight) scarfTailRight.localRotation = Quaternion.Slerp(
             scarfTailRight.localRotation, scarfRightRest * Quaternion.Euler(wind * 20f - tailKick, -wind * 12f, -wind * 9f), 7f * dt);
+        float coatFlow=wind*9f+(dodging?10f:attacking||finishing?6f:0f);
+        if (coatTailLeft) coatTailLeft.localRotation=Quaternion.Slerp(
+            coatTailLeft.localRotation,coatLeftRest*Quaternion.Euler(-coatFlow,wind*5f,-wind*7f),5.5f*dt);
+        if (coatTailRight) coatTailRight.localRotation=Quaternion.Slerp(
+            coatTailRight.localRotation,coatRightRest*Quaternion.Euler(-coatFlow*.8f,-wind*5f,wind*7f),5.5f*dt);
         if (head) head.localRotation = Quaternion.Slerp(
             head.localRotation, headRest * Quaternion.Euler(idleBreath * .7f, 0f, attacking ? -5f : 0f), 8f * dt);
     }
