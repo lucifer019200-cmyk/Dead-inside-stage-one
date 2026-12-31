@@ -110,6 +110,21 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
         if(manager.player!=player || manager.companionHealth!=companionHealth || cameraFollow.target!=player.transform)
             throw new BuildFailedException("DEAD INSIDE: StageOne gameplay references are not connected (manager/player/companion/camera).");
 
+        // Do not accept a menu-only or 2D-like scene as a playable 3D stage.
+        Camera gameplayCamera=cameraFollow.GetComponent<Camera>();
+        if(!gameplayCamera || gameplayCamera.orthographic || gameplayCamera.farClipPlane<100f)
+            throw new BuildFailedException("DEAD INSIDE: StageOne requires a perspective 3D gameplay camera.");
+
+        int playerRenderers=player.GetComponentsInChildren<Renderer>(true).Length;
+        int companionRenderers=companion.GetComponentsInChildren<Renderer>(true).Length;
+        int playerMeshes=player.GetComponentsInChildren<MeshFilter>(true).Length;
+        int companionMeshes=companion.GetComponentsInChildren<MeshFilter>(true).Length;
+        if(playerRenderers<15 || companionRenderers<15 || playerMeshes<15 || companionMeshes<15)
+            throw new BuildFailedException("DEAD INSIDE: Castiel and Kayan 3D character geometry is incomplete.");
+
+        if(village.GetType()!=typeof(DIVillageBuilder))
+            throw new BuildFailedException("DEAD INSIDE: The 3D village environment builder is missing.");
+
         Scene menuScene=EditorSceneManager.OpenScene(MenuPath,OpenSceneMode.Single);
         bool menu=false,narrator=false,display=false,audio=false,menuCamera=false;
         foreach(GameObject root in menuScene.GetRootGameObjects())
