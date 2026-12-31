@@ -29,8 +29,8 @@ public static class DIProjectSetup {
             float brightness=(color.r+color.g+color.b)/3f;
             float chroma=Mathf.Max(color.r,Mathf.Max(color.g,color.b))-Mathf.Min(color.r,Mathf.Min(color.g,color.b));
             bool metal=brightness>.18f&&chroma<.16f;
-            if(material.HasProperty("_Metallic"))material.SetFloat("_Metallic",metal?.62f:.035f);
-            if(material.HasProperty("_Glossiness"))material.SetFloat("_Glossiness",metal?.68f:.24f);
+            if(material.HasProperty("_Metallic"))material.SetFloat("_Metallic",metal ? .62f : .035f);
+            if(material.HasProperty("_Glossiness"))material.SetFloat("_Glossiness",metal ? .68f : .24f);
             characterMaterials[key]=material;return material;
         }
 
@@ -126,7 +126,7 @@ public static class DIProjectSetup {
 
         // Scarf tails and fitted legs with knee plates and boots.
         Make("Scarf Tail Left",new Vector3(-.22f,.39f,-.29f),new Vector3(.13f,.43f,.07f),cloth,PrimitiveType.Cube);
-        Make("Scarf Tail Right",new Vector3(.22f,.39f,-.30f),new Vector3(.13f,castiel?.62f:.34f,.07f),cloth,PrimitiveType.Cube);
+        Make("Scarf Tail Right",new Vector3(.22f,.39f,-.30f),new Vector3(.13f,castiel ? .62f : .34f,.07f),cloth,PrimitiveType.Cube);
         var rightLegPivot=new GameObject("Right Leg Pivot");rightLegPivot.transform.SetParent(root,false);rightLegPivot.transform.localPosition=new Vector3(.21f,-.02f,.02f);
         MakeOn(rightLegPivot.transform,"Right Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
         var rightKnee=new GameObject("Right Knee Pivot");rightKnee.transform.SetParent(rightLegPivot.transform,false);rightKnee.transform.localPosition=new Vector3(0,-.43f,0);
