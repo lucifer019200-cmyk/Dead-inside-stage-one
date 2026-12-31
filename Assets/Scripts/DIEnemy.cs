@@ -10,11 +10,14 @@ public class DIEnemy : MonoBehaviour {
     Transform target, companionTarget, activeTarget; DIHealth targetHealth, companionHealth, activeHealth; DIGameManager gameManager; float timer, slowTimer, slowFactor=1f, staggerTimer, windupTimer;
     bool dead, windingUp, enraged; Renderer body; Color baseColor; Vector3 home;
     MaterialPropertyBlock bodyProperties;
+    Transform visualTorso, visualHead, visualArmLeft, visualArmRight, visualLegLeft, visualLegRight;
+    Vector3 visualPreviousPosition;
+    float visualClock;
     static readonly int ColorProperty = Shader.PropertyToID("_Color");
     static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
     void SetBodyColor(Color color){if(!body)return;if(bodyProperties==null)bodyProperties=new MaterialPropertyBlock();body.GetPropertyBlock(bodyProperties);bodyProperties.SetColor(ColorProperty,color);bodyProperties.SetColor(BaseColorProperty,color);body.SetPropertyBlock(bodyProperties);}
     public bool IsDead=>dead;
-    void Start(){gameManager=FindObjectOfType<DIGameManager>();var p=FindObjectOfType<DIPlayer>();if(p){target=p.transform;targetHealth=p.GetComponent<DIHealth>();}var companion=FindObjectOfType<DIAICompanion>();if(companion){companionTarget=companion.transform;companionHealth=companion.GetComponent<DIHealth>();}body=GetComponent<Renderer>();if(body){baseColor=body.sharedMaterial?body.sharedMaterial.color:Color.white;SetBodyColor(baseColor);}maxHealth=health;home=transform.position;timer=Random.Range(.5f,1.5f);}
+    void Start(){gameManager=FindObjectOfType<DIGameManager>();var p=FindObjectOfType<DIPlayer>();if(p){target=p.transform;targetHealth=p.GetComponent<DIHealth>();}var companion=FindObjectOfType<DIAICompanion>();if(companion){companionTarget=companion.transform;companionHealth=companion.GetComponent<DIHealth>();}body=GetComponent<Renderer>();if(body){baseColor=body.sharedMaterial?body.sharedMaterial.color:Color.white;SetBodyColor(baseColor);}visualTorso=transform.Find("Enemy Torso");if(!visualTorso)visualTorso=transform.Find("Hound Muscular Body");visualHead=transform.Find("Enemy Head");if(!visualHead)visualHead=transform.Find("Hound Skull");visualArmLeft=transform.Find("Enemy Upper Arm Left");visualArmRight=transform.Find("Enemy Upper Arm Right");visualLegLeft=transform.Find("Enemy Leg Left");visualLegRight=transform.Find("Enemy Leg Right");visualPreviousPosition=transform.position;maxHealth=health;home=transform.position;timer=Random.Range(.5f,1.5f);}
     void Update(){
         if(dead||!target)return;
         activeTarget=target;activeHealth=targetHealth;
@@ -38,6 +41,29 @@ public class DIEnemy : MonoBehaviour {
         if(d>range){Vector3 dest=activeTarget.position;dest.y=transform.position.y;Vector3 dir=dest-transform.position;if(dir.sqrMagnitude>.02f){transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(dir),8f*Time.deltaTime);transform.position=Vector3.MoveTowards(transform.position,dest,speed*slowFactor*Time.deltaTime);}}
         else{timer-=Time.deltaTime;if(timer<=0){windingUp=true;windupTimer=boss?(enraged ? .48f : .78f):.38f;}}
     }
+    void LateUpdate(){
+        if(dead)return;
+        visualClock+=Time.deltaTime;
+        Vector3 delta=transform.position-visualPreviousPosition;
+        visualPreviousPosition=transform.position;
+        float movement=Mathf.Clamp01(delta.magnitude/Mathf.Max(Time.deltaTime,.001f)/Mathf.Max(speed,.1f));
+        float gait=visualClock*(boss?7f:9f);
+        float stride=Mathf.Sin(gait)*movement;
+        float breathe=Mathf.Sin(visualClock*2.1f)*.018f;
+        if(visualTorso){
+            Vector3 p=visualTorso.localPosition;
+            visualTorso.localPosition=new Vector3(p.x,p.y+breathe,p.z);
+        }
+        if(visualHead){
+            Vector3 p=visualHead.localPosition;
+            visualHead.localPosition=new Vector3(p.x,p.y+Mathf.Sin(visualClock*1.7f)*.012f,p.z);
+        }
+        if(visualArmLeft)visualArmLeft.localRotation=Quaternion.Euler(stride*24f,0f,-8f+stride*12f);
+        if(visualArmRight)visualArmRight.localRotation=Quaternion.Euler(-stride*24f,0f,8f-stride*12f);
+        if(visualLegLeft)visualLegLeft.localRotation=Quaternion.Euler(-stride*30f,0f,0f);
+        if(visualLegRight)visualLegRight.localRotation=Quaternion.Euler(stride*30f,0f,0f);
+    }
+
     void PerformAttack(){if(!activeTarget)return;float d=Vector3.Distance(transform.position,activeTarget.position);if(d>(boss?4.5f:2.2f))return;var hp=activeHealth;var player=activeTarget.GetComponent<DIPlayer>();if(player&&player.IsInvulnerable())return;if(player&&player.TryParry(this))return;if(hp){float dealt=player?player.FilterIncomingDamage(damage):damage;hp.Damage(dealt);}}
     public void OnParried(){if(dead)return;windingUp=false;windupTimer=0;staggerTimer=Mathf.Max(staggerTimer,1.05f);SetBodyColor(new Color(.35f,.75f,1f));}
     public void ApplyGroundShockwave(float amount,float slowSeconds,float factor,float staggerSeconds){if(dead)return;TakeDamage(amount);if(dead)return;slowTimer=Mathf.Max(slowTimer,slowSeconds);slowFactor=Mathf.Min(slowFactor,factor);staggerTimer=Mathf.Max(staggerTimer,staggerSeconds);}
