@@ -169,6 +169,12 @@ public static class DIProjectSetup {
         Make("Right shoulder armor",new Vector3(.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
         Make("Left Shoulder Crest",new Vector3(-.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
         Make("Right Shoulder Crest",new Vector3(.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        Make("Left Pauldron Outer Plate",new Vector3(-.47f,.70f,.015f),new Vector3(.34f,.13f,.32f),armor,PrimitiveType.Cube);
+        Make("Right Pauldron Outer Plate",new Vector3(.47f,.70f,.015f),new Vector3(.34f,.13f,.32f),armor,PrimitiveType.Cube);
+        Make("Left Pauldron Edge Trim",new Vector3(-.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
+        Make("Right Pauldron Edge Trim",new Vector3(.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
+        Make("Left Arm Leather Binding",new Vector3(-.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
+        Make("Right Arm Leather Binding",new Vector3(.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
         Make("Left Chest Strap Buckle",new Vector3(-.19f,.52f,.286f),new Vector3(.11f,.10f,.035f),steel,PrimitiveType.Cube);
         var leftArmPivot=new GameObject("Left Arm Pivot");leftArmPivot.transform.SetParent(root,false);leftArmPivot.transform.localPosition=new Vector3(-.44f,.57f,0);
         MakeOn(leftArmPivot.transform,"Left Upper Arm",new Vector3(0,-.19f,0),new Vector3(.20f,.37f,.21f),armor,PrimitiveType.Capsule);
@@ -296,6 +302,36 @@ public static class DIProjectSetup {
         pommel.transform.localScale=new Vector3(.13f,.13f,.13f);
         SetOwnedMaterialColor(pommel.GetComponent<Renderer>(),new Color(.31f,.33f,.37f));
         Object.DestroyImmediate(pommel.GetComponent<Collider>());
+
+        // A restrained central fuller and wrapped grip make the blade read as forged steel.
+        var fuller=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        fuller.name="Blade Central Fuller";
+        fuller.transform.SetParent(sword.transform,false);
+        fuller.transform.localPosition=new Vector3(0,.027f,.63f);
+        fuller.transform.localScale=new Vector3(.018f,.009f,.88f);
+        SetOwnedMaterialColor(fuller.GetComponent<Renderer>(),new Color(.30f,.34f,.40f));
+        Object.DestroyImmediate(fuller.GetComponent<Collider>());
+        for(int wrap=0;wrap<4;wrap++)
+        {
+            var gripWrap=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            gripWrap.name="Leather Grip Wrap "+wrap;
+            gripWrap.transform.SetParent(sword.transform,false);
+            gripWrap.transform.localPosition=new Vector3(0,0,-.095f-wrap*.052f);
+            gripWrap.transform.localScale=new Vector3(.075f,.075f,.018f);
+            gripWrap.transform.localRotation=Quaternion.Euler(0,0,wrap%2==0?8f:-8f);
+            SetOwnedMaterialColor(gripWrap.GetComponent<Renderer>(),new Color(.20f,.12f,.075f));
+            Object.DestroyImmediate(gripWrap.GetComponent<Collider>());
+        }
+        for(int side=-1;side<=1;side+=2)
+        {
+            var guardTip=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            guardTip.name=side<0?"Left Guard End":"Right Guard End";
+            guardTip.transform.SetParent(sword.transform,false);
+            guardTip.transform.localPosition=new Vector3(side*.27f,0,.045f);
+            guardTip.transform.localScale=new Vector3(.105f,.09f,.11f);
+            SetOwnedMaterialColor(guardTip.GetComponent<Renderer>(),new Color(.34f,.37f,.42f));
+            Object.DestroyImmediate(guardTip.GetComponent<Collider>());
+        }
 
         var trailAnchor=new GameObject("Blade Trail Anchor");
         trailAnchor.transform.SetParent(sword.transform,false);
