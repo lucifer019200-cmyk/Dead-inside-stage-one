@@ -107,23 +107,25 @@ public static class DIProjectSetup {
         Make("Brotherhood Chest Crest",new Vector3(0,.43f,.333f),new Vector3(.13f,.18f,.035f),castiel?new Color(.72f,.12f,.08f):new Color(.12f,.38f,.78f));
 
         // Head, face and hair. Facial details are deliberately kept separate for expression readability.
-        Make("Human head",new Vector3(0,.96f,.02f),new Vector3(.37f,.46f,.34f),skin);
-        Make("Jaw",new Vector3(0,.79f,.075f),new Vector3(.29f,.19f,.29f),skin);
+        Make("Human head",new Vector3(0,.96f,.02f),castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
+        Make("Jaw",new Vector3(0,.79f,.075f),castiel?new Vector3(.29f,.19f,.29f):new Vector3(.265f,.155f,.27f),skin);
         Make("Black hair",new Vector3(0,1.20f,-.025f),new Vector3(.41f,.24f,.39f),hair);
         Make("Hair Fringe",new Vector3(0,1.105f,.18f),new Vector3(.34f,.13f,.13f),hair);
         Make("Left Ear",new Vector3(-.185f,.95f,.02f),new Vector3(.075f,.12f,.08f),skin);
         Make("Right Ear",new Vector3(.185f,.95f,.02f),new Vector3(.075f,.12f,.08f),skin);
         Color eyeWhite=new Color(.9f,.87f,.8f),pupil=new Color(.018f,.015f,.018f);
-        Make("Left Eye",new Vector3(-.083f,1.015f,.184f),new Vector3(.064f,.045f,.027f),eyeWhite);
-        Make("Right Eye",new Vector3(.083f,1.015f,.184f),new Vector3(.064f,.045f,.027f),eyeWhite);
+        Vector3 eyeScale=castiel?new Vector3(.064f,.045f,.027f):new Vector3(.061f,.043f,.026f);
+        Make("Left Eye",new Vector3(-.083f,1.015f,.184f),eyeScale,eyeWhite);
+        Make("Right Eye",new Vector3(.083f,1.015f,.184f),eyeScale,eyeWhite);
         Color iris=castiel?new Color(.48f,.20f,.10f):new Color(.10f,.43f,.68f);
         Make("Left Iris",new Vector3(-.083f,1.015f,.201f),new Vector3(.043f,.039f,.012f),iris);
         Make("Right Iris",new Vector3(.083f,1.015f,.201f),new Vector3(.043f,.039f,.012f),iris);
         Make("Left Pupil",new Vector3(-.083f,1.015f,.208f),new Vector3(.025f,.035f,.012f),pupil);
         Make("Right Pupil",new Vector3(.083f,1.015f,.208f),new Vector3(.025f,.035f,.012f),pupil);
-        Make("Left Eyebrow",new Vector3(-.083f,1.078f,.192f),new Vector3(.09f,.022f,.025f),hair,PrimitiveType.Cube);
-        Make("Right Eyebrow",new Vector3(.083f,1.078f,.192f),new Vector3(.09f,.022f,.025f),hair,PrimitiveType.Cube);
-        Make("Nose",new Vector3(0,.945f,.225f),new Vector3(.052f,.085f,.065f),skin);
+        Vector3 browScale=castiel?new Vector3(.09f,.022f,.025f):new Vector3(.085f,.017f,.022f);
+        Make("Left Eyebrow",new Vector3(-.083f,1.078f,.192f),browScale,hair,PrimitiveType.Cube);
+        Make("Right Eyebrow",new Vector3(.083f,1.078f,.192f),browScale,hair,PrimitiveType.Cube);
+        Make("Nose",new Vector3(0,.945f,.225f),castiel?new Vector3(.052f,.085f,.065f):new Vector3(.047f,.075f,.058f),skin);
         Make("Mouth",new Vector3(0,.855f,.215f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Cube);
         // Layered hair locks and subtle facial framing.
         Make("Hair Crown",new Vector3(0,1.285f,-.015f),new Vector3(.36f,.13f,.32f),hair);
