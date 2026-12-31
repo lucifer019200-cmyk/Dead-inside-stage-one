@@ -94,6 +94,7 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
             if(!cameraFollow)cameraFollow=root.GetComponent<DICameraFollow>();
             foreach(var child in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
+                if(!child)continue;
                 if(!manager)manager=child.GetComponent<DIGameManager>();
                 if(!hud)hud=child.GetComponent<DIHUD>();
                 if(!village)village=child.GetComponent<DIVillageBuilder>();
