@@ -135,12 +135,22 @@ public static class DIProjectSetup {
             Make("Long tied hair",new Vector3(0,.83f,-.27f),new Vector3(.15f,.67f,.16f),hair,PrimitiveType.Capsule);
             Make("Left Loose Hair Strand",new Vector3(-.15f,.77f,-.19f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
             Make("Right Loose Hair Strand",new Vector3(.15f,.77f,-.19f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
+            var castielFringeLeft=Make("Castiel Swept Fringe Left",new Vector3(-.12f,1.105f,.19f),new Vector3(.12f,.23f,.12f),hair,PrimitiveType.Capsule);
+            castielFringeLeft.transform.localRotation=Quaternion.Euler(0,0,-24f);
+            var castielFringeRight=Make("Castiel Swept Fringe Right",new Vector3(.10f,1.12f,.19f),new Vector3(.11f,.19f,.11f),hair,PrimitiveType.Capsule);
+            castielFringeRight.transform.localRotation=Quaternion.Euler(0,0,18f);
+            var castielCrownLock=Make("Castiel Crown Hair Lock",new Vector3(-.08f,1.34f,-.015f),new Vector3(.10f,.20f,.12f),hair,PrimitiveType.Capsule);
+            castielCrownLock.transform.localRotation=Quaternion.Euler(0,0,-28f);
             Make("Hair Tie",new Vector3(0,.60f,-.36f),new Vector3(.16f,.075f,.15f),new Color(.16f,.035f,.035f));
             Make("Red Scarf",new Vector3(0,.69f,-.025f),new Vector3(.64f,.15f,.29f),cloth);
         }else{
             Make("Blue Scarf",new Vector3(0,.68f,-.025f),new Vector3(.60f,.14f,.26f),cloth);
             Make("Short Side Hair Left",new Vector3(-.17f,1.06f,-.015f),new Vector3(.09f,.21f,.15f),hair);
             Make("Short Side Hair Right",new Vector3(.17f,1.06f,-.015f),new Vector3(.09f,.21f,.15f),hair);
+            var kayanFringe=Make("Kayan Swept Front Fringe",new Vector3(.02f,1.13f,.19f),new Vector3(.15f,.18f,.12f),hair,PrimitiveType.Capsule);
+            kayanFringe.transform.localRotation=Quaternion.Euler(0,0,12f);
+            var kayanSideLock=Make("Kayan Side Hair Lock",new Vector3(-.22f,1.02f,.04f),new Vector3(.08f,.22f,.11f),hair,PrimitiveType.Capsule);
+            kayanSideLock.transform.localRotation=Quaternion.Euler(0,0,-12f);
         }
 
         // Fine armor trim, rivets and layered cloth edging.
