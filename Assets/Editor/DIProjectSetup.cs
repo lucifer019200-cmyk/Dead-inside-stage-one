@@ -435,7 +435,7 @@ public static class DIProjectSetup {
         // color language and procedural character parts as Stage One.
         var castielPreview=new GameObject("MENU PREVIEW - CASTIEL");
         castielPreview.transform.SetParent(backdrop.transform,false);
-        castielPreview.transform.position=new Vector3(-1.35f,-.62f,5.1f);
+        castielPreview.transform.position=new Vector3(-1.35f,.05f,5.1f);
         castielPreview.transform.rotation=Quaternion.Euler(0,180f,0);
         AddHumanDetails(castielPreview.transform,true);
         var castielPreviewSword=CreateSword(castielPreview.transform,"Castiel - Iron Greatsword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),1f);
@@ -445,7 +445,7 @@ public static class DIProjectSetup {
 
         var kayanPreview=new GameObject("MENU PREVIEW - KAYAN");
         kayanPreview.transform.SetParent(backdrop.transform,false);
-        kayanPreview.transform.position=new Vector3(1.45f,-.62f,5.65f);
+        kayanPreview.transform.position=new Vector3(1.45f,.05f,5.65f);
         kayanPreview.transform.rotation=Quaternion.Euler(0,180f,0);
         kayanPreview.transform.localScale=Vector3.one*.88f;
         AddHumanDetails(kayanPreview.transform,false);
