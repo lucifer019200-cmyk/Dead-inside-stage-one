@@ -306,7 +306,7 @@ public class DIAICompanion : MonoBehaviour
         transform.rotation=standingRotation;
         transform.localScale=standingScale;
         if(sword){
-            sword.SetParent(transform,false);
+            sword.SetParent(swordParent ? swordParent : transform,false);
             sword.localPosition=swordLocalPosition;
             sword.localRotation=swordLocalRotation;
             sword.localScale=swordLocalScale;
