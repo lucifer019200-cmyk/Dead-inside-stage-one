@@ -6,7 +6,7 @@ public class DIHUD : MonoBehaviour {
     void Update(){if(Input.GetKeyDown(KeyCode.Escape))SetPaused(!paused);if(noticeTimer>0f)noticeTimer-=Time.deltaTime;}
     void SetPaused(bool value){paused=value;if(paused)DIMobileInput.ResetAll();Time.timeScale=paused?0f:1f;}
     void OnDestroy(){Time.timeScale=1f;}
-    void OnGUI(){if(!p||!p.health)return;if(gm&&gm.showDeathScreen){DrawDeathScreen();return;}if(styleWidth!=Screen.width){styleScale=Mathf.Clamp(Screen.width/900f,.72f,1.25f);title=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(18*styleScale),fontStyle=FontStyle.Bold};body=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(14*styleScale)};small=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(11*styleScale)};button=new GUIStyle(GUI.skin.button){fontSize=Mathf.RoundToInt(13*styleScale),fontStyle=FontStyle.Bold};styleWidth=Screen.width;}float scale=styleScale;
+    void OnGUI(){if(!p||!p.health)return;if(styleWidth!=Screen.width){styleScale=Mathf.Clamp(Screen.width/900f,.72f,1.25f);title=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(18*styleScale),fontStyle=FontStyle.Bold};body=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(14*styleScale)};small=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(11*styleScale)};button=new GUIStyle(GUI.skin.button){fontSize=Mathf.RoundToInt(13*styleScale),fontStyle=FontStyle.Bold};styleWidth=Screen.width;}if(gm&&gm.showDeathScreen){DrawDeathScreen();return;}float scale=styleScale;
         if(gm&&gm.stageComplete){Time.timeScale=0f;DrawCompleteScreen();return;}
         if(GUI.Button(new Rect(Screen.width-78,10,66,38),DILocalization.Text("PAUSE","إيقاف"),button))SetPaused(true);
         if(paused){DrawPause();return;}
