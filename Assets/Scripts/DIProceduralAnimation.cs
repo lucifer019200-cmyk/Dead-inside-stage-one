@@ -4,7 +4,7 @@ using UnityEngine;
 public class DIProceduralAnimation : MonoBehaviour
 {
     Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth;
-    Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale, mouthScale;
+    Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale, leftPupilRestPosition, rightPupilRestPosition, mouthScale;
     Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest;
     CharacterController controller;
     DIPlayer player;
@@ -40,8 +40,8 @@ public class DIProceduralAnimation : MonoBehaviour
         mouth = transform.Find("Mouth");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
-        if(leftPupil)leftPupilScale=leftPupil.localScale;
-        if(rightPupil)rightPupilScale=rightPupil.localScale;
+        if(leftPupil){leftPupilScale=leftPupil.localScale;leftPupilRestPosition=leftPupil.localPosition;}
+        if(rightPupil){rightPupilScale=rightPupil.localScale;rightPupilRestPosition=rightPupil.localPosition;}
         if(mouth)mouthScale=mouth.localScale;
         blinkOffset = Mathf.Abs(transform.position.x * .37f + transform.position.z * .19f);
         if (scarfTailLeft) scarfLeftRest = scarfTailLeft.localRotation;
@@ -250,6 +250,11 @@ public class DIProceduralAnimation : MonoBehaviour
             scale.y=Mathf.Lerp(rightPupilScale.y,rightPupilScale.y*.08f,blink);
             rightPupil.localScale=scale;
         }
+        // Tiny eye shifts add a focused gaze while keeping pupils inside the eye whites.
+        float gazeY = attacking || finishing || blocking ? -.004f : Mathf.Sin(Time.time * .65f + blinkOffset) * .006f;
+        float gazeZ = dodging ? .004f : 0f;
+        if(leftPupil)leftPupil.localPosition=Vector3.Lerp(leftPupil.localPosition,leftPupilRestPosition+new Vector3(0,gazeY,gazeZ),7f*dt);
+        if(rightPupil)rightPupil.localPosition=Vector3.Lerp(rightPupil.localPosition,rightPupilRestPosition+new Vector3(0,gazeY,gazeZ),7f*dt);
 
         // Subtle brow changes give the face a focused expression during combat and guarding.
         float browFocus = attacking || finishing ? 7f : blocking ? 11f : 0f;
