@@ -231,8 +231,8 @@ public static class DIProjectSetup {
         Make("Back Coat Left Tail",new Vector3(-.20f,-.43f,-.255f),new Vector3(.22f,.55f,.09f),cloth,PrimitiveType.Cube);
         Make("Back Coat Right Tail",new Vector3(.20f,-.43f,-.255f),new Vector3(.22f,.55f,.09f),cloth,PrimitiveType.Cube);
         Make("Back Spine Armor",new Vector3(0,.35f,-.31f),new Vector3(.18f,.68f,.10f),steel,PrimitiveType.Cube);
-        Make("Left Waist Ring",new Vector3(-.37f,-.12f,.12f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
-        Make("Right Waist Ring",new Vector3(.37f,-.12f,.12f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        // Hip rings are attached to the thigh pivots so they move with each leg.
+        // (The leg pivots are created immediately below; these details are added after both exist.)
         var rightLegPivot=new GameObject("Right Leg Pivot");rightLegPivot.transform.SetParent(root,false);rightLegPivot.transform.localPosition=new Vector3(.21f,-.02f,.02f);
         MakeOn(rightLegPivot.transform,"Right Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
         var rightKnee=new GameObject("Right Knee Pivot");rightKnee.transform.SetParent(rightLegPivot.transform,false);rightKnee.transform.localPosition=new Vector3(0,-.43f,0);
@@ -260,20 +260,22 @@ public static class DIProjectSetup {
         MakeOn(rightKnee.transform,"Right Boot Lower Strap",new Vector3(0,-.23f,.13f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
         MakeOn(leftKnee.transform,"Left Boot Buckle",new Vector3(0,-.02f,.158f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
         MakeOn(rightKnee.transform,"Right Boot Buckle",new Vector3(0,-.02f,.158f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
-        Make("Left Coat Side Panel",new Vector3(-.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
-        Make("Right Coat Side Panel",new Vector3(.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
+        MakeOn(leftLegPivot.transform,"Left Waist Ring",new Vector3(-.16f,-.10f,.10f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        MakeOn(rightLegPivot.transform,"Right Waist Ring",new Vector3(.16f,-.10f,.10f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        MakeOn(leftLegPivot.transform,"Left Coat Side Panel",new Vector3(-.13f,-.36f,-.14f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
+        MakeOn(rightLegPivot.transform,"Right Coat Side Panel",new Vector3(.13f,-.36f,-.14f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
         Make("Left Coat Hem Rivet",new Vector3(-.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
         Make("Right Coat Hem Rivet",new Vector3(.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
         // Narrow colored piping makes the coat panels readable against the dark armor.
         Color coatPiping=castiel?new Color(.34f,.035f,.045f):new Color(.055f,.19f,.38f);
-        Make("Left Coat Tail Piping",new Vector3(-.205f,-.43f,-.205f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
-        Make("Right Coat Tail Piping",new Vector3(.205f,-.43f,-.205f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
+        MakeOn(root.Find("Back Coat Left Tail"),"Left Coat Tail Piping",new Vector3(-.005f,0,.05f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
+        MakeOn(root.Find("Back Coat Right Tail"),"Right Coat Tail Piping",new Vector3(.005f,0,.05f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
         Make("Tabard Left Stitch Edge",new Vector3(-.205f,-.19f,.278f),new Vector3(.018f,.24f,.018f),coatPiping,PrimitiveType.Cube);
         Make("Tabard Right Stitch Edge",new Vector3(.205f,-.19f,.278f),new Vector3(.018f,.24f,.018f),coatPiping,PrimitiveType.Cube);
         Make("Left Coat Shoulder Fastener",new Vector3(-.30f,.48f,-.305f),new Vector3(.055f,.055f,.035f),steel);
         Make("Right Coat Shoulder Fastener",new Vector3(.30f,.48f,-.305f),new Vector3(.055f,.055f,.035f),steel);
-        Make("Left Shin Plate Rivet",new Vector3(-.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
-        Make("Right Shin Plate Rivet",new Vector3(.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
+        MakeOn(leftKnee.transform,"Left Shin Plate Rivet",new Vector3(0,-.12f,.185f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
+        MakeOn(rightKnee.transform,"Right Shin Plate Rivet",new Vector3(0,-.12f,.185f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
 
     }
 
