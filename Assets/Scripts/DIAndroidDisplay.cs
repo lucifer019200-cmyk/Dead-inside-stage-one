@@ -5,6 +5,7 @@ public sealed class DIAndroidDisplay : MonoBehaviour
     void Awake()
     {
         ApplyFullscreen();
+        ApplyMobilePerformanceDefaults();
     }
 
     void Start()
@@ -16,6 +17,15 @@ public sealed class DIAndroidDisplay : MonoBehaviour
     {
         if (hasFocus)
             ApplyFullscreen();
+    }
+
+    static void ApplyMobilePerformanceDefaults()
+    {
+        // Stable defaults for entry-level Android devices; the in-game quality menu
+        // remains responsible for switching visual quality presets.
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 30;
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
     }
 
     static void ApplyFullscreen()
