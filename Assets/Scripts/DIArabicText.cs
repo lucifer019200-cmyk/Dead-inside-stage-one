@@ -43,19 +43,24 @@ public static class DIArabicText
     public static string Shape(string value)
     {
         if (string.IsNullOrEmpty(value)) return value;
-        string[] words=value.Split(' ');
+        string[] lines=value.Split('\\n');
         StringBuilder result=new StringBuilder(value.Length);
-        for(int w=words.Length-1;w>=0;w--)
+        for(int line=0;line<lines.Length;line++)
         {
-            if(w<words.Length-1) result.Append(' ');
-            char[] chars=ShapeWord(words[w]);
-            bool containsArabic=false;
-            for(int i=0;i<words[w].Length;i++)
-                if(IsArabic(words[w][i])) { containsArabic=true; break; }
-            if(containsArabic)
-                for(int i=chars.Length-1;i>=0;i--) result.Append(chars[i]);
-            else
-                result.Append(chars);
+            if(line>0) result.Append('\\n');
+            string[] words=lines[line].Split(' ');
+            for(int w=words.Length-1;w>=0;w--)
+            {
+                if(w<words.Length-1) result.Append(' ');
+                char[] chars=ShapeWord(words[w]);
+                bool containsArabic=false;
+                for(int i=0;i<words[w].Length;i++)
+                    if(IsArabic(words[w][i])) { containsArabic=true; break; }
+                if(containsArabic)
+                    for(int i=chars.Length-1;i>=0;i--) result.Append(chars[i]);
+                else
+                    result.Append(chars);
+            }
         }
         return result.ToString();
     }
