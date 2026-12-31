@@ -116,6 +116,9 @@ public static class DIProjectSetup {
         Color eyeWhite=new Color(.9f,.87f,.8f),pupil=new Color(.018f,.015f,.018f);
         Make("Left Eye",new Vector3(-.083f,1.015f,.184f),new Vector3(.064f,.045f,.027f),eyeWhite);
         Make("Right Eye",new Vector3(.083f,1.015f,.184f),new Vector3(.064f,.045f,.027f),eyeWhite);
+        Color iris=castiel?new Color(.48f,.20f,.10f):new Color(.10f,.43f,.68f);
+        Make("Left Iris",new Vector3(-.083f,1.015f,.201f),new Vector3(.043f,.039f,.012f),iris);
+        Make("Right Iris",new Vector3(.083f,1.015f,.201f),new Vector3(.043f,.039f,.012f),iris);
         Make("Left Pupil",new Vector3(-.083f,1.015f,.208f),new Vector3(.025f,.035f,.012f),pupil);
         Make("Right Pupil",new Vector3(.083f,1.015f,.208f),new Vector3(.025f,.035f,.012f),pupil);
         Make("Left Eyebrow",new Vector3(-.083f,1.078f,.192f),new Vector3(.09f,.022f,.025f),hair,PrimitiveType.Cube);
