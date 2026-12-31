@@ -76,6 +76,24 @@ public class DIVillageBuilder : MonoBehaviour {
                 ConfigureStatic(branch,new Color(.065f,.047f,.038f),Vector2.one);
                 Object.Destroy(branch.GetComponent<Collider>());
             }
+            // Exposed roots and low moss break up the repeated tree bases.
+            for(int rootIndex=0;rootIndex<2;rootIndex++) {
+                float angle=i*37f+rootIndex*180f;
+                float radians=angle*Mathf.Deg2Rad;
+                var root=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                root.name="Dark Forest Exposed Tree Root";
+                root.transform.position=new Vector3(x+Mathf.Cos(radians)*.72f,.22f,z+Mathf.Sin(radians)*.72f);
+                root.transform.rotation=Quaternion.Euler(0,angle,68f);
+                root.transform.localScale=new Vector3(.17f,.92f,.17f);
+                ConfigureStatic(root,new Color(.055f,.042f,.034f),Vector2.one);
+                Object.Destroy(root.GetComponent<Collider>());
+            }
+            var moss=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            moss.name="Dark Forest Root Moss";
+            moss.transform.position=new Vector3(x,.34f,z);
+            moss.transform.localScale=new Vector3(1.65f,.24f,1.45f);
+            ConfigureStatic(moss,new Color(.045f,.085f,.048f),new Vector2(1.2f,1.2f));
+            Object.Destroy(moss.GetComponent<Collider>());
         }
         int ruinColumnCount=QualitySettings.GetQualityLevel()==0?8:12;
         for(int i=0;i<ruinColumnCount;i++){
