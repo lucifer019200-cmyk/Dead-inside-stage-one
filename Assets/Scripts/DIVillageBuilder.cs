@@ -375,7 +375,7 @@ public class DIVillageBuilder : MonoBehaviour {
             if(i%2==0) {
                 var doorPlank=Cube("House Hanging Door Plank "+i,p+new Vector3(.22f,.92f,-3.12f),new Vector3(.24f,1.75f,.10f),timber);
                 doorPlank.transform.rotation=Quaternion.Euler(0,0,(i%4==0)?-5f:4f);
-                Cube("House Door Iron Strap "+i,p+new Vector3(.22f,1.12f,-3.05f),new Vector3(.62f,.075f,.045f),steel);
+                Cube("House Door Iron Strap "+i,p+new Vector3(.22f,1.12f,-3.05f),new Vector3(.62f,.075f,.045f),trim);
                 var shutter=Cube("House Broken Window Shutter "+i,p+new Vector3(windowSide*3.48f,1.92f,1.25f),new Vector3(.12f,.72f,.78f),timber);
                 shutter.transform.rotation=Quaternion.Euler(0,0,(i%4==0)?12f:-9f);
             }
