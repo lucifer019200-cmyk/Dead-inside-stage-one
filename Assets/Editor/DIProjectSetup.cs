@@ -482,8 +482,9 @@ public static class DIProjectSetup {
         // color language and procedural character parts as Stage One.
         var castielPreview=new GameObject("MENU PREVIEW - CASTIEL");
         castielPreview.transform.SetParent(backdrop.transform,false);
-        castielPreview.transform.position=new Vector3(-1.35f,.05f,5.1f);
+        castielPreview.transform.position=new Vector3(-1.35f,.05f,4.2f);
         castielPreview.transform.rotation=Quaternion.Euler(0,180f,0);
+        castielPreview.transform.localScale=Vector3.one*1.12f;
         AddHumanDetails(castielPreview.transform,true);
         var castielPreviewSword=CreateSword(castielPreview.transform,"Castiel - Iron Greatsword",Vector3.zero,Quaternion.identity,1f);
         var castielPreviewHand=castielPreview.transform.Find("Right Arm Pivot/Right Elbow Pivot");
@@ -492,9 +493,9 @@ public static class DIProjectSetup {
 
         var kayanPreview=new GameObject("MENU PREVIEW - KAYAN");
         kayanPreview.transform.SetParent(backdrop.transform,false);
-        kayanPreview.transform.position=new Vector3(1.45f,.05f,5.65f);
+        kayanPreview.transform.position=new Vector3(1.45f,.05f,4.65f);
         kayanPreview.transform.rotation=Quaternion.Euler(0,180f,0);
-        kayanPreview.transform.localScale=Vector3.one*.88f;
+        kayanPreview.transform.localScale=Vector3.one*1.02f;
         AddHumanDetails(kayanPreview.transform,false);
         var kayanPreviewSword=CreateSword(kayanPreview.transform,"Kayan - Fallen Sword",Vector3.zero,Quaternion.identity,.84f);
         var kayanPreviewHand=kayanPreview.transform.Find("Right Arm Pivot/Right Elbow Pivot");
@@ -537,10 +538,12 @@ public static class DIProjectSetup {
 
         var cam=new GameObject("MENU CAMERA");
         cam.tag="MainCamera";
-        cam.transform.position=new Vector3(0,2.2f,-8.5f);
-        cam.transform.rotation=Quaternion.Euler(4f,0f,0f);
+        cam.transform.position=new Vector3(0,2.0f,-4.8f);
+        cam.transform.LookAt(new Vector3(0,1.45f,9.5f));
         var menuCamera=cam.AddComponent<Camera>();
-        menuCamera.fieldOfView=54f;
+        menuCamera.clearFlags=CameraClearFlags.SolidColor;
+        menuCamera.backgroundColor=new Color(.018f,.025f,.045f);
+        menuCamera.fieldOfView=48f;
         menuCamera.farClipPlane=100f;
         cam.AddComponent<AudioListener>();
         EditorSceneManager.SaveScene(menu,"Assets/Scenes/MainMenu.unity");

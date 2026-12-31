@@ -2,11 +2,13 @@ using UnityEngine;
 
 public class DIAndroidNarrator : MonoBehaviour
 {
+    public bool IsReady { get; private set; }
+    public bool InitializationFailed { get; private set; }
 #if UNITY_ANDROID && !UNITY_EDITOR
     AndroidJavaObject textToSpeech;
     bool ready;
-    const float NarratorPitch = 0.70f;
-    const float NarratorSpeechRate = 0.80f;
+    const float NarratorPitch = 0.90f;
+    const float NarratorSpeechRate = 0.95f;
     string pendingText;
     string pendingLanguage = "en";
 
@@ -27,6 +29,8 @@ public class DIAndroidNarrator : MonoBehaviour
     void Awake()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
+        IsReady=false;
+        InitializationFailed=false;
         try
         {
             var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
@@ -36,7 +40,10 @@ public class DIAndroidNarrator : MonoBehaviour
         catch (System.Exception)
         {
             textToSpeech = null;
+            InitializationFailed=true;
         }
+#else
+        IsReady=true;
 #endif
     }
 
@@ -62,6 +69,8 @@ public class DIAndroidNarrator : MonoBehaviour
     void OnInitialized(int status)
     {
         ready = status == 0;
+        IsReady=ready;
+        InitializationFailed=!ready;
         if (ready) SpeakPending();
     }
 
@@ -93,6 +102,7 @@ public class DIAndroidNarrator : MonoBehaviour
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         ready = false;
+        IsReady=false;
         pendingText = null;
         if (textToSpeech != null)
         {
