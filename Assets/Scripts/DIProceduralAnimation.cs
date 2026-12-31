@@ -111,8 +111,9 @@ public class DIProceduralAnimation : MonoBehaviour
         velocity.y = 0f;
 
         if (health && health.IsDown) return;
-        if (player && player.IsStomping) return;
 
+        // Keep the upper-body brace active during the stomp. DIPlayer owns the
+        // right-leg impact rotation, so this animator must not overwrite that leg.
         float speed = velocity.magnitude;
         float blend = Mathf.Clamp01(speed / 3.5f);
         if (speed > .08f) phase += dt * Mathf.Clamp(speed, 0f, 6f) * 2.6f;
@@ -160,7 +161,7 @@ public class DIProceduralAnimation : MonoBehaviour
 
         if (leftLeg) leftLeg.localRotation = Quaternion.Slerp(
             leftLeg.localRotation, leftLegRest * Quaternion.Euler(leftLegPose, 0, 0), 12f * dt);
-        if (rightLeg) rightLeg.localRotation = Quaternion.Slerp(
+        if (rightLeg && !stomping) rightLeg.localRotation = Quaternion.Slerp(
             rightLeg.localRotation, rightLegRest * Quaternion.Euler(rightLegPose, 0, 0), 12f * dt);
         float leftKneeBend = Mathf.Max(0f, -leftLegPose) * .72f + (stomping ? 10f : 0f);
         float rightKneeBend = Mathf.Max(0f, -rightLegPose) * .72f;
