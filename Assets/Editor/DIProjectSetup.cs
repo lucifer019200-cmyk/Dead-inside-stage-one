@@ -56,10 +56,43 @@ public static class DIProjectSetup {
             var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);
             return o;
         }
+        GameObject MakeTaperedTorso(){
+            var o=new GameObject("Tapered Black Chest Armor");
+            o.transform.SetParent(root,false);
+            o.transform.localPosition=new Vector3(0,.39f,.015f);
+            o.transform.localScale=new Vector3(.73f,.63f,.43f);
+            float[] ys={-.5f,-.18f,.22f,.5f};
+            float[] widths={.34f,.47f,.43f,.35f};
+            float[] depths={.34f,.43f,.39f,.30f};
+            Vector3[] vertices=new Vector3[34];
+            for(int ring=0;ring<4;ring++)for(int i=0;i<8;i++){
+                float angle=i*Mathf.PI/4f;
+                vertices[ring*8+i]=new Vector3(Mathf.Sin(angle)*widths[ring],ys[ring],Mathf.Cos(angle)*depths[ring]);
+            }
+            vertices[32]=new Vector3(0,ys[0],0);
+            vertices[33]=new Vector3(0,ys[3],0);
+            int[] triangles=new int[8*3*3+8*3*2];
+            int t=0;
+            for(int ring=0;ring<3;ring++)for(int i=0;i<8;i++){
+                int a=ring*8+i,b=ring*8+(i+1)%8,c=(ring+1)*8+i,d=(ring+1)*8+(i+1)%8;
+                triangles[t++]=a;triangles[t++]=c;triangles[t++]=b;
+                triangles[t++]=b;triangles[t++]=c;triangles[t++]=d;
+            }
+            for(int i=0;i<8;i++){
+                int next=(i+1)%8;
+                triangles[t++]=32;triangles[t++]=next;triangles[t++]=i;
+                triangles[t++]=33;triangles[t++]=24+i;triangles[t++]=24+next;
+            }
+            var mesh=new Mesh();mesh.name="Tapered Low Poly Chest Armor Mesh";
+            mesh.vertices=vertices;mesh.triangles=triangles;mesh.RecalculateNormals();mesh.RecalculateBounds();
+            o.AddComponent<MeshFilter>().sharedMesh=mesh;
+            o.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(armor);
+            return o;
+        }
 
         // Neck and layered torso silhouette.
         Make("Neck",new Vector3(0,.69f,.015f),new Vector3(.22f,.28f,.22f),skin);
-        Make("Black chest armor",new Vector3(0,.39f,.015f),new Vector3(.73f,.63f,.43f),armor,PrimitiveType.Capsule);
+        MakeTaperedTorso();
         Make("Chest Plate Center",new Vector3(0,.43f,.238f),new Vector3(.43f,.48f,.105f),new Color(.095f,.11f,.14f));
         Make("Upper Chest Guard",new Vector3(0,.63f,.19f),new Vector3(.54f,.20f,.13f),steel);
         Make("Lower Torso Armor",new Vector3(0,-.12f,.015f),new Vector3(.62f,.31f,.40f),armor,PrimitiveType.Capsule);
