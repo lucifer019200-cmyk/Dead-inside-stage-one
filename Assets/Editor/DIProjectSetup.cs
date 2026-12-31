@@ -256,6 +256,16 @@ public static class DIProjectSetup {
         Make("Right Coat Side Panel",new Vector3(.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
         Make("Left Coat Hem Rivet",new Vector3(-.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
         Make("Right Coat Hem Rivet",new Vector3(.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
+        // Narrow colored piping makes the coat panels readable against the dark armor.
+        Color coatPiping=castiel?new Color(.34f,.035f,.045f):new Color(.055f,.19f,.38f);
+        Make("Left Coat Tail Piping",new Vector3(-.205f,-.43f,-.205f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
+        Make("Right Coat Tail Piping",new Vector3(.205f,-.43f,-.205f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
+        Make("Tabard Left Stitch Edge",new Vector3(-.205f,-.19f,.278f),new Vector3(.018f,.24f,.018f),coatPiping,PrimitiveType.Cube);
+        Make("Tabard Right Stitch Edge",new Vector3(.205f,-.19f,.278f),new Vector3(.018f,.24f,.018f),coatPiping,PrimitiveType.Cube);
+        Make("Left Coat Shoulder Fastener",new Vector3(-.30f,.48f,-.305f),new Vector3(.055f,.055f,.035f),steel);
+        Make("Right Coat Shoulder Fastener",new Vector3(.30f,.48f,-.305f),new Vector3(.055f,.055f,.035f),steel);
+        Make("Left Shin Plate Rivet",new Vector3(-.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
+        Make("Right Shin Plate Rivet",new Vector3(.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
 
     }
 
