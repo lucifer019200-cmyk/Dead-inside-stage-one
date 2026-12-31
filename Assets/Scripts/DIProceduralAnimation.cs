@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftIris, rightIris, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth, longHair, hairStrandLeft, hairStrandRight;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftIris, rightIris, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth, longHair, hairStrandLeft, hairStrandRight, castielFringeLeft, castielFringeRight, kayanFringe, kayanSideLock;
     Vector3 leftEyeScale, rightEyeScale, leftIrisScale, rightIrisScale, leftPupilScale, rightPupilScale, leftPupilRestPosition, rightPupilRestPosition, mouthScale;
-    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest, longHairRest, hairStrandLeftRest, hairStrandRightRest;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest, longHairRest, hairStrandLeftRest, hairStrandRightRest, castielFringeLeftRest, castielFringeRightRest, kayanFringeRest, kayanSideLockRest;
     CharacterController controller;
     DIPlayer player;
     DIAICompanion companion;
@@ -44,6 +44,10 @@ public class DIProceduralAnimation : MonoBehaviour
         longHair = transform.Find("Long tied hair");
         hairStrandLeft = transform.Find("Left Loose Hair Strand");
         hairStrandRight = transform.Find("Right Loose Hair Strand");
+        castielFringeLeft = transform.Find("Castiel Swept Fringe Left");
+        castielFringeRight = transform.Find("Castiel Swept Fringe Right");
+        kayanFringe = transform.Find("Kayan Swept Front Fringe");
+        kayanSideLock = transform.Find("Kayan Side Hair Lock");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
         if(leftIris)leftIrisScale=leftIris.localScale;
@@ -60,6 +64,10 @@ public class DIProceduralAnimation : MonoBehaviour
         if(longHair)longHairRest=longHair.localRotation;
         if(hairStrandLeft)hairStrandLeftRest=hairStrandLeft.localRotation;
         if(hairStrandRight)hairStrandRightRest=hairStrandRight.localRotation;
+        if(castielFringeLeft)castielFringeLeftRest=castielFringeLeft.localRotation;
+        if(castielFringeRight)castielFringeRightRest=castielFringeRight.localRotation;
+        if(kayanFringe)kayanFringeRest=kayanFringe.localRotation;
+        if(kayanSideLock)kayanSideLockRest=kayanSideLock.localRotation;
         if (leftLeg) leftLegRest = leftLeg.localRotation;
         if (rightLeg) rightLegRest = rightLeg.localRotation;
         if (leftKnee) leftKneeRest = leftKnee.localRotation;
@@ -97,7 +105,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Iris"||child.name=="Right Iris"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Iris"||child.name=="Right Iris"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Castiel Swept Fringe Left"||child.name=="Castiel Swept Fringe Right"||child.name=="Kayan Swept Front Fringe"||child.name=="Kayan Side Hair Lock"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -244,6 +252,11 @@ public class DIProceduralAnimation : MonoBehaviour
         if(longHair)longHair.localRotation=Quaternion.Slerp(longHair.localRotation,longHairRest*Quaternion.Euler(hairFlow,-hairFlow*.25f,wind*3f),5f*dt);
         if(hairStrandLeft)hairStrandLeft.localRotation=Quaternion.Slerp(hairStrandLeft.localRotation,hairStrandLeftRest*Quaternion.Euler(hairFlow*.8f,0,-hairFlow*.35f),5.5f*dt);
         if(hairStrandRight)hairStrandRight.localRotation=Quaternion.Slerp(hairStrandRight.localRotation,hairStrandRightRest*Quaternion.Euler(hairFlow,0,hairFlow*.3f),5.5f*dt);
+        float fringeMotion=hairFlow*.42f+(attacking||finishing?2.5f:0f);
+        if(castielFringeLeft)castielFringeLeft.localRotation=Quaternion.Slerp(castielFringeLeft.localRotation,castielFringeLeftRest*Quaternion.Euler(fringeMotion,0,-fringeMotion*.35f),6f*dt);
+        if(castielFringeRight)castielFringeRight.localRotation=Quaternion.Slerp(castielFringeRight.localRotation,castielFringeRightRest*Quaternion.Euler(fringeMotion,0,fringeMotion*.3f),6f*dt);
+        if(kayanFringe)kayanFringe.localRotation=Quaternion.Slerp(kayanFringe.localRotation,kayanFringeRest*Quaternion.Euler(fringeMotion,0,fringeMotion*.25f),6f*dt);
+        if(kayanSideLock)kayanSideLock.localRotation=Quaternion.Slerp(kayanSideLock.localRotation,kayanSideLockRest*Quaternion.Euler(fringeMotion*.8f,0,-fringeMotion*.3f),6f*dt);
         if (coatTailLeft) coatTailLeft.localRotation=Quaternion.Slerp(
             coatTailLeft.localRotation,coatLeftRest*Quaternion.Euler(-coatFlow,wind*5f,-wind*7f),5.5f*dt);
         if (coatTailRight) coatTailRight.localRotation=Quaternion.Slerp(
