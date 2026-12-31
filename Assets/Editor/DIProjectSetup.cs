@@ -106,55 +106,57 @@ public static class DIProjectSetup {
         Make("Diagonal Chest Strap",new Vector3(-.09f,.40f,.285f),new Vector3(.095f,.67f,.045f),leather,PrimitiveType.Cube);
         Make("Brotherhood Chest Crest",new Vector3(0,.43f,.333f),new Vector3(.13f,.18f,.035f),castiel?new Color(.72f,.12f,.08f):new Color(.12f,.38f,.78f));
 
-        // Head, face and hair. Facial details are deliberately kept separate for expression readability.
-        Make("Human head",new Vector3(0,.96f,.02f),castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
-        Make("Jaw",new Vector3(0,.79f,.075f),castiel?new Vector3(.29f,.19f,.29f):new Vector3(.265f,.155f,.27f),skin);
-        Make("Black hair",new Vector3(0,1.20f,-.025f),new Vector3(.41f,.24f,.39f),hair);
-        Make("Hair Fringe",new Vector3(0,1.105f,.18f),new Vector3(.34f,.13f,.13f),hair);
-        Make("Left Ear",new Vector3(-.185f,.95f,.02f),new Vector3(.075f,.12f,.08f),skin);
-        Make("Right Ear",new Vector3(.185f,.95f,.02f),new Vector3(.075f,.12f,.08f),skin);
+        // A dedicated head pivot keeps the jaw, eyes and hair aligned when the head turns.
+        var headPivot=new GameObject("Human head");
+        headPivot.transform.SetParent(root,false);
+        headPivot.transform.localPosition=new Vector3(0,.96f,.02f);
+        MakeOn(headPivot.transform,"Head Mesh",Vector3.zero,castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
+        MakeOn(headPivot.transform,"Jaw",new Vector3(0,-.17f,.055f),castiel?new Vector3(.29f,.19f,.29f):new Vector3(.265f,.155f,.27f),skin);
+        MakeOn(headPivot.transform,"Black hair",new Vector3(0,.24f,-.045f),new Vector3(.41f,.24f,.39f),hair);
+        MakeOn(headPivot.transform,"Hair Fringe",new Vector3(0,.145f,.16f),new Vector3(.34f,.13f,.13f),hair);
+        MakeOn(headPivot.transform,"Left Ear",new Vector3(-.185f,-.01f,0),new Vector3(.075f,.12f,.08f),skin);
+        MakeOn(headPivot.transform,"Right Ear",new Vector3(.185f,-.01f,0),new Vector3(.075f,.12f,.08f),skin);
         Color eyeWhite=new Color(.9f,.87f,.8f),pupil=new Color(.018f,.015f,.018f);
         Vector3 eyeScale=castiel?new Vector3(.064f,.045f,.027f):new Vector3(.061f,.043f,.026f);
-        Make("Left Eye",new Vector3(-.083f,1.015f,.184f),eyeScale,eyeWhite);
-        Make("Right Eye",new Vector3(.083f,1.015f,.184f),eyeScale,eyeWhite);
+        MakeOn(headPivot.transform,"Left Eye",new Vector3(-.083f,.055f,.164f),eyeScale,eyeWhite);
+        MakeOn(headPivot.transform,"Right Eye",new Vector3(.083f,.055f,.164f),eyeScale,eyeWhite);
         Color iris=castiel?new Color(.48f,.20f,.10f):new Color(.10f,.43f,.68f);
-        Make("Left Iris",new Vector3(-.083f,1.015f,.201f),new Vector3(.043f,.039f,.012f),iris);
-        Make("Right Iris",new Vector3(.083f,1.015f,.201f),new Vector3(.043f,.039f,.012f),iris);
-        Make("Left Pupil",new Vector3(-.083f,1.015f,.208f),new Vector3(.025f,.035f,.012f),pupil);
-        Make("Right Pupil",new Vector3(.083f,1.015f,.208f),new Vector3(.025f,.035f,.012f),pupil);
+        MakeOn(headPivot.transform,"Left Iris",new Vector3(-.083f,.055f,.181f),new Vector3(.043f,.039f,.012f),iris);
+        MakeOn(headPivot.transform,"Right Iris",new Vector3(.083f,.055f,.181f),new Vector3(.043f,.039f,.012f),iris);
+        MakeOn(headPivot.transform,"Left Pupil",new Vector3(-.083f,.055f,.188f),new Vector3(.025f,.035f,.012f),pupil);
+        MakeOn(headPivot.transform,"Right Pupil",new Vector3(.083f,.055f,.188f),new Vector3(.025f,.035f,.012f),pupil);
         Vector3 browScale=castiel?new Vector3(.09f,.022f,.025f):new Vector3(.085f,.017f,.022f);
-        Make("Left Eyebrow",new Vector3(-.083f,1.078f,.192f),browScale,hair,PrimitiveType.Cube);
-        Make("Right Eyebrow",new Vector3(.083f,1.078f,.192f),browScale,hair,PrimitiveType.Cube);
-        Make("Nose",new Vector3(0,.945f,.225f),castiel?new Vector3(.052f,.085f,.065f):new Vector3(.047f,.075f,.058f),skin);
-        Make("Mouth",new Vector3(0,.855f,.215f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Cube);
-        // Layered hair locks and subtle facial framing.
-        Make("Hair Crown",new Vector3(0,1.285f,-.015f),new Vector3(.36f,.13f,.32f),hair);
-        Make("Hair Lock Left",new Vector3(-.16f,1.16f,.12f),new Vector3(.13f,.23f,.16f),hair);
-        Make("Hair Lock Right",new Vector3(.16f,1.16f,.12f),new Vector3(.13f,.23f,.16f),hair);
-        Make("Cheek Guard Left",new Vector3(-.16f,.86f,.12f),new Vector3(.075f,.19f,.11f),armor);
-        Make("Cheek Guard Right",new Vector3(.16f,.86f,.12f),new Vector3(.075f,.19f,.11f),armor);
+        MakeOn(headPivot.transform,"Left Eyebrow",new Vector3(-.083f,.118f,.172f),browScale,hair,PrimitiveType.Cube);
+        MakeOn(headPivot.transform,"Right Eyebrow",new Vector3(.083f,.118f,.172f),browScale,hair,PrimitiveType.Cube);
+        MakeOn(headPivot.transform,"Nose",new Vector3(0,-.015f,.205f),castiel?new Vector3(.052f,.085f,.065f):new Vector3(.047f,.075f,.058f),skin);
+        MakeOn(headPivot.transform,"Mouth",new Vector3(0,-.105f,.195f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Cube);
+        MakeOn(headPivot.transform,"Hair Crown",new Vector3(0,.325f,-.035f),new Vector3(.36f,.13f,.32f),hair);
+        MakeOn(headPivot.transform,"Hair Lock Left",new Vector3(-.16f,.20f,.10f),new Vector3(.13f,.23f,.16f),hair);
+        MakeOn(headPivot.transform,"Hair Lock Right",new Vector3(.16f,.20f,.10f),new Vector3(.13f,.23f,.16f),hair);
+        MakeOn(headPivot.transform,"Cheek Guard Left",new Vector3(-.16f,-.10f,.10f),new Vector3(.075f,.19f,.11f),armor);
+        MakeOn(headPivot.transform,"Cheek Guard Right",new Vector3(.16f,-.10f,.10f),new Vector3(.075f,.19f,.11f),armor);
         Make("Collar Front",new Vector3(0,.72f,.20f),new Vector3(.42f,.12f,.16f),steel);
         Make("Collar Back",new Vector3(0,.72f,-.18f),new Vector3(.42f,.12f,.15f),leather);
 
         if(castiel){
-            Make("Long tied hair",new Vector3(0,.83f,-.27f),new Vector3(.15f,.67f,.16f),hair,PrimitiveType.Capsule);
-            Make("Left Loose Hair Strand",new Vector3(-.15f,.77f,-.19f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
-            Make("Right Loose Hair Strand",new Vector3(.15f,.77f,-.19f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
-            var castielFringeLeft=Make("Castiel Swept Fringe Left",new Vector3(-.12f,1.105f,.19f),new Vector3(.12f,.23f,.12f),hair,PrimitiveType.Capsule);
+            MakeOn(headPivot.transform,"Long tied hair",new Vector3(0,-.13f,-.29f),new Vector3(.15f,.67f,.16f),hair,PrimitiveType.Capsule);
+            MakeOn(headPivot.transform,"Left Loose Hair Strand",new Vector3(-.15f,-.19f,-.21f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
+            MakeOn(headPivot.transform,"Right Loose Hair Strand",new Vector3(.15f,-.19f,-.21f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
+            var castielFringeLeft=MakeOn(headPivot.transform,"Castiel Swept Fringe Left",new Vector3(-.12f,.145f,.17f),new Vector3(.12f,.23f,.12f),hair,PrimitiveType.Capsule);
             castielFringeLeft.transform.localRotation=Quaternion.Euler(0,0,-24f);
-            var castielFringeRight=Make("Castiel Swept Fringe Right",new Vector3(.10f,1.12f,.19f),new Vector3(.11f,.19f,.11f),hair,PrimitiveType.Capsule);
+            var castielFringeRight=MakeOn(headPivot.transform,"Castiel Swept Fringe Right",new Vector3(.10f,.16f,.17f),new Vector3(.11f,.19f,.11f),hair,PrimitiveType.Capsule);
             castielFringeRight.transform.localRotation=Quaternion.Euler(0,0,18f);
-            var castielCrownLock=Make("Castiel Crown Hair Lock",new Vector3(-.08f,1.34f,-.015f),new Vector3(.10f,.20f,.12f),hair,PrimitiveType.Capsule);
+            var castielCrownLock=MakeOn(headPivot.transform,"Castiel Crown Hair Lock",new Vector3(-.08f,.38f,-.035f),new Vector3(.10f,.20f,.12f),hair,PrimitiveType.Capsule);
             castielCrownLock.transform.localRotation=Quaternion.Euler(0,0,-28f);
-            Make("Hair Tie",new Vector3(0,.60f,-.36f),new Vector3(.16f,.075f,.15f),new Color(.16f,.035f,.035f));
+            MakeOn(headPivot.transform,"Hair Tie",new Vector3(0,-.36f,-.38f),new Vector3(.16f,.075f,.15f),new Color(.16f,.035f,.035f));
             Make("Red Scarf",new Vector3(0,.69f,-.025f),new Vector3(.64f,.15f,.29f),cloth);
         }else{
             Make("Blue Scarf",new Vector3(0,.68f,-.025f),new Vector3(.60f,.14f,.26f),cloth);
-            Make("Short Side Hair Left",new Vector3(-.17f,1.06f,-.015f),new Vector3(.09f,.21f,.15f),hair);
-            Make("Short Side Hair Right",new Vector3(.17f,1.06f,-.015f),new Vector3(.09f,.21f,.15f),hair);
-            var kayanFringe=Make("Kayan Swept Front Fringe",new Vector3(.02f,1.13f,.19f),new Vector3(.15f,.18f,.12f),hair,PrimitiveType.Capsule);
+            MakeOn(headPivot.transform,"Short Side Hair Left",new Vector3(-.17f,.10f,-.035f),new Vector3(.09f,.21f,.15f),hair);
+            MakeOn(headPivot.transform,"Short Side Hair Right",new Vector3(.17f,.10f,-.035f),new Vector3(.09f,.21f,.15f),hair);
+            var kayanFringe=MakeOn(headPivot.transform,"Kayan Swept Front Fringe",new Vector3(.02f,.17f,.17f),new Vector3(.15f,.18f,.12f),hair,PrimitiveType.Capsule);
             kayanFringe.transform.localRotation=Quaternion.Euler(0,0,12f);
-            var kayanSideLock=Make("Kayan Side Hair Lock",new Vector3(-.22f,1.02f,.04f),new Vector3(.08f,.22f,.11f),hair,PrimitiveType.Capsule);
+            var kayanSideLock=MakeOn(headPivot.transform,"Kayan Side Hair Lock",new Vector3(-.22f,.06f,.02f),new Vector3(.08f,.22f,.11f),hair,PrimitiveType.Capsule);
             kayanSideLock.transform.localRotation=Quaternion.Euler(0,0,-12f);
         }
 
