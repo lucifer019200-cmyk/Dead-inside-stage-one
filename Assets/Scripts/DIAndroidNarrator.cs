@@ -5,6 +5,8 @@ public class DIAndroidNarrator : MonoBehaviour
 #if UNITY_ANDROID && !UNITY_EDITOR
     AndroidJavaObject textToSpeech;
     bool ready;
+    const float NarratorPitch = 0.78f;
+    const float NarratorSpeechRate = 0.88f;
     string pendingText;
     string pendingLanguage = "en";
 
@@ -72,7 +74,13 @@ public class DIAndroidNarrator : MonoBehaviour
             var locale = localeClass.CallStatic<AndroidJavaObject>("forLanguageTag", pendingLanguage);
             int languageResult = textToSpeech.Call<int>("setLanguage", locale);
             if (languageResult >= 0)
+            {
+                // A lower pitch and measured pace give the system narrator a darker,
+                // more deliberate delivery without requiring a heavy audio package.
+                textToSpeech.Call<int>("setPitch", NarratorPitch);
+                textToSpeech.Call<int>("setSpeechRate", NarratorSpeechRate);
                 textToSpeech.Call<int>("speak", pendingText, 0, (AndroidJavaObject)null, "DEAD_INSIDE_INTRO");
+            }
         }
         catch (System.Exception)
         {
