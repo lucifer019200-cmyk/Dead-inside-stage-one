@@ -256,8 +256,8 @@ public static class DIProjectSetup {
         PlayerSettings.Android.optimizedFramePacing=true;
         PlayerSettings.Android.androidIsGame=true;
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64|AndroidArchitecture.ARMv7;
-        PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;
-        PlayerSettings.allowedAutorotateToPortrait=true;
+        PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
+        PlayerSettings.allowedAutorotateToPortrait=false;
         PlayerSettings.allowedAutorotateToLandscapeLeft=true;
         PlayerSettings.allowedAutorotateToLandscapeRight=true;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
