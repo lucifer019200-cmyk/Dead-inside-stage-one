@@ -14,27 +14,33 @@ public class DIMainMenu : MonoBehaviour
     GUIStyle menuTitleStyle, menuBodyStyle, menuButtonStyle;
     int menuStyleWidth=-1;
     int lastTouchFrame=-1;
+    int pendingTouchFrame=-1;
+    Vector2 pendingTouchGuiPoint;
 
-    // IMGUI buttons normally receive Android taps as mouse events. This fallback
-    // handles devices/configurations where Unity does not synthesize those events.
+    void Update()
+    {
+        if (loadingScene) return;
+        // Read Android touch in Update rather than from OnGUI, where Unity may
+        // invoke several layout/repaint passes for one physical tap.
+        for (int i=0; i<Input.touchCount; i++)
+        {
+            Touch touch=Input.GetTouch(i);
+            if (touch.phase==TouchPhase.Ended)
+            {
+                pendingTouchGuiPoint=new Vector2(touch.position.x,Screen.height-touch.position.y);
+                pendingTouchFrame=Time.frameCount;
+                break;
+            }
+        }
+    }
+
     bool MenuButton(Rect rect, string label, GUIStyle style)
     {
         if (GUI.Button(rect, label, style)) return true;
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (lastTouchFrame == Time.frameCount) return false;
-        for (int i = 0; i < Input.touchCount; i++)
-        {
-            Touch touch = Input.GetTouch(i);
-            if (touch.phase != TouchPhase.Ended) continue;
-            Vector2 guiPoint = new Vector2(touch.position.x, Screen.height - touch.position.y);
-            if (rect.Contains(guiPoint))
-            {
-                lastTouchFrame = Time.frameCount;
-                return true;
-            }
-        }
-#endif
-        return false;
+        if (lastTouchFrame==Time.frameCount || pendingTouchFrame!=Time.frameCount) return false;
+        if (!rect.Contains(pendingTouchGuiPoint)) return false;
+        lastTouchFrame=Time.frameCount;
+        return true;
     }
 
     readonly string[] introEnglish = {
@@ -158,10 +164,11 @@ public class DIMainMenu : MonoBehaviour
     System.Collections.IEnumerator LoadStageOne()
     {
         if (loadingScene) yield break;
-        if (!Application.CanStreamedLevelBeLoaded("StageOne"))
+        int stageBuildIndex = SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/StageOne.unity");
+        if (stageBuildIndex < 0)
         {
             menuStatus = Text("Stage One is missing from the Android build scenes.", "المرحلة الأولى غير موجودة في قائمة مشاهد نسخة Android.");
-            Debug.LogError("DEAD INSIDE: StageOne is not included in the build settings.");
+            Debug.LogError("DEAD INSIDE: Assets/Scenes/StageOne.unity is not enabled in Build Settings.");
             yield break;
         }
 
@@ -170,7 +177,7 @@ public class DIMainMenu : MonoBehaviour
         PlayerPrefs.SetInt("DI_Started", 1);
         PlayerPrefs.Save();
 
-        AsyncOperation operation = SceneManager.LoadSceneAsync("StageOne", LoadSceneMode.Single);
+        AsyncOperation operation = SceneManager.LoadSceneAsync(stageBuildIndex, LoadSceneMode.Single);
         if (operation == null)
         {
             loadingScene = false;
