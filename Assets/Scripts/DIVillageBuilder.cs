@@ -370,14 +370,12 @@ public class DIVillageBuilder : MonoBehaviour {
         bool hound=n.Contains("Hound");
         e.transform.localScale=boss?new Vector3(1.75f,2.25f,1.75f):(hound?new Vector3(1.05f,.62f,1.45f):n.Contains("Guard")?new Vector3(1.18f,1.22f,1.18f):new Vector3(.82f,1.05f,.82f));
         var enemyRenderer=e.GetComponent<Renderer>();
-        if(enemyRenderer)
-        {
-            var sharedMaterial=SharedPartMaterial(color);
-            if(sharedMaterial)enemyRenderer.sharedMaterial=sharedMaterial;
-        }
+        if(enemyRenderer)enemyRenderer.enabled=false; // Keep the root capsule only as a hidden gameplay collider.
         if(hound){
             e.transform.rotation=Quaternion.Euler(90,0,0);
             Color hide=color*1.12f;
+            AddOrganicPart(e.transform,"Hound Muscular Body",new Vector3(0,0,0),new Vector3(.92f,.66f,1.38f),hide);
+            AddOrganicPart(e.transform,"Hound Chest",new Vector3(0,.06f,.38f),new Vector3(.68f,.72f,.72f),hide);
             AddPart(e.transform,"Hound Neck",new Vector3(0,.05f,.42f),new Vector3(.58f,.58f,.55f),hide);
             AddPart(e.transform,"Hound Skull",new Vector3(0,.10f,.72f),new Vector3(.48f,.48f,.48f),hide);
             AddPart(e.transform,"Hound Muzzle",new Vector3(0,-.02f,.98f),new Vector3(.34f,.25f,.30f),new Color(.16f,.10f,.085f));
@@ -392,9 +390,19 @@ public class DIVillageBuilder : MonoBehaviour {
             AddPart(e.transform,"Hound Tail",new Vector3(0,.12f,-.82f),new Vector3(.16f,.18f,.68f),hide);
         }
         else {
+            Color hide=color*1.12f;
+            AddOrganicPart(e.transform,"Enemy Torso",new Vector3(0,.12f,0),new Vector3(.82f,1.12f,.56f),hide);
+            AddOrganicPart(e.transform,"Enemy Head",new Vector3(0,.86f,.08f),new Vector3(.55f,.62f,.5f),new Color(.20f,.17f,.16f));
+            AddOrganicPart(e.transform,"Enemy Pelvis",new Vector3(0,-.52f,0),new Vector3(.68f,.48f,.5f),color*.88f);
+            AddOrganicPart(e.transform,"Enemy Upper Arm Left",new Vector3(-.52f,.12f,0),new Vector3(.28f,.78f,.3f),hide);
+            AddOrganicPart(e.transform,"Enemy Upper Arm Right",new Vector3(.52f,.12f,0),new Vector3(.28f,.78f,.3f),hide);
+            AddOrganicPart(e.transform,"Enemy Forearm Left",new Vector3(-.57f,-.35f,.08f),new Vector3(.24f,.58f,.25f),color*.82f);
+            AddOrganicPart(e.transform,"Enemy Forearm Right",new Vector3(.57f,-.35f,.08f),new Vector3(.24f,.58f,.25f),color*.82f);
+            AddOrganicPart(e.transform,"Enemy Leg Left",new Vector3(-.25f,-.91f,0),new Vector3(.30f,.82f,.34f),color*.76f);
+            AddOrganicPart(e.transform,"Enemy Leg Right",new Vector3(.25f,-.91f,0),new Vector3(.30f,.82f,.34f),color*.76f);
             AddPart(e.transform,"Ragged Shoulder Left",new Vector3(-.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
             AddPart(e.transform,"Ragged Shoulder Right",new Vector3(.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
-            AddPart(e.transform,"Iron Face Mask",new Vector3(0,.88f,.12f),new Vector3(.42f,.35f,.32f),new Color(.22f,.23f,.25f));
+            AddPart(e.transform,"Iron Face Mask",new Vector3(0,.88f,.32f),new Vector3(.42f,.35f,.12f),new Color(.22f,.23f,.25f));
             if(boss){
                 bool fallen=n.Contains("Fallen");
                 Color accent=fallen?new Color(.42f,.075f,.055f):new Color(.12f,.20f,.42f);
@@ -432,6 +440,19 @@ public class DIVillageBuilder : MonoBehaviour {
         var renderer=part.GetComponent<Renderer>();
         if(renderer){var material=SharedPartMaterial(color);if(material)renderer.sharedMaterial=material;}
         var col=part.GetComponent<Collider>();if(col)Destroy(col);
+    }
+
+    void AddOrganicPart(Transform parent,string n,Vector3 localPos,Vector3 scale,Color color){
+        var part=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        part.name=n;
+        part.transform.SetParent(parent,false);
+        part.transform.localPosition=localPos;
+        part.transform.localRotation=Quaternion.identity;
+        part.transform.localScale=scale;
+        var renderer=part.GetComponent<Renderer>();
+        if(renderer){var material=SharedPartMaterial(color);if(material)renderer.sharedMaterial=material;}
+        var col=part.GetComponent<Collider>();
+        if(col)Destroy(col);
     }
 
     static float TileNoise(float u,float v,float scale) {
