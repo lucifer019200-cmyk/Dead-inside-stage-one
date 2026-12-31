@@ -16,13 +16,13 @@ public class DIHUD : MonoBehaviour {
         if(noticeTimer>0f)noticeTimer-=Time.deltaTime;
     }
     bool TouchButton(Rect rect,string text,GUIStyle style){
-        if(GUI.Button(rect,text,style))return true;
+        if(GUI.Button(rect,text,style)){lastTouchFrame=Time.frameCount;return true;}
         if(lastTouchFrame==Time.frameCount||pendingTouchFrame!=Time.frameCount||!rect.Contains(pendingTouchGuiPoint))return false;
         lastTouchFrame=Time.frameCount;
         return true;
     }
     bool TouchButton(Rect rect,string text){
-        if(GUI.Button(rect,text))return true;
+        if(GUI.Button(rect,text)){lastTouchFrame=Time.frameCount;return true;}
         if(lastTouchFrame==Time.frameCount||pendingTouchFrame!=Time.frameCount||!rect.Contains(pendingTouchGuiPoint))return false;
         lastTouchFrame=Time.frameCount;
         return true;
