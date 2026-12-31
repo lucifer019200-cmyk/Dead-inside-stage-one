@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth, longHair, hairStrandLeft, hairStrandRight;
-    Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale, leftPupilRestPosition, rightPupilRestPosition, mouthScale;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftIris, rightIris, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth, longHair, hairStrandLeft, hairStrandRight;
+    Vector3 leftEyeScale, rightEyeScale, leftIrisScale, rightIrisScale, leftPupilScale, rightPupilScale, leftPupilRestPosition, rightPupilRestPosition, mouthScale;
     Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest, longHairRest, hairStrandLeftRest, hairStrandRightRest;
     CharacterController controller;
     DIPlayer player;
@@ -34,6 +34,8 @@ public class DIProceduralAnimation : MonoBehaviour
         head = transform.Find("Human head");
         leftEye = transform.Find("Left Eye");
         rightEye = transform.Find("Right Eye");
+        leftIris = transform.Find("Left Iris");
+        rightIris = transform.Find("Right Iris");
         leftPupil = transform.Find("Left Pupil");
         rightPupil = transform.Find("Right Pupil");
         leftEyebrow = transform.Find("Left Eyebrow");
@@ -44,6 +46,8 @@ public class DIProceduralAnimation : MonoBehaviour
         hairStrandRight = transform.Find("Right Loose Hair Strand");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
+        if(leftIris)leftIrisScale=leftIris.localScale;
+        if(rightIris)rightIrisScale=rightIris.localScale;
         if(leftPupil){leftPupilScale=leftPupil.localScale;leftPupilRestPosition=leftPupil.localPosition;}
         if(rightPupil){rightPupilScale=rightPupil.localScale;rightPupilRestPosition=rightPupil.localPosition;}
         if(mouth)mouthScale=mouth.localScale;
@@ -93,7 +97,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Iris"||child.name=="Right Iris"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -259,6 +263,18 @@ public class DIProceduralAnimation : MonoBehaviour
             Vector3 scale=rightEyeScale;
             scale.y=Mathf.Lerp(rightEyeScale.y,rightEyeScale.y*.08f,blink);
             rightEye.localScale=scale;
+        }
+        if(leftIris)
+        {
+            Vector3 scale=leftIrisScale;
+            scale.y=Mathf.Lerp(leftIrisScale.y,leftIrisScale.y*.08f,blink);
+            leftIris.localScale=scale;
+        }
+        if(rightIris)
+        {
+            Vector3 scale=rightIrisScale;
+            scale.y=Mathf.Lerp(rightIrisScale.y,rightIrisScale.y*.08f,blink);
+            rightIris.localScale=scale;
         }
         if(leftPupil)
         {
