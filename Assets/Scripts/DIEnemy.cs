@@ -24,7 +24,11 @@ public class DIEnemy : MonoBehaviour {
             if(companionDistance<playerDistance*.9f){activeTarget=companionTarget;activeHealth=companionHealth;}
         }
         float d=Vector3.Distance(transform.position,activeTarget.position);
-        if(targetHealth && targetHealth.IsDown){if(windingUp){windingUp=false;SetBodyColor(baseColor);}if(d<8f){Vector3 away=transform.position-target.position;away.y=0;if(away.sqrMagnitude<0.01f)away=-target.forward;away.Normalize();transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(away),8f*Time.deltaTime);transform.position+=away*speed*1.5f*Time.deltaTime;}return;}
+        if(targetHealth && targetHealth.IsDown && (!companionTarget || !companionHealth || companionHealth.IsDown)){
+            if(windingUp){windingUp=false;SetBodyColor(baseColor);}
+            if(d<8f){Vector3 away=transform.position-target.position;away.y=0;if(away.sqrMagnitude<0.01f)away=-target.forward;away.Normalize();transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(away),8f*Time.deltaTime);transform.position+=away*speed*1.5f*Time.deltaTime;}
+            return;
+        }
         if(d>activationRadius){if(windingUp){windingUp=false;SetBodyColor(baseColor);}return;}
         if(slowTimer>0){slowTimer-=Time.deltaTime;if(slowTimer<=0)slowFactor=1f;}
         if(staggerTimer>0){staggerTimer-=Time.deltaTime;if(staggerTimer<=0)SetBodyColor(baseColor);return;}
