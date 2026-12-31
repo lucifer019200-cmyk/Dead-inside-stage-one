@@ -265,6 +265,44 @@ public class DIVillageBuilder : MonoBehaviour {
         var looseBoard=Cube("Cart Fallen Plank",cart+new Vector3(-.25f,1.02f,-.12f),new Vector3(1.4f,.09f,.20f),wornWood);
         looseBoard.transform.rotation=Quaternion.Euler(12f,18f,24f);
 
+        // Weathered storage clusters tell the story of an abandoned supply route.
+        int storageClusters=low?2:4;
+        for(int i=0;i<storageClusters;i++) {
+            Vector3 p=new Vector3((i%2==0)?-24f:25f,.0f,-25f+(i/2)*13f);
+            var crateBase=Cube("Ruined Supply Crate",p+new Vector3(0,.42f,0),new Vector3(1.05f,.82f,.92f),wornWood);
+            crateBase.transform.rotation=Quaternion.Euler(0,(i*17f)%35f-17f,(i%2==0)?2f:-3f);
+            Cube("Supply Crate Front Brace",p+new Vector3(0,.43f,-.475f),new Vector3(1.12f,.09f,.055f),iron);
+            Cube("Supply Crate Side Brace",p+new Vector3(-.53f,.43f,0),new Vector3(.055f,.09f,.96f),iron);
+            if(i%2==0) {
+                var lid=Cube("Broken Supply Crate Lid",p+new Vector3(.12f,.91f,.05f),new Vector3(1.18f,.10f,.98f),timber);
+                lid.transform.rotation=Quaternion.Euler(8f,0,(i==0)?13f:-11f);
+            }
+            var barrel=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            barrel.name="Abandoned Water Barrel";
+            barrel.transform.position=p+new Vector3(1.45f,.48f,.25f);
+            barrel.transform.localScale=new Vector3(.62f,.48f,.62f);
+            ConfigureStatic(barrel,new Color(.12f,.075f,.045f),Vector2.one);
+            Object.Destroy(barrel.GetComponent<Collider>());
+            for(int band=-1;band<=1;band+=2) {
+                var hoop=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                hoop.name="Barrel Iron Hoop";
+                hoop.transform.position=barrel.transform.position+new Vector3(0,band*.25f,0);
+                hoop.transform.localScale=new Vector3(.65f,.035f,.65f);
+                ConfigureStatic(hoop,iron,Vector2.one);
+                Object.Destroy(hoop.GetComponent<Collider>());
+            }
+        }
+
+        // Uneven grave markers, chipped and tilted, reinforce the village's abandoned edge.
+        int markerCount=low?3:6;
+        for(int i=0;i<markerCount;i++) {
+            float x=-56f+(i%3)*2.25f;
+            float z=-24f+(i/3)*3.4f;
+            var marker=Cube("Weathered Grave Marker",new Vector3(x,.48f,z),new Vector3(.82f,.95f,.20f),new Color(.20f,.205f,.22f));
+            marker.transform.rotation=Quaternion.Euler(0,(i*13f)%28f-14f,(i%2==0)?-5f:4f);
+            Cube("Grave Marker Inscription",new Vector3(x,.48f,z-.112f),new Vector3(.28f,.055f,.018f),new Color(.095f,.10f,.12f));
+        }
+
         // Torn brotherhood pennants add a strong color accent without particle effects.
         int pennantCount=low?1:2;
         for(int i=0;i<pennantCount;i++) {
