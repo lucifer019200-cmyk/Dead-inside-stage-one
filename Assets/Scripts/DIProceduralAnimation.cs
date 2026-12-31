@@ -7,6 +7,7 @@ public class DIProceduralAnimation : MonoBehaviour
     Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest;
     CharacterController controller;
     DIPlayer player;
+    DIAICompanion companion;
     DIHealth health;
     Vector3 previousPosition;
     float phase;
@@ -42,6 +43,7 @@ public class DIProceduralAnimation : MonoBehaviour
         if (rightElbow) rightElbowRest = rightElbow.localRotation;
         controller = GetComponent<CharacterController>();
         player = GetComponent<DIPlayer>();
+        companion = GetComponent<DIAICompanion>();
         health = GetComponent<DIHealth>();
         previousPosition = transform.position;
 
@@ -121,7 +123,7 @@ public class DIProceduralAnimation : MonoBehaviour
         float legSwing = Mathf.Sin(phase) * 27f * blend;
         float armSwing = Mathf.Sin(phase) * 15f * blend;
         float idleBreath = Mathf.Sin(Time.time * 1.65f) * (1f - blend) * 2.2f;
-        bool attacking = player && player.IsAttacking;
+        bool attacking = (player && player.IsAttacking) || (companion && companion.IsAttacking);
         bool finishing = player && player.IsFinishing;
         bool dodging = player && player.IsDodging;
         bool stomping = player && player.IsStomping;
