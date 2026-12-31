@@ -16,6 +16,7 @@ public class DIAICompanion : MonoBehaviour
 
     public bool IsDown { get; private set; }
     public bool IsBusy { get; private set; }
+    public bool IsAttacking => swordSwinging;
 
     float hitTimer;
     Vector3 downPosition;
