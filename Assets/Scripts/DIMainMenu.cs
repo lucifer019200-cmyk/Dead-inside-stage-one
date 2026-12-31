@@ -11,11 +11,22 @@ public class DIMainMenu : MonoBehaviour
     int introPage;
     int quality = 0;
     DILocalization.Language language = DILocalization.Language.English;
-    GUIStyle menuTitleStyle, menuBodyStyle, menuButtonStyle;
+    GUIStyle menuTitleStyle, menuBodyStyle, menuButtonStyle, menuPanelStyle;
+    Texture2D panelTexture, buttonTexture, buttonHoverTexture, buttonActiveTexture;
     int menuStyleWidth=-1;
     int lastTouchFrame=-1;
     int pendingTouchFrame=-1;
     Vector2 pendingTouchGuiPoint;
+
+    Texture2D MakeUiTexture(Color color)
+    {
+        var texture=new Texture2D(1,1,TextureFormat.RGBA32,false);
+        texture.name="DEAD INSIDE Menu UI Texture";
+        texture.hideFlags=HideFlags.HideAndDontSave;
+        texture.SetPixel(0,0,color);
+        texture.Apply(false,true);
+        return texture;
+    }
 
     void Update()
     {
@@ -77,26 +88,45 @@ public class DIMainMenu : MonoBehaviour
         float x = (Screen.width - w) / 2f;
         float y = (Screen.height - h) / 2f;
         float buttonHeight = Mathf.Clamp(h * .12f, 38f, 55f);
-        GUI.Box(new Rect(x, y, w, h), "");
         if(menuStyleWidth!=Screen.width)
         {
+            if(!panelTexture) panelTexture=MakeUiTexture(new Color(.025f,.035f,.055f,.94f));
+            if(!buttonTexture) buttonTexture=MakeUiTexture(new Color(.075f,.085f,.11f,.98f));
+            if(!buttonHoverTexture) buttonHoverTexture=MakeUiTexture(new Color(.20f,.075f,.085f,1f));
+            if(!buttonActiveTexture) buttonActiveTexture=MakeUiTexture(new Color(.34f,.12f,.10f,1f));
+            menuPanelStyle=new GUIStyle(GUI.skin.box);
+            menuPanelStyle.normal.background=panelTexture;
+            menuPanelStyle.border=new RectOffset(18,18,18,18);
+            menuPanelStyle.padding=new RectOffset(14,14,14,14);
             menuTitleStyle = new GUIStyle(GUI.skin.label) {
                 fontSize = Mathf.Clamp(Screen.width / 18, 26, 44),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter
             };
+            menuTitleStyle.normal.textColor=new Color(.91f,.89f,.84f,1f);
             menuBodyStyle = new GUIStyle(GUI.skin.label) {
                 fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
                 alignment = TextAnchor.MiddleCenter,
                 wordWrap = true
             };
+            menuBodyStyle.normal.textColor=new Color(.78f,.81f,.86f,1f);
             menuButtonStyle = new GUIStyle(GUI.skin.button) {
                 fontSize = Mathf.Clamp(Screen.width / 42, 15, 21),
                 fontStyle = FontStyle.Bold,
-                wordWrap = true
+                wordWrap = true,
+                alignment = TextAnchor.MiddleCenter,
+                padding = new RectOffset(12,12,8,8)
             };
+            menuButtonStyle.normal.background=buttonTexture;
+            menuButtonStyle.hover.background=buttonHoverTexture;
+            menuButtonStyle.active.background=buttonActiveTexture;
+            menuButtonStyle.normal.textColor=new Color(.92f,.90f,.86f,1f);
+            menuButtonStyle.hover.textColor=Color.white;
+            menuButtonStyle.active.textColor=Color.white;
+            menuButtonStyle.border=new RectOffset(10,10,10,10);
             menuStyleWidth=Screen.width;
         }
+        GUI.Box(new Rect(x, y, w, h), "", menuPanelStyle);
         GUI.Label(new Rect(x + 12, y + 18, w - 24, 65), "DEAD INSIDE", menuTitleStyle);
 
         if (page == Page.Language)
@@ -153,6 +183,14 @@ public class DIMainMenu : MonoBehaviour
         }
     }
 
+
+    void OnDestroy()
+    {
+        if(panelTexture) Destroy(panelTexture);
+        if(buttonTexture) Destroy(buttonTexture);
+        if(buttonHoverTexture) Destroy(buttonHoverTexture);
+        if(buttonActiveTexture) Destroy(buttonActiveTexture);
+    }
 
     void SpeakIntroPage()
     {
