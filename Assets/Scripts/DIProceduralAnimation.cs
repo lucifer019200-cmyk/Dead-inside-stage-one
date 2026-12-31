@@ -123,6 +123,10 @@ public class DIProceduralAnimation : MonoBehaviour
         float legSwing = Mathf.Sin(phase) * 27f * blend;
         float armSwing = Mathf.Sin(phase) * 15f * blend;
         float idleBreath = Mathf.Sin(Time.time * 1.65f) * (1f - blend) * 2.2f;
+        // Small independent idle motion keeps both brothers from looking frozen
+        // when standing still, without changing their gameplay root transforms.
+        float idleSway = Mathf.Sin(Time.time * 1.12f + (transform.position.x * .7f)) * (1f - blend);
+        float idleElbow = Mathf.Sin(Time.time * 1.42f + .8f) * (1f - blend) * 2.4f;
         bool attacking = (player && player.IsAttacking) || (companion && companion.IsAttacking);
         bool finishing = player && player.IsFinishing;
         bool dodging = player && player.IsDodging;
@@ -130,10 +134,10 @@ public class DIProceduralAnimation : MonoBehaviour
 
         float leftLegPose = legSwing;
         float rightLegPose = -legSwing;
-        float leftArmPose = -armSwing + idleBreath;
-        float rightArmPose = armSwing - idleBreath;
-        float leftElbowPose = 8f + 9f * blend + Mathf.Max(0f, -legSwing) * .18f;
-        float rightElbowPose = 8f + 9f * blend + Mathf.Max(0f, legSwing) * .18f;
+        float leftArmPose = -armSwing + idleBreath + idleSway * 2.1f;
+        float rightArmPose = armSwing - idleBreath - idleSway * 1.7f;
+        float leftElbowPose = 8f + 9f * blend + Mathf.Max(0f, -legSwing) * .18f + idleElbow;
+        float rightElbowPose = 8f + 9f * blend + Mathf.Max(0f, legSwing) * .18f - idleElbow * .8f;
 
         if(attacking || finishing)
         {
@@ -191,7 +195,13 @@ public class DIProceduralAnimation : MonoBehaviour
             coatTailLeft.localRotation,coatLeftRest*Quaternion.Euler(-coatFlow,wind*5f,-wind*7f),5.5f*dt);
         if (coatTailRight) coatTailRight.localRotation=Quaternion.Slerp(
             coatTailRight.localRotation,coatRightRest*Quaternion.Euler(-coatFlow*.8f,-wind*5f,wind*7f),5.5f*dt);
-        if (head) head.localRotation = Quaternion.Slerp(
-            head.localRotation, headRest * Quaternion.Euler(idleBreath * .7f, 0f, attacking ? -5f : 0f), 8f * dt);
+        if (head)
+        {
+            float headScan = Mathf.Sin(Time.time * .72f + transform.position.z * .13f) * (attacking ? 1.2f : 3.2f) * (1f - blend);
+            head.localRotation = Quaternion.Slerp(
+                head.localRotation,
+                headRest * Quaternion.Euler(idleBreath * .7f, headScan, attacking ? -5f : idleSway * 1.4f),
+                8f * dt);
+        }
     }
 }
