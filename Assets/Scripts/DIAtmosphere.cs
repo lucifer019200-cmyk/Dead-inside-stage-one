@@ -146,6 +146,24 @@ public class DIAtmosphere : MonoBehaviour
         renderer.sharedMaterial = material;
         generatedMaterials.Add(material);
 
+        // A narrow second emissive mesh gives the ember a readable flame silhouette
+        // without particles, transparency overdraw, or additional real-time lights.
+        var flame = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        flame.name = "Torch Flame Tip " + index;
+        flame.transform.SetParent(ember.transform, false);
+        flame.transform.localPosition = new Vector3(0f, .92f, 0f);
+        flame.transform.localRotation = Quaternion.Euler(0f, 0f, (index % 2 == 0) ? -8f : 8f);
+        flame.transform.localScale = new Vector3(.62f, 1.55f, .62f);
+        var flameCollider = flame.GetComponent<Collider>();
+        if (flameCollider) Destroy(flameCollider);
+        var flameRenderer = flame.GetComponent<Renderer>();
+        var flameMaterial = new Material(standardShader);
+        flameMaterial.color = new Color(1f, .48f, .08f);
+        flameMaterial.EnableKeyword("_EMISSION");
+        flameMaterial.SetColor("_EmissionColor", new Color(1f, .22f, .025f) * 1.25f);
+        flameRenderer.sharedMaterial = flameMaterial;
+        generatedMaterials.Add(flameMaterial);
+
         var light = ember.AddComponent<Light>();
         light.type = LightType.Point;
         light.range = 7.5f;
