@@ -71,7 +71,7 @@ public static class DIProjectSetup {
             }
             vertices[32]=new Vector3(0,ys[0],0);
             vertices[33]=new Vector3(0,ys[3],0);
-            int[] triangles=new int[8*3*3+8*3*2];
+            int[] triangles=new int[8*3*6+8*3*2];
             int t=0;
             for(int ring=0;ring<3;ring++)for(int i=0;i<8;i++){
                 int a=ring*8+i,b=ring*8+(i+1)%8,c=(ring+1)*8+i,d=(ring+1)*8+(i+1)%8;
