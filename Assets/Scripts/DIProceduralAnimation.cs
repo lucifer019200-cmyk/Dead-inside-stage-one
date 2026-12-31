@@ -328,9 +328,13 @@ public class DIProceduralAnimation : MonoBehaviour
         if (head)
         {
             float headScan = Mathf.Sin(Time.time * .72f + transform.position.z * .13f) * (attacking ? 1.2f : 3.2f) * (1f - blend);
+            float combatPitch = stomping ? 9f : dodging ? -7f : finishing ? -8f : attacking ? -4f : 0f;
+            float combatYaw = blocking ? -3f : 0f;
+            float movementTilt = Mathf.Clamp(velocity.x * 1.8f, -4f, 4f) * blend;
             head.localRotation = Quaternion.Slerp(
                 head.localRotation,
-                headRest * Quaternion.Euler(idleBreath * .7f + guardLean * 3f, headScan, attacking ? -5f : idleSway * 1.4f),
+                headRest * Quaternion.Euler(idleBreath * .7f + guardLean * 3f + combatPitch,
+                    headScan + combatYaw, (attacking || finishing ? -5f : idleSway * 1.4f) - movementTilt),
                 8f * dt);
         }
     }
