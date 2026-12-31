@@ -153,6 +153,30 @@ public class DIVillageBuilder : MonoBehaviour {
                 Cube("Abyss Castle Broken Battlement",new Vector3(tx,10f+h*.5f,z),new Vector3(1.15f,h,2.25f),new Color(.105f,.095f,.13f));
             }
         }
+
+        // Distinct landmark silhouettes mark the transitions between regions.
+        Color gateStone=new Color(.20f,.19f,.18f);
+        for(int side=-1;side<=1;side+=2) {
+            var forestPillar=Cube("Forest Gate Broken Pillar",new Vector3(112+side*4.6f,3.1f,-8f),new Vector3(1.05f,6.2f,1.1f),new Color(.13f,.14f,.12f));
+            forestPillar.transform.rotation=Quaternion.Euler(0,0,side*2.5f);
+            Cube("Forest Gate Stone Cap",new Vector3(112+side*4.6f,6.25f,-8f),new Vector3(1.55f,.48f,1.55f),new Color(.16f,.16f,.14f));
+            Cube("Forest Gate Root Brace",new Vector3(112+side*3.5f,1.2f,-8f),new Vector3(.35f,2.4f,.4f),new Color(.075f,.055f,.045f));
+        }
+        var forestLintel=Cube("Forest Gate Fallen Lintel",new Vector3(112,6.7f,-8f),new Vector3(10.2f,.72f,1.45f),gateStone);
+        forestLintel.transform.rotation=Quaternion.Euler(0,0,1.8f);
+        Cube("Forest Gate Hanging Iron Sign",new Vector3(112,5.65f,-7.15f),new Vector3(1.15f,1.35f,.12f),new Color(.045f,.055f,.065f));
+        for(int side=-1;side<=1;side+=2) {
+            Cube("Ancient Temple Entrance Pillar",new Vector3(side*5.1f,3.5f,60f),new Vector3(1.25f,7f,1.3f),new Color(.30f,.28f,.24f));
+            Cube("Ancient Temple Entrance Capital",new Vector3(side*5.1f,7.1f,60f),new Vector3(1.9f,.65f,1.9f),new Color(.24f,.23f,.20f));
+            var statue=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            statue.name="Ancient Temple Weathered Guardian";
+            statue.transform.position=new Vector3(side*5.1f,8.05f,60f);
+            statue.transform.localScale=new Vector3(.72f,1.25f,.7f);
+            ConfigureStatic(statue,new Color(.25f,.24f,.21f),Vector2.one);
+            Object.Destroy(statue.GetComponent<Collider>());
+        }
+        var templeCrown=Cube("Ancient Temple Entrance Crown",new Vector3(0,7.35f,60f),new Vector3(10.5f,.72f,1.55f),new Color(.27f,.25f,.22f));
+        templeCrown.transform.rotation=Quaternion.Euler(0,0,-1.2f);
     }
 
     // Extra silhouette and surface details built from low-cost primitives for mobile.
