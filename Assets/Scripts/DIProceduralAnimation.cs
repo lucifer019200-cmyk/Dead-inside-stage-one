@@ -11,6 +11,7 @@ public class DIProceduralAnimation : MonoBehaviour
     DIAICompanion companion;
     DIHealth health;
     DIShield shield;
+    TrailRenderer swordTrail;
     Vector3 previousPosition;
     float phase;
     float blinkOffset;
@@ -68,6 +69,8 @@ public class DIProceduralAnimation : MonoBehaviour
         companion = GetComponent<DIAICompanion>();
         health = GetComponent<DIHealth>();
         shield = GetComponent<DIShield>();
+        swordTrail = GetComponentInChildren<TrailRenderer>(true);
+        if(swordTrail){swordTrail.emitting=false;swordTrail.Clear();}
         previousPosition = transform.position;
 
         // Runtime-only mesh merging avoids storing transient Mesh objects in scene assets.
@@ -156,6 +159,15 @@ public class DIProceduralAnimation : MonoBehaviour
         bool stomping = player && player.IsStomping;
         bool blocking = shield && shield.IsBlocking;
         float guardLean = blocking ? 1f : 0f;
+        if(swordTrail)
+        {
+            bool showBladeTrail=attacking||finishing;
+            if(swordTrail.emitting!=showBladeTrail)
+            {
+                swordTrail.emitting=showBladeTrail;
+                if(!showBladeTrail)swordTrail.Clear();
+            }
+        }
 
         float leftLegPose = legSwing - guardLean * 5f;
         float rightLegPose = -legSwing + guardLean * 5f;
