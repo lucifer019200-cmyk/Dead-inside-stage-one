@@ -271,10 +271,11 @@ public static class DIProjectSetup {
         var filter=sword.AddComponent<MeshFilter>();
         filter.sharedMesh=bladeMesh;
         var renderer=sword.AddComponent<MeshRenderer>();
+        bool kayanSword=objectName.IndexOf("Kayan",System.StringComparison.OrdinalIgnoreCase)>=0;
         var bladeMaterial=new Material(Shader.Find("Standard"));
-        bladeMaterial.color=new Color(.62f,.67f,.74f);
-        bladeMaterial.SetFloat("_Metallic",.78f);
-        bladeMaterial.SetFloat("_Glossiness",.72f);
+        bladeMaterial.color=kayanSword?new Color(.43f,.59f,.72f):new Color(.68f,.64f,.57f);
+        bladeMaterial.SetFloat("_Metallic",.82f);
+        bladeMaterial.SetFloat("_Glossiness",.78f);
         renderer.sharedMaterial=bladeMaterial;
 
         var guard=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -283,8 +284,16 @@ public static class DIProjectSetup {
         guard.transform.localPosition=new Vector3(0,0,.045f);
         guard.transform.localScale=new Vector3(.56f,.075f,.13f);
         guard.transform.localRotation=Quaternion.Euler(0,0,-4f);
-        SetOwnedMaterialColor(guard.GetComponent<Renderer>(),new Color(.24f,.27f,.32f));
+        SetOwnedMaterialColor(guard.GetComponent<Renderer>(),kayanSword?new Color(.12f,.22f,.34f):new Color(.24f,.20f,.17f));
         Object.DestroyImmediate(guard.GetComponent<Collider>());
+
+        var swordGem=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        swordGem.name=kayanSword?"Blue Oath Gem":"Crimson Oath Gem";
+        swordGem.transform.SetParent(sword.transform,false);
+        swordGem.transform.localPosition=new Vector3(0,.047f,.045f);
+        swordGem.transform.localScale=new Vector3(.105f,.045f,.09f);
+        SetOwnedMaterialColor(swordGem.GetComponent<Renderer>(),kayanSword?new Color(.12f,.62f,.95f):new Color(.72f,.12f,.10f));
+        Object.DestroyImmediate(swordGem.GetComponent<Collider>());
 
         var grip=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         grip.name="Leather Sword Grip";
@@ -340,8 +349,9 @@ public static class DIProjectSetup {
         trail.time=.14f;
         trail.startWidth=.075f;
         trail.endWidth=.005f;
-        trail.startColor=new Color(.78f,.86f,.96f,.72f);
-        trail.endColor=new Color(.78f,.86f,.96f,0f);
+        Color trailColor=kayanSword?new Color(.28f,.68f,1f):new Color(1f,.48f,.34f);
+        trail.startColor=new Color(trailColor.r,trailColor.g,trailColor.b,.72f);
+        trail.endColor=new Color(trailColor.r,trailColor.g,trailColor.b,0f);
         Shader trailShader=Shader.Find("Sprites/Default");
         if(trailShader)trail.sharedMaterial=new Material(trailShader);
         trail.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
