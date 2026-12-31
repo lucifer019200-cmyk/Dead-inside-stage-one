@@ -6,6 +6,8 @@ public class DIMainMenu : MonoBehaviour
     enum Page { Language, Main, Settings, Intro }
     Page page;
     bool initialized;
+    bool loadingScene;
+    string menuStatus = "";
     int introPage;
     int quality = 0;
     DILocalization.Language language = DILocalization.Language.English;
@@ -78,10 +80,12 @@ public class DIMainMenu : MonoBehaviour
 
         if (page == Page.Main)
         {
-            if (GUI.Button(new Rect(x + 45, y + h * .28f, w - 90, buttonHeight), Text("CONTINUE", "مواصلة"), menuButtonStyle)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) SceneManager.LoadScene("StageOne"); else { introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
+            if (GUI.Button(new Rect(x + 45, y + h * .28f, w - 90, buttonHeight), Text("CONTINUE", "مواصلة"), menuButtonStyle)) { if(PlayerPrefs.GetInt("DI_Started",0)==1) StartCoroutine(LoadStageOne()); else { menuStatus = Text("No saved journey found. Starting the story.", "لا يوجد تقدم محفوظ. ستبدأ القصة."); introPage = 0; page = Page.Intro; SpeakIntroPage(); } }
             if (GUI.Button(new Rect(x + 45, y + h * .42f, w - 90, buttonHeight), Text("NEW GAME", "لعبة جديدة"), menuButtonStyle)) StartNewGame();
             if (GUI.Button(new Rect(x + 45, y + h * .56f, w - 90, buttonHeight), Text("SETTINGS", "الإعدادات"), menuButtonStyle)) page = Page.Settings;
             if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), Text("QUIT", "خروج"), menuButtonStyle)) Application.Quit();
+            if (!string.IsNullOrEmpty(menuStatus)) GUI.Label(new Rect(x + 18, y + h * .86f, w - 36, 34), menuStatus, menuBodyStyle);
+            if (loadingScene) GUI.Label(new Rect(x + 18, y + h * .92f, w - 36, 28), Text("LOADING STAGE ONE...", "جاري تحميل المرحلة الأولى..."), menuBodyStyle);
             return;
         }
 
@@ -114,7 +118,7 @@ public class DIMainMenu : MonoBehaviour
             if (GUI.Button(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), next, menuButtonStyle))
             {
                 if (introPage < 2) { introPage++; SpeakIntroPage(); }
-                else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();PlayerPrefs.SetInt("DI_Started",1); PlayerPrefs.Save(); SceneManager.LoadScene("StageOne"); }
+                else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop(); StartCoroutine(LoadStageOne()); }
             }
             if (GUI.Button(new Rect(x + 45, y + h * .84f, w - 90, 34), Text("BACK TO MENU", "العودة للقائمة"), menuButtonStyle)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
         }
@@ -128,6 +132,32 @@ public class DIMainMenu : MonoBehaviour
         if (narrator) narrator.Speak(lines[introPage], language == DILocalization.Language.Arabic);
     }
 
+    System.Collections.IEnumerator LoadStageOne()
+    {
+        if (loadingScene) yield break;
+        if (!Application.CanStreamedLevelBeLoaded("StageOne"))
+        {
+            menuStatus = Text("Stage One is missing from the Android build scenes.", "المرحلة الأولى غير موجودة في قائمة مشاهد نسخة Android.");
+            Debug.LogError("DEAD INSIDE: StageOne is not included in the build settings.");
+            yield break;
+        }
+
+        loadingScene = true;
+        menuStatus = Text("Loading the village...", "جاري تحميل القرية...");
+        PlayerPrefs.SetInt("DI_Started", 1);
+        PlayerPrefs.Save();
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync("StageOne", LoadSceneMode.Single);
+        if (operation == null)
+        {
+            loadingScene = false;
+            menuStatus = Text("Could not start Stage One. Check the build scenes.", "تعذّر تشغيل المرحلة الأولى. راجع مشاهد البناء.");
+            Debug.LogError("DEAD INSIDE: LoadSceneAsync returned null for StageOne.");
+            yield break;
+        }
+        while (!operation.isDone) yield return null;
+    }
+
     void StartNewGame()
     {
         string[] progressKeys = {
@@ -139,7 +169,9 @@ public class DIMainMenu : MonoBehaviour
         foreach (string key in progressKeys) PlayerPrefs.DeleteKey(key);
         for(int i=1;i<=16;i++)PlayerPrefs.DeleteKey("DI_EnemyDefeated_"+i);
         for(int i=1;i<=5;i++)PlayerPrefs.DeleteKey("DI_PickupDefeated_"+i);
+        PlayerPrefs.SetInt("DI_Started", 0);
         PlayerPrefs.Save();
+        menuStatus = Text("New journey started.", "بدأت رحلة جديدة.");
         introPage = 0;
         page = Page.Intro;
         SpeakIntroPage();
