@@ -296,7 +296,7 @@ public class DIVillageBuilder : MonoBehaviour {
         // Uneven grave markers, chipped and tilted, reinforce the village's abandoned edge.
         int markerCount=low?3:6;
         for(int i=0;i<markerCount;i++) {
-            float x=-56f+(i%3)*2.25f;
+            float x=-52.5f+(i%3)*1.6f;
             float z=-24f+(i/3)*3.4f;
             var marker=Cube("Weathered Grave Marker",new Vector3(x,.48f,z),new Vector3(.82f,.95f,.20f),new Color(.20f,.205f,.22f));
             marker.transform.rotation=Quaternion.Euler(0,(i*13f)%28f-14f,(i%2==0)?-5f:4f);
