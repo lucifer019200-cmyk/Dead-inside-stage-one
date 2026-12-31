@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee;
-    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, head;
+    Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, headRest;
     CharacterController controller;
     DIPlayer player;
     DIHealth health;
@@ -22,6 +22,12 @@ public class DIProceduralAnimation : MonoBehaviour
         rightArm = transform.Find("Right Arm Pivot");
         leftElbow = leftArm ? leftArm.Find("Left Elbow Pivot") : null;
         rightElbow = rightArm ? rightArm.Find("Right Elbow Pivot") : null;
+        scarfTailLeft = transform.Find("Scarf Tail Left");
+        scarfTailRight = transform.Find("Scarf Tail Right");
+        head = transform.Find("Human head");
+        if (scarfTailLeft) scarfLeftRest = scarfTailLeft.localRotation;
+        if (scarfTailRight) scarfRightRest = scarfTailRight.localRotation;
+        if (head) headRest = head.localRotation;
         if (leftLeg) leftLegRest = leftLeg.localRotation;
         if (rightLeg) rightLegRest = rightLeg.localRotation;
         if (leftKnee) leftKneeRest = leftKnee.localRotation;
@@ -55,7 +61,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -166,5 +172,14 @@ public class DIProceduralAnimation : MonoBehaviour
             leftElbow.localRotation, leftElbowRest * Quaternion.Euler(leftElbowPose, 0, 0), 9f * dt);
         if (rightElbow) rightElbow.localRotation = Quaternion.Slerp(
             rightElbow.localRotation, rightElbowRest * Quaternion.Euler(rightElbowPose, 0, 0), 9f * dt);
+
+        float wind = Mathf.Sin(Time.time * 5.2f + phase) * (.12f + blend * .22f);
+        float tailKick = dodging ? 18f : (attacking || finishing ? 11f : 0f);
+        if (scarfTailLeft) scarfTailLeft.localRotation = Quaternion.Slerp(
+            scarfTailLeft.localRotation, scarfLeftRest * Quaternion.Euler(-wind * 18f - tailKick, wind * 10f, wind * 8f), 7f * dt);
+        if (scarfTailRight) scarfTailRight.localRotation = Quaternion.Slerp(
+            scarfTailRight.localRotation, scarfRightRest * Quaternion.Euler(wind * 20f - tailKick, -wind * 12f, -wind * 9f), 7f * dt);
+        if (head) head.localRotation = Quaternion.Slerp(
+            head.localRotation, headRest * Quaternion.Euler(idleBreath * .7f, 0f, attacking ? -5f : 0f), 8f * dt);
     }
 }
