@@ -677,6 +677,11 @@ public class DIVillageBuilder : MonoBehaviour {
         material.color=color;
         material.SetFloat("_Glossiness",.16f);
         material.SetFloat("_Metallic",.04f);
+        // Bright accent materials use restrained emission for boss eyes, soul beacons and loot.
+        if(material.HasProperty("_EmissionColor")&&Mathf.Max(color.r,Mathf.Max(color.g,color.b))>.85f) {
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor",color*1.25f);
+        }
         sharedPartMaterials[key]=material;
         return material;
     }
