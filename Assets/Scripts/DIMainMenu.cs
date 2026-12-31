@@ -17,6 +17,8 @@ public class DIMainMenu : MonoBehaviour
     int lastTouchFrame=-1;
     int pendingTouchFrame=-1;
     Vector2 pendingTouchGuiPoint;
+    bool waitingForNarrator;
+    float narrationWaitTimer;
 
     Texture2D MakeUiTexture(Color color)
     {
@@ -30,6 +32,17 @@ public class DIMainMenu : MonoBehaviour
 
     void Update()
     {
+        if (waitingForNarrator)
+        {
+            narrationWaitTimer+=Time.unscaledDeltaTime;
+            var voice=FindObjectOfType<DIAndroidNarrator>();
+            if (!voice || voice.IsReady || voice.InitializationFailed) waitingForNarrator=false;
+            else if (narrationWaitTimer>=4f)
+            {
+                voice.Stop();
+                waitingForNarrator=false;
+            }
+        }
         if (loadingScene) return;
         // Read Android touch in Update rather than from OnGUI, where Unity may
         // invoke several layout/repaint passes for one physical tap.
@@ -171,7 +184,8 @@ public class DIMainMenu : MonoBehaviour
         if (page == Page.Intro)
         {
             string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
-            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), DIArabicText.Shape(lines[introPage]), menuBodyStyle);
+            string introText=waitingForNarrator?Text("PREPARING NARRATION...", "جاري تجهيز صوت الراوي..."):DIArabicText.Shape(lines[introPage]);
+            GUI.Label(new Rect(x + 28, y + h * .20f, w - 56, h * .34f), introText, menuBodyStyle);
             GUI.Label(new Rect(x + 20, y + h * .60f, w - 40, 30), (introPage + 1) + " / 3", menuBodyStyle);
             string next = introPage < 2 ? Text("NEXT", "التالي") : Text("ENTER THE VILLAGE", "ادخل القرية");
             if (MenuButton(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), next, menuButtonStyle))
@@ -196,7 +210,13 @@ public class DIMainMenu : MonoBehaviour
     {
         string[] lines = language == DILocalization.Language.Arabic ? introArabic : introEnglish;
         var narrator = FindObjectOfType<DIAndroidNarrator>();
-        if (narrator) narrator.Speak(lines[introPage], language == DILocalization.Language.Arabic);
+        if (narrator)
+        {
+            narrator.Speak(lines[introPage], language == DILocalization.Language.Arabic);
+            waitingForNarrator=!narrator.IsReady&&!narrator.InitializationFailed;
+            narrationWaitTimer=0f;
+        }
+        else waitingForNarrator=false;
     }
 
     System.Collections.IEnumerator LoadStageOne()
