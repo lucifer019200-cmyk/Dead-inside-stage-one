@@ -150,6 +150,8 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
             throw new BuildFailedException("DEAD INSIDE: Android application identifier is incorrect.");
         if(!PlayerSettings.Android.startInFullscreen)
             throw new BuildFailedException("DEAD INSIDE: Android fullscreen launch is disabled.");
+        if(PlayerSettings.defaultInterfaceOrientation!=UIOrientation.LandscapeLeft)
+            throw new BuildFailedException("DEAD INSIDE: Default Android orientation must be landscape.");
         if((int)PlayerSettings.Android.minSdkVersion<(int)AndroidSdkVersions.AndroidApiLevel23)
             throw new BuildFailedException("DEAD INSIDE: Android minimum SDK must be API 23 or newer.");
         AndroidArchitecture architectures=PlayerSettings.Android.targetArchitectures;
@@ -164,7 +166,8 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
            !manifest.Contains("android:exported=\"true\"") ||
            !manifest.Contains("android.intent.action.MAIN") ||
            !manifest.Contains("android.intent.category.LAUNCHER") ||
-           !manifest.Contains("android.intent.action.TTS_SERVICE"))
+           !manifest.Contains("android.intent.action.TTS_SERVICE") ||
+           !manifest.Contains("android:screenOrientation=\"landscape\""))
             throw new BuildFailedException("DEAD INSIDE: Android launcher or text-to-speech entries are incomplete.");
 
         string[] requiredFiles={
