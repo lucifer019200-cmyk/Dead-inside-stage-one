@@ -7,6 +7,7 @@ public class DIAICompanion : MonoBehaviour
     public Transform player;
     public DIHealth health;
     public Transform sword;
+    Transform swordParent;
 
     public float followSpeed = 4.1f;
     public float attackDamage = 12f;
