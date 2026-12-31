@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye;
+    Vector3 leftEyeScale, rightEyeScale;
     Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest;
     CharacterController controller;
     DIPlayer player;
@@ -11,6 +12,7 @@ public class DIProceduralAnimation : MonoBehaviour
     DIHealth health;
     Vector3 previousPosition;
     float phase;
+    float blinkOffset;
     readonly List<Mesh> generatedMeshes=new List<Mesh>();
 
     void Start()
@@ -28,6 +30,11 @@ public class DIProceduralAnimation : MonoBehaviour
         coatTailLeft = transform.Find("Back Coat Left Tail");
         coatTailRight = transform.Find("Back Coat Right Tail");
         head = transform.Find("Human head");
+        leftEye = transform.Find("Left Eye");
+        rightEye = transform.Find("Right Eye");
+        if(leftEye)leftEyeScale=leftEye.localScale;
+        if(rightEye)rightEyeScale=rightEye.localScale;
+        blinkOffset = Mathf.Abs(transform.position.x * .37f + transform.position.z * .19f);
         if (scarfTailLeft) scarfLeftRest = scarfTailLeft.localRotation;
         if (scarfTailRight) scarfRightRest = scarfTailRight.localRotation;
         if (coatTailLeft) coatLeftRest = coatTailLeft.localRotation;
@@ -67,7 +74,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -195,6 +202,23 @@ public class DIProceduralAnimation : MonoBehaviour
             coatTailLeft.localRotation,coatLeftRest*Quaternion.Euler(-coatFlow,wind*5f,-wind*7f),5.5f*dt);
         if (coatTailRight) coatTailRight.localRotation=Quaternion.Slerp(
             coatTailRight.localRotation,coatRightRest*Quaternion.Euler(-coatFlow*.8f,-wind*5f,wind*7f),5.5f*dt);
+        // Keep the eyes outside the static mesh batches so a quick natural blink
+        // can be animated without an Animator or extra runtime objects.
+        float blinkPhase = Mathf.Repeat(Time.time + blinkOffset, 4.3f);
+        float blink = blinkPhase < .18f ? Mathf.Sin((blinkPhase / .18f) * Mathf.PI) : 0f;
+        if(leftEye)
+        {
+            Vector3 scale=leftEyeScale;
+            scale.y=Mathf.Lerp(leftEyeScale.y,leftEyeScale.y*.08f,blink);
+            leftEye.localScale=scale;
+        }
+        if(rightEye)
+        {
+            Vector3 scale=rightEyeScale;
+            scale.y=Mathf.Lerp(rightEyeScale.y,rightEyeScale.y*.08f,blink);
+            rightEye.localScale=scale;
+        }
+
         if (head)
         {
             float headScan = Mathf.Sin(Time.time * .72f + transform.position.z * .13f) * (attacking ? 1.2f : 3.2f) * (1f - blend);
