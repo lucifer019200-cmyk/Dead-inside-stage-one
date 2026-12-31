@@ -479,7 +479,7 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("Checkpoint Stone Plinth "+(i+1),positions[i]+new Vector3(0,-.38f,0),new Vector3(3.0f,.38f,3.0f),stone);
             int pillars=QualitySettings.GetQualityLevel()==0?2:4;
             for(int p=0;p<pillars;p++) {
-                float angle=p*Mathf.PI*.5f;
+                float angle=p*(pillars==2?Mathf.PI:Mathf.PI*.5f);
                 Vector3 offset=new Vector3(Mathf.Cos(angle)*1.12f,1.05f,Mathf.Sin(angle)*1.12f);
                 Cube("Checkpoint Rune Pillar "+(i+1),positions[i]+offset,new Vector3(.22f,2.1f,.22f),stone);
                 Cube("Checkpoint Rune Inlay "+(i+1),positions[i]+offset+new Vector3(0,.05f,.12f),new Vector3(.07f,.72f,.035f),rune);
