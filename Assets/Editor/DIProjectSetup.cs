@@ -220,6 +220,22 @@ public static class DIProjectSetup {
         MakeOn(leftKnee.transform,"Left Shin Plate",new Vector3(0,-.09f,.105f),new Vector3(.16f,.25f,.075f),steel,PrimitiveType.Cube);
         MakeOn(leftKnee.transform,"Left Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
         MakeOn(leftKnee.transform,"Left Boot Toe Cap",new Vector3(0,-.14f,.275f),new Vector3(.20f,.11f,.09f),steel,PrimitiveType.Cube);
+        // Layered thigh plates, boot straps and small fasteners improve the
+        // readable silhouette without adding colliders or runtime scripts.
+        Make("Left Thigh Guard",new Vector3(-.21f,-.24f,.135f),new Vector3(.17f,.28f,.075f),steel,PrimitiveType.Cube);
+        Make("Right Thigh Guard",new Vector3(.21f,-.24f,.135f),new Vector3(.17f,.28f,.075f),steel,PrimitiveType.Cube);
+        Make("Left Thigh Crest",new Vector3(-.21f,-.23f,.178f),new Vector3(.075f,.13f,.025f),cloth,PrimitiveType.Cube);
+        Make("Right Thigh Crest",new Vector3(.21f,-.23f,.178f),new Vector3(.075f,.13f,.025f),cloth,PrimitiveType.Cube);
+        Make("Left Boot Upper Strap",new Vector3(-.21f,-.47f,.15f),new Vector3(.23f,.055f,.045f),leather,PrimitiveType.Cube);
+        Make("Right Boot Upper Strap",new Vector3(.21f,-.47f,.15f),new Vector3(.23f,.055f,.045f),leather,PrimitiveType.Cube);
+        Make("Left Boot Lower Strap",new Vector3(-.21f,-.68f,.15f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
+        Make("Right Boot Lower Strap",new Vector3(.21f,-.68f,.15f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
+        Make("Left Boot Buckle",new Vector3(-.21f,-.47f,.178f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
+        Make("Right Boot Buckle",new Vector3(.21f,-.47f,.178f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
+        Make("Left Coat Side Panel",new Vector3(-.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
+        Make("Right Coat Side Panel",new Vector3(.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
+        Make("Left Coat Hem Rivet",new Vector3(-.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
+        Make("Right Coat Hem Rivet",new Vector3(.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
 
     }
 
