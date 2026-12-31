@@ -460,6 +460,27 @@ public static class DIProjectSetup {
         light.intensity=.72f;
         light.color=new Color(.54f,.63f,.86f);
         moonlight.transform.rotation=Quaternion.Euler(36f,-28f,0f);
+
+        // Soft local rim lights separate the brothers from the dark village
+        // backdrop while avoiding expensive real-time shadow maps in the menu.
+        var warmRim=new GameObject("MENU WARM RIM LIGHT");
+        var warmLight=warmRim.AddComponent<Light>();
+        warmLight.type=LightType.Point;
+        warmLight.color=new Color(1f,.48f,.25f);
+        warmLight.intensity=.85f;
+        warmLight.range=12f;
+        warmLight.shadows=LightShadows.None;
+        warmRim.transform.position=new Vector3(-4f,3.2f,3.4f);
+
+        var coldFill=new GameObject("MENU COLD FILL LIGHT");
+        var coldLight=coldFill.AddComponent<Light>();
+        coldLight.type=LightType.Point;
+        coldLight.color=new Color(.42f,.58f,1f);
+        coldLight.intensity=.7f;
+        coldLight.range=13f;
+        coldLight.shadows=LightShadows.None;
+        coldFill.transform.position=new Vector3(4f,3.6f,7f);
+
         RenderSettings.ambientLight=new Color(.12f,.13f,.18f);
         RenderSettings.fog=true;
         RenderSettings.fogColor=new Color(.035f,.045f,.07f);
