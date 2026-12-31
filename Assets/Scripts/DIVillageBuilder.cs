@@ -325,7 +325,22 @@ public class DIVillageBuilder : MonoBehaviour {
             var sharedMaterial=SharedPartMaterial(color);
             if(sharedMaterial)enemyRenderer.sharedMaterial=sharedMaterial;
         }
-        if(hound){e.transform.rotation=Quaternion.Euler(90,0,0);}
+        if(hound){
+            e.transform.rotation=Quaternion.Euler(90,0,0);
+            Color hide=color*1.12f;
+            AddPart(e.transform,"Hound Neck",new Vector3(0,.05f,.42f),new Vector3(.58f,.58f,.55f),hide);
+            AddPart(e.transform,"Hound Skull",new Vector3(0,.10f,.72f),new Vector3(.48f,.48f,.48f),hide);
+            AddPart(e.transform,"Hound Muzzle",new Vector3(0,-.02f,.98f),new Vector3(.34f,.25f,.30f),new Color(.16f,.10f,.085f));
+            AddPart(e.transform,"Hound Ear Left",new Vector3(-.19f,.37f,.68f),new Vector3(.15f,.34f,.17f),hide);
+            AddPart(e.transform,"Hound Ear Right",new Vector3(.19f,.37f,.68f),new Vector3(.15f,.34f,.17f),hide);
+            AddPart(e.transform,"Hound Eye Left",new Vector3(-.18f,.17f,.90f),new Vector3(.07f,.07f,.035f),new Color(.9f,.24f,.08f));
+            AddPart(e.transform,"Hound Eye Right",new Vector3(.18f,.17f,.90f),new Vector3(.07f,.07f,.035f),new Color(.9f,.24f,.08f));
+            AddPart(e.transform,"Hound Front Leg Left",new Vector3(-.30f,-.42f,.40f),new Vector3(.18f,.72f,.20f),hide);
+            AddPart(e.transform,"Hound Front Leg Right",new Vector3(.30f,-.42f,.40f),new Vector3(.18f,.72f,.20f),hide);
+            AddPart(e.transform,"Hound Rear Leg Left",new Vector3(-.30f,-.42f,-.42f),new Vector3(.20f,.68f,.22f),hide);
+            AddPart(e.transform,"Hound Rear Leg Right",new Vector3(.30f,-.42f,-.42f),new Vector3(.20f,.68f,.22f),hide);
+            AddPart(e.transform,"Hound Tail",new Vector3(0,.12f,-.82f),new Vector3(.16f,.18f,.68f),hide);
+        }
         else {
             AddPart(e.transform,"Ragged Shoulder Left",new Vector3(-.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
             AddPart(e.transform,"Ragged Shoulder Right",new Vector3(.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
