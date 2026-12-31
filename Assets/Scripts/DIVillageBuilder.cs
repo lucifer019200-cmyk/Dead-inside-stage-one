@@ -202,7 +202,16 @@ public class DIVillageBuilder : MonoBehaviour {
             Cube("House Right Wall "+(i+1),p+new Vector3(3.85f,1.1f,.5f),new Vector3(.3f,2.3f,5.8f),wall);
             Cube("Broken Front Wall A",p+new Vector3(-2.7f,1.15f,-3.35f),new Vector3(2.6f,2.3f,.3f),wall);
             Cube("Broken Front Wall B",p+new Vector3(2.8f,.8f,-3.35f),new Vector3(2.4f,1.6f,.3f),wall);
-            Cube("Collapsed Roof "+(i+1),p+new Vector3(.5f,3.25f,.4f),new Vector3(8.5f,.32f,3.6f),new Color(.10f,.10f,.12f));
+            // A broken, uneven roof silhouette instead of one flat slab.
+            Color roof=new Color(.085f,.078f,.075f);
+            var roofA=Cube("Collapsed Roof Left "+(i+1),p+new Vector3(-2.0f,3.08f,.45f),new Vector3(4.5f,.26f,3.7f),roof);
+            roofA.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-7f:5f);
+            var roofB=Cube("Collapsed Roof Center "+(i+1),p+new Vector3(1.25f,3.18f,.15f),new Vector3(3.6f,.25f,3.25f),new Color(.105f,.095f,.09f));
+            roofB.transform.rotation=Quaternion.Euler(0,(i%2==0)?4f:-6f,(i%3==0)?13f:-9f);
+            if(i%3!=0) {
+                var roofC=Cube("Fallen Roof Section "+(i+1),p+new Vector3(2.5f,.52f,-1.1f),new Vector3(3.2f,.22f,2.0f),roof);
+                roofC.transform.rotation=Quaternion.Euler(0,i*11f,(i%2==0)?-18f:14f);
+            }
             Cube("Fallen Roof Beam",p+new Vector3(-1.5f,.35f,-.5f),new Vector3(.25f,.35f,6f),new Color(.12f,.085f,.065f));
 
             // Layered stone framing, recessed windows and broken roof timbers.
