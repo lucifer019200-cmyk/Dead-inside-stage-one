@@ -373,6 +373,17 @@ public static class DIProjectSetup {
         return sword;
     }
 
+    static void AttachSwordToHand(GameObject sword,Transform hand,float scale)
+    {
+        if(!sword||!hand)return;
+        sword.transform.SetParent(hand,false);
+        // The blade mesh is authored along local +Z. Rotate it upright so the
+        // grip sits in the palm and the blade rises above the crossguard.
+        sword.transform.localPosition=new Vector3(0,-.32f,.13f);
+        sword.transform.localRotation=Quaternion.Euler(-90f,0f,0f);
+        sword.transform.localScale=Vector3.one*scale;
+    }
+
     static GameObject MenuProp(Transform parent,string name,PrimitiveType type,Vector3 position,Vector3 scale,Color color)
     {
         var obj=GameObject.CreatePrimitive(type);
@@ -462,9 +473,9 @@ public static class DIProjectSetup {
         castielPreview.transform.position=new Vector3(-1.35f,.05f,5.1f);
         castielPreview.transform.rotation=Quaternion.Euler(0,180f,0);
         AddHumanDetails(castielPreview.transform,true);
-        var castielPreviewSword=CreateSword(castielPreview.transform,"Castiel - Iron Greatsword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),1f);
+        var castielPreviewSword=CreateSword(castielPreview.transform,"Castiel - Iron Greatsword",Vector3.zero,Quaternion.identity,1f);
         var castielPreviewHand=castielPreview.transform.Find("Right Arm Pivot/Right Elbow Pivot");
-        if(castielPreviewHand)castielPreviewSword.transform.SetParent(castielPreviewHand,true);
+        AttachSwordToHand(castielPreviewSword,castielPreviewHand,1f);
         castielPreview.AddComponent<DIProceduralAnimation>();
 
         var kayanPreview=new GameObject("MENU PREVIEW - KAYAN");
@@ -473,9 +484,9 @@ public static class DIProjectSetup {
         kayanPreview.transform.rotation=Quaternion.Euler(0,180f,0);
         kayanPreview.transform.localScale=Vector3.one*.88f;
         AddHumanDetails(kayanPreview.transform,false);
-        var kayanPreviewSword=CreateSword(kayanPreview.transform,"Kayan - Fallen Sword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),.84f);
+        var kayanPreviewSword=CreateSword(kayanPreview.transform,"Kayan - Fallen Sword",Vector3.zero,Quaternion.identity,.84f);
         var kayanPreviewHand=kayanPreview.transform.Find("Right Arm Pivot/Right Elbow Pivot");
-        if(kayanPreviewHand)kayanPreviewSword.transform.SetParent(kayanPreviewHand,true);
+        AttachSwordToHand(kayanPreviewSword,kayanPreviewHand,.84f);
         kayanPreview.AddComponent<DIProceduralAnimation>();
 
         var moonlight=new GameObject("MENU MOONLIGHT");
@@ -536,13 +547,13 @@ public static class DIProjectSetup {
         player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
         AddHumanDetails(player.transform,true);player.GetComponent<Renderer>().enabled=false;player.AddComponent<DIProceduralAnimation>();
         // Simple readable sword silhouette; replaceable by a rigged model later.
-        var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),1f);
+        var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",Vector3.zero,Quaternion.identity,1f);
         var castielHand=player.transform.Find("Right Arm Pivot/Right Elbow Pivot");
-        if(castielHand)sword.transform.SetParent(castielHand,true);
+        AttachSwordToHand(sword,castielHand,1f);
         var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);SetOwnedMaterialColor(companion.GetComponent<Renderer>(),new Color(.18f,.23f,.31f));Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
-        var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),.84f);
+        var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",Vector3.zero,Quaternion.identity,.84f);
         var kayanHand=companion.transform.Find("Right Arm Pivot/Right Elbow Pivot");
-        if(kayanHand)kayanSword.transform.SetParent(kayanHand,true);
+        AttachSwordToHand(kayanSword,kayanHand,.84f);
         var cam=new GameObject("MAIN CAMERA");cam.tag="MainCamera";cam.transform.position=new Vector3(0,5,-7);var camera=cam.AddComponent<Camera>();camera.fieldOfView=62;camera.nearClipPlane=.1f;camera.farClipPlane=320;cam.AddComponent<AudioListener>();var follow=cam.AddComponent<DICameraFollow>();follow.target=player.transform;
         var moon=new GameObject("COLD MOONLIGHT");var light=moon.AddComponent<Light>();light.type=LightType.Directional;light.intensity=.72f;light.color=new Color(.55f,.62f,.85f);moon.transform.rotation=Quaternion.Euler(45,-35,0);
         var gm=manager.GetComponent<DIGameManager>();gm.player=player.GetComponent<DIPlayer>();gm.companionHealth=companion.GetComponent<DIHealth>();
