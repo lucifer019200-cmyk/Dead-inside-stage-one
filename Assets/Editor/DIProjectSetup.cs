@@ -89,6 +89,14 @@ public static class DIProjectSetup {
         Make("Right Eyebrow",new Vector3(.083f,1.078f,.192f),new Vector3(.09f,.022f,.025f),hair,PrimitiveType.Cube);
         Make("Nose",new Vector3(0,.945f,.225f),new Vector3(.052f,.085f,.065f),skin);
         Make("Mouth",new Vector3(0,.855f,.215f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Cube);
+        // Layered hair locks and subtle facial framing.
+        Make("Hair Crown",new Vector3(0,1.285f,-.015f),new Vector3(.36f,.13f,.32f),hair);
+        Make("Hair Lock Left",new Vector3(-.16f,1.16f,.12f),new Vector3(.13f,.23f,.16f),hair);
+        Make("Hair Lock Right",new Vector3(.16f,1.16f,.12f),new Vector3(.13f,.23f,.16f),hair);
+        Make("Cheek Guard Left",new Vector3(-.16f,.86f,.12f),new Vector3(.075f,.19f,.11f),armor);
+        Make("Cheek Guard Right",new Vector3(.16f,.86f,.12f),new Vector3(.075f,.19f,.11f),armor);
+        Make("Collar Front",new Vector3(0,.72f,.20f),new Vector3(.42f,.12f,.16f),steel);
+        Make("Collar Back",new Vector3(0,.72f,-.18f),new Vector3(.42f,.12f,.15f),leather);
 
         if(castiel){
             Make("Long tied hair",new Vector3(0,.83f,-.27f),new Vector3(.15f,.67f,.16f),hair,PrimitiveType.Capsule);
@@ -135,18 +143,29 @@ public static class DIProjectSetup {
         // Scarf tails and fitted legs with knee plates and boots.
         Make("Scarf Tail Left",new Vector3(-.22f,.39f,-.29f),new Vector3(.13f,.43f,.07f),cloth,PrimitiveType.Cube);
         Make("Scarf Tail Right",new Vector3(.22f,.39f,-.30f),new Vector3(.13f,castiel ? .62f : .34f,.07f),cloth,PrimitiveType.Cube);
+        // Rear coat panels, layered waist guards and boot hardware give the silhouette depth.
+        Make("Back Coat Main",new Vector3(0,.10f,-.245f),new Vector3(.66f,.82f,.10f),cloth,PrimitiveType.Cube);
+        Make("Back Coat Left Tail",new Vector3(-.20f,-.43f,-.255f),new Vector3(.22f,.55f,.09f),cloth,PrimitiveType.Cube);
+        Make("Back Coat Right Tail",new Vector3(.20f,-.43f,-.255f),new Vector3(.22f,.55f,.09f),cloth,PrimitiveType.Cube);
+        Make("Back Spine Armor",new Vector3(0,.35f,-.31f),new Vector3(.18f,.68f,.10f),steel,PrimitiveType.Cube);
+        Make("Left Waist Ring",new Vector3(-.37f,-.12f,.12f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        Make("Right Waist Ring",new Vector3(.37f,-.12f,.12f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
         var rightLegPivot=new GameObject("Right Leg Pivot");rightLegPivot.transform.SetParent(root,false);rightLegPivot.transform.localPosition=new Vector3(.21f,-.02f,.02f);
         MakeOn(rightLegPivot.transform,"Right Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
         var rightKnee=new GameObject("Right Knee Pivot");rightKnee.transform.SetParent(rightLegPivot.transform,false);rightKnee.transform.localPosition=new Vector3(0,-.43f,0);
         MakeOn(rightKnee.transform,"Right Lower Leg",new Vector3(0,-.06f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
         MakeOn(rightKnee.transform,"Right Knee Guard",new Vector3(0,0,.10f),new Vector3(.21f,.16f,.10f),steel);
+        MakeOn(rightKnee.transform,"Right Shin Plate",new Vector3(0,-.09f,.105f),new Vector3(.16f,.25f,.075f),steel,PrimitiveType.Cube);
         MakeOn(rightKnee.transform,"Right Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
+        MakeOn(rightKnee.transform,"Right Boot Toe Cap",new Vector3(0,-.14f,.275f),new Vector3(.20f,.11f,.09f),steel,PrimitiveType.Cube);
         var leftLegPivot=new GameObject("Left Leg Pivot");leftLegPivot.transform.SetParent(root,false);leftLegPivot.transform.localPosition=new Vector3(-.21f,-.02f,.02f);
         MakeOn(leftLegPivot.transform,"Left Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
         var leftKnee=new GameObject("Left Knee Pivot");leftKnee.transform.SetParent(leftLegPivot.transform,false);leftKnee.transform.localPosition=new Vector3(0,-.43f,0);
         MakeOn(leftKnee.transform,"Left Lower Leg",new Vector3(0,-.06f,.015f),new Vector3(.17f,.28f,.18f),armor,PrimitiveType.Capsule);
         MakeOn(leftKnee.transform,"Left Knee Guard",new Vector3(0,0,.10f),new Vector3(.21f,.16f,.10f),steel);
+        MakeOn(leftKnee.transform,"Left Shin Plate",new Vector3(0,-.09f,.105f),new Vector3(.16f,.25f,.075f),steel,PrimitiveType.Cube);
         MakeOn(leftKnee.transform,"Left Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
+        MakeOn(leftKnee.transform,"Left Boot Toe Cap",new Vector3(0,-.14f,.275f),new Vector3(.20f,.11f,.09f),steel,PrimitiveType.Cube);
 
     }
 
