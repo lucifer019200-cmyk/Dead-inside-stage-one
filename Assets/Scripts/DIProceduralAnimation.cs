@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class DIProceduralAnimation : MonoBehaviour
 {
-    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow;
-    Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale;
+    Transform leftLeg, rightLeg, leftArm, rightArm, leftElbow, rightElbow, leftKnee, rightKnee, scarfTailLeft, scarfTailRight, coatTailLeft, coatTailRight, head, leftEye, rightEye, leftPupil, rightPupil, leftEyebrow, rightEyebrow, mouth;
+    Vector3 leftEyeScale, rightEyeScale, leftPupilScale, rightPupilScale, mouthScale;
     Quaternion leftLegRest, rightLegRest, leftArmRest, rightArmRest, leftElbowRest, rightElbowRest, leftKneeRest, rightKneeRest, scarfLeftRest, scarfRightRest, coatLeftRest, coatRightRest, headRest, leftEyebrowRest, rightEyebrowRest;
     CharacterController controller;
     DIPlayer player;
@@ -37,10 +37,12 @@ public class DIProceduralAnimation : MonoBehaviour
         rightPupil = transform.Find("Right Pupil");
         leftEyebrow = transform.Find("Left Eyebrow");
         rightEyebrow = transform.Find("Right Eyebrow");
+        mouth = transform.Find("Mouth");
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
         if(leftPupil)leftPupilScale=leftPupil.localScale;
         if(rightPupil)rightPupilScale=rightPupil.localScale;
+        if(mouth)mouthScale=mouth.localScale;
         blinkOffset = Mathf.Abs(transform.position.x * .37f + transform.position.z * .19f);
         if (scarfTailLeft) scarfLeftRest = scarfTailLeft.localRotation;
         if (scarfTailRight) scarfRightRest = scarfTailRight.localRotation;
@@ -82,7 +84,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
@@ -256,6 +258,16 @@ public class DIProceduralAnimation : MonoBehaviour
             leftEyebrow.localRotation,leftEyebrowRest*Quaternion.Euler(0,0,browFocus+browTilt),9f*dt);
         if(rightEyebrow) rightEyebrow.localRotation=Quaternion.Slerp(
             rightEyebrow.localRotation,rightEyebrowRest*Quaternion.Euler(0,0,-browFocus-browTilt),9f*dt);
+
+        // A small mouth-scale change adds readable effort to attacks without
+        // creating extra objects or requiring a facial Animator.
+        if(mouth)
+        {
+            float mouthOpen = finishing || stomping ? 2.25f : attacking ? 1.55f : blocking ? .8f : 1f;
+            Vector3 expressionScale = mouthScale;
+            expressionScale.y *= mouthOpen;
+            mouth.localScale = Vector3.Lerp(mouth.localScale, expressionScale, 10f * dt);
+        }
 
         if (head)
         {
