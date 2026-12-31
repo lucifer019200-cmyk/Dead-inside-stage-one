@@ -139,6 +139,7 @@ public class DIProceduralAnimation : MonoBehaviour
         // Small independent idle motion keeps both brothers from looking frozen
         // when standing still, without changing their gameplay root transforms.
         float idleSway = Mathf.Sin(Time.time * 1.12f + (transform.position.x * .7f)) * (1f - blend);
+        float guardLean = blocking ? 1f : 0f;
         float idleElbow = Mathf.Sin(Time.time * 1.42f + .8f) * (1f - blend) * 2.4f;
         bool attacking = (player && player.IsAttacking) || (companion && companion.IsAttacking);
         bool finishing = player && player.IsFinishing;
@@ -146,8 +147,8 @@ public class DIProceduralAnimation : MonoBehaviour
         bool stomping = player && player.IsStomping;
         bool blocking = shield && shield.IsBlocking;
 
-        float leftLegPose = legSwing;
-        float rightLegPose = -legSwing;
+        float leftLegPose = legSwing - guardLean * 5f;
+        float rightLegPose = -legSwing + guardLean * 5f;
         float leftArmPose = -armSwing + idleBreath + idleSway * 2.1f;
         float rightArmPose = armSwing - idleBreath - idleSway * 1.7f;
         float leftElbowPose = 8f + 9f * blend + Mathf.Max(0f, -legSwing) * .18f + idleElbow;
@@ -251,7 +252,7 @@ public class DIProceduralAnimation : MonoBehaviour
             float headScan = Mathf.Sin(Time.time * .72f + transform.position.z * .13f) * (attacking ? 1.2f : 3.2f) * (1f - blend);
             head.localRotation = Quaternion.Slerp(
                 head.localRotation,
-                headRest * Quaternion.Euler(idleBreath * .7f, headScan, attacking ? -5f : idleSway * 1.4f),
+                headRest * Quaternion.Euler(idleBreath * .7f + guardLean * 3f, headScan, attacking ? -5f : idleSway * 1.4f),
                 8f * dt);
         }
     }
