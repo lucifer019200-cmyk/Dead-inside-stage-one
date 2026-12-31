@@ -38,7 +38,8 @@ public class DICameraFollow : MonoBehaviour {
             desired=origin+toCamera.normalized*Mathf.Max(.65f,nearest-.12f);
         }
         Vector3 finalPosition=desired+shakeOffset;
-        float damping=1f-Mathf.Exp(-smooth*Time.deltaTime);\n        transform.position=Vector3.Lerp(transform.position,finalPosition,damping);
+        float damping=1f-Mathf.Exp(-smooth*Time.deltaTime);
+        transform.position=Vector3.Lerp(transform.position,finalPosition,damping);
         transform.LookAt(focus);
     }
 
