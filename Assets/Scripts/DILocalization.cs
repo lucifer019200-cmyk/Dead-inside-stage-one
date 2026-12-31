@@ -29,8 +29,8 @@ public class DILocalization : MonoBehaviour {
 
     public static string BossName(string value) {
         if(Current==Language.Arabic) {
-            if(value.IndexOf("Fallen",System.StringComparison.OrdinalIgnoreCase)>=0)return "الفارس الساقط";
-            if(value.IndexOf("Abyss",System.StringComparison.OrdinalIgnoreCase)>=0)return "سيد الهاوية";
+            if(value.IndexOf("Fallen",System.StringComparison.OrdinalIgnoreCase)>=0)return DIArabicText.Shape("الفارس الساقط");
+            if(value.IndexOf("Abyss",System.StringComparison.OrdinalIgnoreCase)>=0)return DIArabicText.Shape("سيد الهاوية");
         }
         int suffix=value.IndexOf("#");return (suffix>=0?value.Substring(0,suffix):value).Replace("Boss - ","").Trim();
     }
