@@ -1,14 +1,37 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 public class DIHUD : MonoBehaviour {
-    GUIStyle title,body,small,button,deathStyle,completeStyle; DIPlayer p; DIHealth k; DIGameManager gm; DIAICompanion companion; bool upgradesOpen=false, paused=false; string notice=""; float noticeTimer=0; int styleWidth=-1; float styleScale=1f;
+    GUIStyle title,body,small,button,deathStyle,completeStyle; int pendingTouchFrame=-1,lastTouchFrame=-1; Vector2 pendingTouchGuiPoint; DIPlayer p; DIHealth k; DIGameManager gm; DIAICompanion companion; bool upgradesOpen=false, paused=false; string notice=""; float noticeTimer=0; int styleWidth=-1; float styleScale=1f;
     void Start(){p=FindObjectOfType<DIPlayer>();companion=FindObjectOfType<DIAICompanion>();if(companion)k=companion.GetComponent<DIHealth>();gm=FindObjectOfType<DIGameManager>();if(!FindObjectOfType<DIMobileInput>())gameObject.AddComponent<DIMobileInput>();}
-    void Update(){if(Input.GetKeyDown(KeyCode.Escape))SetPaused(!paused);if(noticeTimer>0f)noticeTimer-=Time.deltaTime;}
+    void Update(){
+        for(int i=0;i<Input.touchCount;i++){
+            Touch touch=Input.GetTouch(i);
+            if(touch.phase==TouchPhase.Ended){
+                pendingTouchGuiPoint=new Vector2(touch.position.x,Screen.height-touch.position.y);
+                pendingTouchFrame=Time.frameCount;
+                break;
+            }
+        }
+        if(Input.GetKeyDown(KeyCode.Escape))SetPaused(!paused);
+        if(noticeTimer>0f)noticeTimer-=Time.deltaTime;
+    }
+    bool TouchButton(Rect rect,string text,GUIStyle style){
+        if(GUI.Button(rect,text,style))return true;
+        if(lastTouchFrame==Time.frameCount||pendingTouchFrame!=Time.frameCount||!rect.Contains(pendingTouchGuiPoint))return false;
+        lastTouchFrame=Time.frameCount;
+        return true;
+    }
+    bool TouchButton(Rect rect,string text){
+        if(GUI.Button(rect,text))return true;
+        if(lastTouchFrame==Time.frameCount||pendingTouchFrame!=Time.frameCount||!rect.Contains(pendingTouchGuiPoint))return false;
+        lastTouchFrame=Time.frameCount;
+        return true;
+    }
     void SetPaused(bool value){paused=value;if(paused)DIMobileInput.ResetAll();Time.timeScale=paused?0f:1f;}
     void OnDestroy(){Time.timeScale=1f;}
     void OnGUI(){if(!p||!p.health)return;if(styleWidth!=Screen.width){styleScale=Mathf.Clamp(Screen.width/900f,.72f,1.25f);title=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(18*styleScale),fontStyle=FontStyle.Bold};body=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(14*styleScale)};small=new GUIStyle(GUI.skin.label){fontSize=Mathf.RoundToInt(11*styleScale)};button=new GUIStyle(GUI.skin.button){fontSize=Mathf.RoundToInt(13*styleScale),fontStyle=FontStyle.Bold};styleWidth=Screen.width;}if(gm&&gm.showDeathScreen){DrawDeathScreen();return;}float scale=styleScale;
         if(gm&&gm.stageComplete){Time.timeScale=0f;DrawCompleteScreen();return;}
-        if(GUI.Button(new Rect(Screen.width-78,10,66,38),DILocalization.Text("PAUSE","إيقاف"),button))SetPaused(true);
+        if(TouchButton(new Rect(Screen.width-78,10,66,38),DILocalization.Text("PAUSE","إيقاف"),button))SetPaused(true);
         if(paused){DrawPause();return;}
         float panelW=Mathf.Min(300,Screen.width*.48f);GUI.Box(new Rect(10,10,panelW,Screen.width<600?158:126),DILocalization.Text("DEAD INSIDE  |  STAGE ONE","DEAD INSIDE  |  المرحلة الأولى"));GUI.Label(new Rect(20,35,panelW-20,20),DILocalization.Text("CASTIEL  ","كاستيال  ")+Mathf.CeilToInt(p.health.health)+" / "+p.health.maxHealth,body);Bar(new Rect(20,57,panelW-35,9),p.health.health/p.health.maxHealth,new Color(.65f,.08f,.1f));GUI.Label(new Rect(20,72,panelW-20,20),DILocalization.Text("KAYAN  ","كايان  ")+(k?Mathf.CeilToInt(k.health):0)+" / "+(k?Mathf.CeilToInt(k.maxHealth):0),body);GUI.Label(new Rect(20,94,panelW-20,20),DILocalization.Text("ENERGY  ","الطاقة  ")+Mathf.CeilToInt(p.energy)+"   "+DILocalization.Text("GOLD  ","الذهب  ")+(gm?gm.gold:0),small);GUI.Label(new Rect(20,113,panelW-20,18),DILocalization.Text("POTIONS  ","جرعات  ")+(gm?gm.potions:0)+"   "+DILocalization.Text("MATERIALS  ","مواد  ")+(gm?gm.materials:0),small);
         if(gm){float ox=Screen.width<600?10f:Mathf.Max(panelW+10f,Screen.width*.40f);float oy=Screen.width<600?170f:10f;float ow=Screen.width<600?Screen.width-20f:Mathf.Min(Screen.width*.46f,Screen.width-ox-90f);float oh=Screen.width<600?50f:44f;GUI.Box(new Rect(ox,oy,ow,oh),DILocalization.Text("OBJECTIVE","الهدف"));GUI.Label(new Rect(ox+10,oy+20,ow-20,oh-20),DIArabicText.Shape(DILocalization.Objective(gm.objective)),small);}
