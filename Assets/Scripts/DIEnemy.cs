@@ -21,7 +21,7 @@ public class DIEnemy : MonoBehaviour {
         float playerDistance=Vector3.Distance(transform.position,target.position);
         if(companionTarget&&companionHealth&&!companionHealth.IsDown){
             float companionDistance=Vector3.Distance(transform.position,companionTarget.position);
-            if(companionDistance<playerDistance*.9f){activeTarget=companionTarget;activeHealth=companionHealth;}
+            if((targetHealth && targetHealth.IsDown) || companionDistance<playerDistance*.9f){activeTarget=companionTarget;activeHealth=companionHealth;}
         }
         float d=Vector3.Distance(transform.position,activeTarget.position);
         if(targetHealth && targetHealth.IsDown && (!companionTarget || !companionHealth || companionHealth.IsDown)){
