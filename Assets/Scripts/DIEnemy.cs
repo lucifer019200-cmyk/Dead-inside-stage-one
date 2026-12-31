@@ -36,7 +36,7 @@ public class DIEnemy : MonoBehaviour {
         if(windingUp){windupTimer-=Time.deltaTime;SetBodyColor(Color.Lerp(baseColor,new Color(1f,.12f,.06f),Mathf.PingPong(Time.time*5f,1f)));if(windupTimer<=0){windingUp=false;SetBodyColor(baseColor);PerformAttack();timer=boss?1.9f:1.25f;}return;}
         float range=boss?3.5f:1.8f;
         if(d>range){Vector3 dest=activeTarget.position;dest.y=transform.position.y;Vector3 dir=dest-transform.position;if(dir.sqrMagnitude>.02f){transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(dir),8f*Time.deltaTime);transform.position=Vector3.MoveTowards(transform.position,dest,speed*slowFactor*Time.deltaTime);}}
-        else{timer-=Time.deltaTime;if(timer<=0){windingUp=true;windupTimer=boss?(enraged?.48f:.78f):.38f;}}
+        else{timer-=Time.deltaTime;if(timer<=0){windingUp=true;windupTimer=boss?(enraged ? .48f : .78f):.38f;}}
     }
     void PerformAttack(){if(!activeTarget)return;float d=Vector3.Distance(transform.position,activeTarget.position);if(d>(boss?4.5f:2.2f))return;var hp=activeHealth;var player=activeTarget.GetComponent<DIPlayer>();if(player&&player.IsInvulnerable())return;if(player&&player.TryParry(this))return;if(hp){float dealt=player?player.FilterIncomingDamage(damage):damage;hp.Damage(dealt);}}
     public void OnParried(){if(dead)return;windingUp=false;windupTimer=0;staggerTimer=Mathf.Max(staggerTimer,1.05f);SetBodyColor(new Color(.35f,.75f,1f));}
