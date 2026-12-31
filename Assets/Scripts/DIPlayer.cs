@@ -12,6 +12,8 @@ public class DIPlayer : MonoBehaviour {
     public float groundDamageBonus=0f;
     public bool IsDodging => dodging;
     public bool IsStomping => stomping;
+    public bool IsAttacking => swordSwinging;
+    public bool IsFinishing => finisherBusy;
     bool stomping;
     DIShield shield;
     Transform stompLeg, sword;
