@@ -109,25 +109,62 @@ public class DIProceduralAnimation : MonoBehaviour
 
         float legSwing = Mathf.Sin(phase) * 27f * blend;
         float armSwing = Mathf.Sin(phase) * 15f * blend;
+        float idleBreath = Mathf.Sin(Time.time * 1.65f) * (1f - blend) * 2.2f;
+        bool attacking = player && player.IsAttacking;
+        bool finishing = player && player.IsFinishing;
+        bool dodging = player && player.IsDodging;
+        bool stomping = player && player.IsStomping;
+
+        float leftLegPose = legSwing;
+        float rightLegPose = -legSwing;
+        float leftArmPose = -armSwing + idleBreath;
+        float rightArmPose = armSwing - idleBreath;
+        float leftElbowPose = 8f + 9f * blend + Mathf.Max(0f, -legSwing) * .18f;
+        float rightElbowPose = 8f + 9f * blend + Mathf.Max(0f, legSwing) * .18f;
+
+        if(attacking || finishing)
+        {
+            leftArmPose -= finishing ? 34f : 19f;
+            rightArmPose += finishing ? -42f : 24f;
+            leftElbowPose += finishing ? 38f : 18f;
+            rightElbowPose += finishing ? 28f : 12f;
+        }
+        if(dodging)
+        {
+            leftArmPose -= 24f;
+            rightArmPose += 30f;
+            leftElbowPose += 24f;
+            rightElbowPose += 24f;
+            leftLegPose -= 12f;
+            rightLegPose += 12f;
+        }
+        if(stomping)
+        {
+            leftLegPose += 18f;
+            rightLegPose -= 48f;
+            leftArmPose -= 28f;
+            rightArmPose -= 28f;
+            leftElbowPose += 20f;
+            rightElbowPose += 20f;
+        }
 
         if (leftLeg) leftLeg.localRotation = Quaternion.Slerp(
-            leftLeg.localRotation, leftLegRest * Quaternion.Euler(legSwing, 0, 0), 12f * dt);
+            leftLeg.localRotation, leftLegRest * Quaternion.Euler(leftLegPose, 0, 0), 12f * dt);
         if (rightLeg) rightLeg.localRotation = Quaternion.Slerp(
-            rightLeg.localRotation, rightLegRest * Quaternion.Euler(-legSwing, 0, 0), 12f * dt);
-        float leftKneeBend = Mathf.Max(0f, -legSwing) * .72f;
-        float rightKneeBend = Mathf.Max(0f, legSwing) * .72f;
+            rightLeg.localRotation, rightLegRest * Quaternion.Euler(rightLegPose, 0, 0), 12f * dt);
+        float leftKneeBend = Mathf.Max(0f, -leftLegPose) * .72f + (stomping ? 10f : 0f);
+        float rightKneeBend = Mathf.Max(0f, -rightLegPose) * .72f;
         if (leftKnee) leftKnee.localRotation = Quaternion.Slerp(
             leftKnee.localRotation, leftKneeRest * Quaternion.Euler(leftKneeBend, 0, 0), 12f * dt);
         if (rightKnee) rightKnee.localRotation = Quaternion.Slerp(
             rightKnee.localRotation, rightKneeRest * Quaternion.Euler(rightKneeBend, 0, 0), 12f * dt);
         if (leftArm) leftArm.localRotation = Quaternion.Slerp(
-            leftArm.localRotation, leftArmRest * Quaternion.Euler(-armSwing, 0, 0), 10f * dt);
+            leftArm.localRotation, leftArmRest * Quaternion.Euler(leftArmPose, 0, 0), 10f * dt);
         if (rightArm) rightArm.localRotation = Quaternion.Slerp(
-            rightArm.localRotation, rightArmRest * Quaternion.Euler(armSwing, 0, 0), 10f * dt);
-        float elbowBend = 9f * blend;
+            rightArm.localRotation, rightArmRest * Quaternion.Euler(rightArmPose, 0, 0), 10f * dt);
         if (leftElbow) leftElbow.localRotation = Quaternion.Slerp(
-            leftElbow.localRotation, leftElbowRest * Quaternion.Euler(8f + elbowBend + Mathf.Max(0f, -legSwing) * .18f, 0, 0), 9f * dt);
+            leftElbow.localRotation, leftElbowRest * Quaternion.Euler(leftElbowPose, 0, 0), 9f * dt);
         if (rightElbow) rightElbow.localRotation = Quaternion.Slerp(
-            rightElbow.localRotation, rightElbowRest * Quaternion.Euler(8f + elbowBend + Mathf.Max(0f, legSwing) * .18f, 0, 0), 9f * dt);
+            rightElbow.localRotation, rightElbowRest * Quaternion.Euler(rightElbowPose, 0, 0), 9f * dt);
     }
 }
