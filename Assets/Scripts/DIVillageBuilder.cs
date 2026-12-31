@@ -371,6 +371,19 @@ public class DIVillageBuilder : MonoBehaviour {
                 ConfigureStatic(fallenStone,new Color(.17f+stoneIndex*.018f,.16f+stoneIndex*.016f,.16f+stoneIndex*.014f),new Vector2(1f,1f));
                 Object.Destroy(fallenStone.GetComponent<Collider>());
             }
+            // Distinct door planks and a broken shutter make each shell less repetitive.
+            if(i%2==0) {
+                var doorPlank=Cube("House Hanging Door Plank "+i,p+new Vector3(.22f,.92f,-3.12f),new Vector3(.24f,1.75f,.10f),timber);
+                doorPlank.transform.rotation=Quaternion.Euler(0,0,(i%4==0)?-5f:4f);
+                Cube("House Door Iron Strap "+i,p+new Vector3(.22f,1.12f,-3.05f),new Vector3(.62f,.075f,.045f),steel);
+                var shutter=Cube("House Broken Window Shutter "+i,p+new Vector3(windowSide*3.48f,1.92f,1.25f),new Vector3(.12f,.72f,.78f),timber);
+                shutter.transform.rotation=Quaternion.Euler(0,0,(i%4==0)?12f:-9f);
+            }
+            if(i%3==0) {
+                var chimney=Cube("Collapsed House Chimney "+i,p+new Vector3(2.35f,3.65f,2.15f),new Vector3(.72f,1.65f,.72f),new Color(.16f,.15f,.15f));
+                chimney.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-5f:7f);
+                Cube("Chimney Broken Cap "+i,p+new Vector3(2.35f,4.48f,2.15f),new Vector3(.95f,.16f,.90f),trim);
+            }
         }
         int debrisCount=QualitySettings.GetQualityLevel()==0?18:34;
         for(int i=0;i<debrisCount;i++) {
