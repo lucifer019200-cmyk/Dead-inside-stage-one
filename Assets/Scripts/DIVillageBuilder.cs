@@ -21,6 +21,7 @@ public class DIVillageBuilder : MonoBehaviour {
         BuildDeadTrees();
         BuildBarricades();
         BuildEnvironmentalDetails();
+        BuildVillageProps();
         StaticBatchingUtility.Combine(gameObject);
     }
 
@@ -169,6 +170,82 @@ public class DIVillageBuilder : MonoBehaviour {
             float z=-45+i*10.8f;
             Cube("Road Edge Stone Left",new Vector3(-3.15f,.04f,z),new Vector3(.38f,.18f,2.1f),new Color(.17f,.17f,.19f));
             Cube("Road Edge Stone Right",new Vector3(3.15f,.04f,z),new Vector3(.38f,.18f,2.1f),new Color(.17f,.17f,.19f));
+        }
+    }
+
+    void BuildVillageProps() {
+        bool low=QualitySettings.GetQualityLevel()==0;
+        Color timber=new Color(.105f,.068f,.045f);
+        Color wornWood=new Color(.16f,.105f,.067f);
+        Color iron=new Color(.12f,.13f,.15f);
+        Color cloth=new Color(.27f,.055f,.045f);
+
+        // A broken graveyard perimeter: short, irregular rails leave gaps for traversal.
+        int fencePanels=low?3:5;
+        for(int i=0;i<fencePanels;i++) {
+            float z=-14f+i*5f;
+            float x=-49f;
+            var postA=Cube("Graveyard Broken Fence Post",new Vector3(x,.62f,z),new Vector3(.18f,1.25f,.18f),timber);
+            postA.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-4f:5f);
+            var postB=Cube("Graveyard Broken Fence Post",new Vector3(x+3.1f,.48f,z+.25f),new Vector3(.18f,.95f,.18f),timber);
+            postB.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?7f:-6f);
+            var rail=Cube("Graveyard Fallen Fence Rail",new Vector3(x+1.55f,.72f,z+.08f),new Vector3(3.35f,.13f,.16f),wornWood);
+            rail.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-3f:4f);
+            if(i%2==0) {
+                var lower=Cube("Graveyard Split Fence Rail",new Vector3(x+1.45f,.34f,z+.12f),new Vector3(2.8f,.10f,.13f),timber);
+                lower.transform.rotation=Quaternion.Euler(0,0,8f);
+            }
+        }
+
+        // A damaged handcart gives the village a readable human-scale story prop.
+        Vector3 cart=new Vector3(15f,.0f,-13f);
+        var cartBed=Cube("Abandoned Supply Cart Bed",cart+new Vector3(0,.72f,0),new Vector3(2.1f,.18f,1.25f),wornWood);
+        cartBed.transform.rotation=Quaternion.Euler(0,0,-4f);
+        for(int side=-1;side<=1;side+=2) {
+            Cube("Cart Side Board",cart+new Vector3(0,1.05f,side*.55f),new Vector3(2.0f,.48f,.12f),timber);
+            var wheel=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wheel.name="Abandoned Cart Ironbound Wheel";
+            wheel.transform.position=cart+new Vector3(side*1.0f,.48f,side*.70f);
+            wheel.transform.rotation=Quaternion.Euler(90f,0,0);
+            wheel.transform.localScale=new Vector3(.78f,.12f,.78f);
+            ConfigureStatic(wheel,new Color(.075f,.06f,.05f),Vector2.one);
+            Object.Destroy(wheel.GetComponent<Collider>());
+            var hub=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            hub.name="Cart Wheel Hub";
+            hub.transform.position=wheel.transform.position+new Vector3(0,0,side*.075f);
+            hub.transform.rotation=wheel.transform.rotation;
+            hub.transform.localScale=new Vector3(.20f,.14f,.20f);
+            ConfigureStatic(hub,iron,Vector2.one);
+            Object.Destroy(hub.GetComponent<Collider>());
+        }
+        var handle=Cube("Cart Broken Drawbar",cart+new Vector3(1.75f,.42f,0),new Vector3(1.7f,.12f,.13f),timber);
+        handle.transform.rotation=Quaternion.Euler(0,0,9f);
+        var looseBoard=Cube("Cart Fallen Plank",cart+new Vector3(-.25f,1.02f,-.12f),new Vector3(1.4f,.09f,.20f),wornWood);
+        looseBoard.transform.rotation=Quaternion.Euler(12f,18f,24f);
+
+        // Torn brotherhood pennants add a strong color accent without particle effects.
+        int pennantCount=low?1:2;
+        for(int i=0;i<pennantCount;i++) {
+            Vector3 p=new Vector3(i==0?-32f:31f,0,i==0?18f:22f);
+            var pole=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name="Old Brotherhood Banner Pole";
+            pole.transform.position=p+new Vector3(0,2.45f,0);
+            pole.transform.localScale=new Vector3(.075f,2.45f,.075f);
+            ConfigureStatic(pole,iron,Vector2.one);
+            Object.Destroy(pole.GetComponent<Collider>());
+            var banner=Cube("Torn Red Brotherhood Banner",p+new Vector3(.48f,3.75f,.02f),new Vector3(.92f,1.75f,.07f),cloth);
+            banner.transform.rotation=Quaternion.Euler(0,0,(i==0)?-3f:4f);
+            Cube("Banner Crossbar",p+new Vector3(.43f,4.55f,.02f),new Vector3(1.05f,.075f,.075f),timber);
+            Cube("Banner Iron Finial",p+new Vector3(0,4.98f,0),new Vector3(.15f,.20f,.15f),iron);
+        }
+
+        // Dark fractured seams break up the repeated stone-road tiles.
+        int crackCount=low?6:12;
+        for(int i=0;i<crackCount;i++) {
+            float z=-42f+i*7.2f;
+            float x=(i%2==0)?-.9f:1.1f;
+            var crack=Cube("Road Fracture Inlay",new Vector3(x,.047f,z),new Vector3(.055f,.012f,1.05f+(i%3)*.35f),new Color(.055f,.057f,.065f));
+            crack.transform.rotation=Quaternion.Euler(0,(i%2==0)?12f:-17f,(i%3-1)*3f);
         }
     }
 
