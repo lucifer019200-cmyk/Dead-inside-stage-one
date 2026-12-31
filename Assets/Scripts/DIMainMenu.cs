@@ -60,7 +60,7 @@ public class DIMainMenu : MonoBehaviour
 
     bool MenuButton(Rect rect, string label, GUIStyle style)
     {
-        if (GUI.Button(rect, label, style)) return true;
+        if (GUI.Button(rect, label, style)) { lastTouchFrame=Time.frameCount; return true; }
         if (lastTouchFrame==Time.frameCount || pendingTouchFrame!=Time.frameCount) return false;
         if (!rect.Contains(pendingTouchGuiPoint)) return false;
         lastTouchFrame=Time.frameCount;
