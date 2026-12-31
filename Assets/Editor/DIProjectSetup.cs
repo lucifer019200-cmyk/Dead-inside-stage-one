@@ -75,8 +75,8 @@ public static class DIProjectSetup {
             int t=0;
             for(int ring=0;ring<3;ring++)for(int i=0;i<8;i++){
                 int a=ring*8+i,b=ring*8+(i+1)%8,c=(ring+1)*8+i,d=(ring+1)*8+(i+1)%8;
-                triangles[t++]=a;triangles[t++]=c;triangles[t++]=b;
-                triangles[t++]=b;triangles[t++]=c;triangles[t++]=d;
+                triangles[t++]=a;triangles[t++]=b;triangles[t++]=c;
+                triangles[t++]=b;triangles[t++]=d;triangles[t++]=c;
             }
             for(int i=0;i<8;i++){
                 int next=(i+1)%8;
