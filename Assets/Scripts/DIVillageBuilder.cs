@@ -540,6 +540,11 @@ public class DIVillageBuilder : MonoBehaviour {
             AddPart(e.transform,"Hound Rear Leg Left",new Vector3(-.30f,-.42f,-.42f),new Vector3(.20f,.68f,.22f),hide);
             AddPart(e.transform,"Hound Rear Leg Right",new Vector3(.30f,-.42f,-.42f),new Vector3(.20f,.68f,.22f),hide);
             AddPart(e.transform,"Hound Tail",new Vector3(0,.12f,-.82f),new Vector3(.16f,.18f,.68f),hide);
+            AddPart(e.transform,"Hound Back Ridge",new Vector3(0,.40f,-.12f),new Vector3(.20f,.22f,.92f),new Color(.12f,.10f,.095f));
+            for(int spike=0;spike<3;spike++) {
+                var ridgeSpike=AddOrganicPart(e.transform,"Hound Ridge Spike "+spike,new Vector3(0,.57f,-.48f+spike*.34f),new Vector3(.13f,.30f,.14f),new Color(.22f,.19f,.17f));
+                ridgeSpike.transform.localRotation=Quaternion.Euler(0,0,-12f);
+            }
         }
         else {
             Color hide=color*1.12f;
@@ -561,6 +566,9 @@ public class DIVillageBuilder : MonoBehaviour {
                 Color metal=fallen?new Color(.31f,.29f,.27f):new Color(.22f,.25f,.34f);
                 AddPart(e.transform,"Broken Crown",new Vector3(0,1.22f,.05f),new Vector3(.7f,.22f,.48f),new Color(.38f,.31f,.22f));
                 AddPart(e.transform,"Boss Greatblade",new Vector3(.85f,.1f,.3f),new Vector3(.16f,.16f,1.8f),new Color(.48f,.49f,.53f));
+                AddPart(e.transform,"Boss Greatblade Crossguard",new Vector3(.85f,.1f,-.58f),new Vector3(.82f,.13f,.17f),metal);
+                AddPart(e.transform,"Boss Greatblade Grip",new Vector3(.85f,.1f,-.84f),new Vector3(.16f,.16f,.42f),new Color(.10f,.065f,.045f));
+                AddPart(e.transform,"Boss Greatblade Pommel",new Vector3(.85f,.1f,-1.08f),new Vector3(.24f,.24f,.20f),metal);
                 AddPart(e.transform,"Boss Chest Plate",new Vector3(0,.12f,.43f),new Vector3(.9f,.8f,.22f),metal);
                 AddPart(e.transform,"Boss Chest Sigil",new Vector3(0,.18f,.56f),new Vector3(.25f,.42f,.055f),accent);
                 AddPart(e.transform,"Boss War Mantle",new Vector3(0,-.28f,-.48f),new Vector3(1.05f,1.35f,.12f),accent);
