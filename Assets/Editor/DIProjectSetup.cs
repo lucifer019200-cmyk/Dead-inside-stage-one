@@ -129,7 +129,10 @@ public static class DIProjectSetup {
         MakeOn(headPivot.transform,"Left Eyebrow",new Vector3(-.083f,.118f,.172f),browScale,hair,PrimitiveType.Cube);
         MakeOn(headPivot.transform,"Right Eyebrow",new Vector3(.083f,.118f,.172f),browScale,hair,PrimitiveType.Cube);
         MakeOn(headPivot.transform,"Nose",new Vector3(0,-.015f,.205f),castiel?new Vector3(.052f,.085f,.065f):new Vector3(.047f,.075f,.058f),skin);
-        MakeOn(headPivot.transform,"Mouth",new Vector3(0,-.105f,.195f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Cube);
+        MakeOn(headPivot.transform,"Nose Bridge",new Vector3(0,.005f,.205f),new Vector3(.045f,.105f,.055f),skin,PrimitiveType.Sphere);
+        MakeOn(headPivot.transform,"Left Cheek",new Vector3(-.105f,-.045f,.155f),new Vector3(.075f,.07f,.045f),skin,PrimitiveType.Sphere);
+        MakeOn(headPivot.transform,"Right Cheek",new Vector3(.105f,-.045f,.155f),new Vector3(.075f,.07f,.045f),skin,PrimitiveType.Sphere);
+        MakeOn(headPivot.transform,"Mouth",new Vector3(0,-.105f,.195f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Capsule);
         MakeOn(headPivot.transform,"Hair Crown",new Vector3(0,.325f,-.035f),new Vector3(.36f,.13f,.32f),hair);
         MakeOn(headPivot.transform,"Hair Lock Left",new Vector3(-.16f,.20f,.10f),new Vector3(.13f,.23f,.16f),hair);
         MakeOn(headPivot.transform,"Hair Lock Right",new Vector3(.16f,.20f,.10f),new Vector3(.13f,.23f,.16f),hair);
@@ -161,8 +164,9 @@ public static class DIProjectSetup {
         }
 
         // Fine armor trim, rivets and layered cloth edging.
-        Make("Chest Plate Upper Trim",new Vector3(0,.665f,.255f),new Vector3(.46f,.035f,.035f),steel,PrimitiveType.Cube);
-        Make("Chest Plate Lower Trim",new Vector3(0,.205f,.255f),new Vector3(.40f,.028f,.03f),steel,PrimitiveType.Cube);
+        Make("Chest Plate Upper Trim",new Vector3(0,.665f,.255f),new Vector3(.46f,.035f,.035f),steel,PrimitiveType.Capsule);
+        Make("Chest Plate Lower Trim",new Vector3(0,.205f,.255f),new Vector3(.40f,.028f,.03f),steel,PrimitiveType.Capsule);
+        Make("Chest Crest Medallion",new Vector3(0,.47f,.315f),new Vector3(.12f,.16f,.035f),brotherAccent,PrimitiveType.Sphere);
         Make("Chest Rivet Left",new Vector3(-.205f,.48f,.292f),new Vector3(.045f,.045f,.025f),new Color(.62f,.57f,.43f));
         Make("Chest Rivet Right",new Vector3(.205f,.48f,.292f),new Vector3(.045f,.045f,.025f),new Color(.62f,.57f,.43f));
         Make("Belt Center Ornament",new Vector3(0,.075f,.282f),new Vector3(.075f,.075f,.035f),new Color(.68f,.52f,.30f));
@@ -176,8 +180,10 @@ public static class DIProjectSetup {
         Make("Right shoulder armor",new Vector3(.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
         Make("Left Shoulder Crest",new Vector3(-.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
         Make("Right Shoulder Crest",new Vector3(.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
-        Make("Left Pauldron Outer Plate",new Vector3(-.47f,.70f,.015f),new Vector3(.34f,.13f,.32f),armor,PrimitiveType.Cube);
-        Make("Right Pauldron Outer Plate",new Vector3(.47f,.70f,.015f),new Vector3(.34f,.13f,.32f),armor,PrimitiveType.Cube);
+        Make("Left Pauldron Outer Plate",new Vector3(-.47f,.70f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
+        Make("Right Pauldron Outer Plate",new Vector3(.47f,.70f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
+        Make("Left Pauldron Raised Ridge",new Vector3(-.47f,.80f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
+        Make("Right Pauldron Raised Ridge",new Vector3(.47f,.80f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
         Make("Left Pauldron Edge Trim",new Vector3(-.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
         Make("Right Pauldron Edge Trim",new Vector3(.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
         Make("Left Arm Leather Binding",new Vector3(-.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
