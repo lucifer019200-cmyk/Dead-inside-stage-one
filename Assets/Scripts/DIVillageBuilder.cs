@@ -475,6 +475,22 @@ public class DIVillageBuilder : MonoBehaviour {
             cp.transform.localScale=new Vector3(1.8f,1.4f,1.8f);
             cp.GetComponent<Renderer>().material.color=new Color(.12f,.65f,.85f);
             cp.GetComponent<Collider>().isTrigger=true;
+            Color stone=new Color(.19f,.21f,.25f),rune=new Color(.12f,.48f,.66f);
+            Cube("Checkpoint Stone Plinth "+(i+1),positions[i]+new Vector3(0,-.38f,0),new Vector3(3.0f,.38f,3.0f),stone);
+            int pillars=QualitySettings.GetQualityLevel()==0?2:4;
+            for(int p=0;p<pillars;p++) {
+                float angle=p*Mathf.PI*.5f;
+                Vector3 offset=new Vector3(Mathf.Cos(angle)*1.12f,1.05f,Mathf.Sin(angle)*1.12f);
+                Cube("Checkpoint Rune Pillar "+(i+1),positions[i]+offset,new Vector3(.22f,2.1f,.22f),stone);
+                Cube("Checkpoint Rune Inlay "+(i+1),positions[i]+offset+new Vector3(0,.05f,.12f),new Vector3(.07f,.72f,.035f),rune);
+            }
+            Cube("Checkpoint Broken Crown "+(i+1),positions[i]+new Vector3(0,2.12f,0),new Vector3(2.5f,.18f,.24f),stone);
+            var crystal=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            crystal.name="Checkpoint Soul Beacon "+(i+1);
+            crystal.transform.position=positions[i]+new Vector3(0,1.55f,0);
+            crystal.transform.localScale=new Vector3(.42f,.78f,.42f);
+            ConfigureStatic(crystal,new Color(.22f,.72f,.92f),Vector2.one);
+            var crystalCollider=crystal.GetComponent<Collider>();if(crystalCollider)Object.Destroy(crystalCollider);
             cp.AddComponent<DICheckpoint>().index=i+1;
         }
     }
