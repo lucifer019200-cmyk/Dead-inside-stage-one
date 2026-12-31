@@ -570,6 +570,8 @@ public class DIVillageBuilder : MonoBehaviour {
                 AddPart(e.transform,"Boss Greatblade Pommel",new Vector3(.85f,.1f,-1.08f),new Vector3(.24f,.24f,.20f),metal);
                 AddPart(e.transform,"Boss Chest Plate",new Vector3(0,.12f,.43f),new Vector3(.9f,.8f,.22f),metal);
                 AddPart(e.transform,"Boss Chest Sigil",new Vector3(0,.18f,.56f),new Vector3(.25f,.42f,.055f),accent);
+                AddOrganicPart(e.transform,"Boss Left Eye Glow",new Vector3(-.13f,.91f,.345f),new Vector3(.075f,.045f,.025f),fallen?new Color(.95f,.12f,.045f):new Color(.20f,.52f,1f));
+                AddOrganicPart(e.transform,"Boss Right Eye Glow",new Vector3(.13f,.91f,.345f),new Vector3(.075f,.045f,.025f),fallen?new Color(.95f,.12f,.045f):new Color(.20f,.52f,1f));
                 AddPart(e.transform,"Boss War Mantle",new Vector3(0,-.28f,-.48f),new Vector3(1.05f,1.35f,.12f),accent);
                 AddPart(e.transform,"Boss Left Arm Plate",new Vector3(-.58f,.05f,.08f),new Vector3(.32f,.72f,.42f),metal);
                 AddPart(e.transform,"Boss Right Arm Plate",new Vector3(.58f,.05f,.08f),new Vector3(.32f,.72f,.42f),metal);
