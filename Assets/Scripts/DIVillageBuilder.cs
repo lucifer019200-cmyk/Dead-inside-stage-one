@@ -542,8 +542,7 @@ public class DIVillageBuilder : MonoBehaviour {
             AddPart(e.transform,"Hound Tail",new Vector3(0,.12f,-.82f),new Vector3(.16f,.18f,.68f),hide);
             AddPart(e.transform,"Hound Back Ridge",new Vector3(0,.40f,-.12f),new Vector3(.20f,.22f,.92f),new Color(.12f,.10f,.095f));
             for(int spike=0;spike<3;spike++) {
-                var ridgeSpike=AddOrganicPart(e.transform,"Hound Ridge Spike "+spike,new Vector3(0,.57f,-.48f+spike*.34f),new Vector3(.13f,.30f,.14f),new Color(.22f,.19f,.17f));
-                ridgeSpike.transform.localRotation=Quaternion.Euler(0,0,-12f);
+                AddOrganicPart(e.transform,"Hound Ridge Spike "+spike,new Vector3(0,.57f,-.48f+spike*.34f),new Vector3(.13f,.30f,.14f),new Color(.22f,.19f,.17f));
             }
         }
         else {
