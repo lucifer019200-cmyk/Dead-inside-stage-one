@@ -613,6 +613,24 @@ public class DIVillageBuilder : MonoBehaviour {
             AddPart(e.transform,"Ragged Shoulder Left",new Vector3(-.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
             AddPart(e.transform,"Ragged Shoulder Right",new Vector3(.48f,.43f,0),new Vector3(.42f,.34f,.5f),color*1.22f);
             AddPart(e.transform,"Iron Face Mask",new Vector3(0,.88f,.32f),new Vector3(.42f,.35f,.12f),new Color(.22f,.23f,.25f));
+            if(!boss&&n.Contains("Forest")) {
+                AddPart(e.transform,"Forest Stalker Bark Shoulder Left",new Vector3(-.50f,.48f,-.02f),new Vector3(.42f,.46f,.48f),new Color(.12f,.17f,.12f));
+                AddPart(e.transform,"Forest Stalker Bark Shoulder Right",new Vector3(.50f,.48f,-.02f),new Vector3(.42f,.46f,.48f),new Color(.12f,.17f,.12f));
+                AddPart(e.transform,"Forest Stalker Antler Left",new Vector3(-.30f,1.34f,-.02f),new Vector3(.13f,.58f,.13f),new Color(.20f,.16f,.11f));
+                AddPart(e.transform,"Forest Stalker Antler Right",new Vector3(.30f,1.34f,-.02f),new Vector3(.13f,.58f,.13f),new Color(.20f,.16f,.11f));
+                AddPart(e.transform,"Forest Stalker Moss Mantle",new Vector3(0,-.28f,-.36f),new Vector3(.94f,.85f,.16f),new Color(.10f,.15f,.10f));
+            }
+            if(!boss&&n.Contains("Sentinel")) {
+                AddPart(e.transform,"Ruin Sentinel Crown Ridge",new Vector3(0,1.30f,.02f),new Vector3(.18f,.56f,.18f),new Color(.43f,.37f,.25f));
+                AddPart(e.transform,"Ruin Sentinel Stone Shoulder Left",new Vector3(-.58f,.45f,.02f),new Vector3(.46f,.42f,.52f),new Color(.32f,.29f,.23f));
+                AddPart(e.transform,"Ruin Sentinel Stone Shoulder Right",new Vector3(.58f,.45f,.02f),new Vector3(.46f,.42f,.52f),new Color(.32f,.29f,.23f));
+                AddPart(e.transform,"Ruin Sentinel Chest Plate",new Vector3(0,.10f,.34f),new Vector3(.70f,.72f,.16f),new Color(.37f,.34f,.28f));
+            }
+            if(!boss&&n.Contains("Abyss")) {
+                AddPart(e.transform,"Abyss Guard Horn Left",new Vector3(-.32f,1.24f,.02f),new Vector3(.16f,.48f,.16f),new Color(.16f,.14f,.25f));
+                AddPart(e.transform,"Abyss Guard Horn Right",new Vector3(.32f,1.24f,.02f),new Vector3(.16f,.48f,.16f),new Color(.16f,.14f,.25f));
+                AddPart(e.transform,"Abyss Guard Chest Sigil",new Vector3(0,.18f,.34f),new Vector3(.22f,.32f,.05f),new Color(.15f,.28f,.58f));
+            }
             if(boss){
                 bool fallen=n.Contains("Fallen");
                 Color accent=fallen?new Color(.42f,.075f,.055f):new Color(.12f,.20f,.42f);
