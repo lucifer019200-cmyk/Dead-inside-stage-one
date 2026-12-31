@@ -13,6 +13,29 @@ public class DIMainMenu : MonoBehaviour
     DILocalization.Language language = DILocalization.Language.English;
     GUIStyle menuTitleStyle, menuBodyStyle, menuButtonStyle;
     int menuStyleWidth=-1;
+    int lastTouchFrame=-1;
+
+    // IMGUI buttons normally receive Android taps as mouse events. This fallback
+    // handles devices/configurations where Unity does not synthesize those events.
+    bool MenuButton(Rect rect, string label, GUIStyle style)
+    {
+        if (GUI.Button(rect, label, style)) return true;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (lastTouchFrame == Time.frameCount) return false;
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            if (touch.phase != TouchPhase.Ended) continue;
+            Vector2 guiPoint = new Vector2(touch.position.x, Screen.height - touch.position.y);
+            if (rect.Contains(guiPoint))
+            {
+                lastTouchFrame = Time.frameCount;
+                return true;
+            }
+        }
+#endif
+        return false;
+    }
 
     readonly string[] introEnglish = {
         "The village has fallen silent. Its homes stand broken, and something moves beyond the ruined roads.",
@@ -73,7 +96,7 @@ public class DIMainMenu : MonoBehaviour
         if (page == Page.Language)
         {
             GUI.Label(new Rect(x + 24, y + h * .25f, w - 48, 40), "CHOOSE LANGUAGE  /  اختر اللغة", menuBodyStyle);
-            if (GUI.Button(new Rect(x + 40, y + h * .44f, w - 80, buttonHeight), "ENGLISH", menuButtonStyle)) ChooseLanguage(DILocalization.Language.English);
+            if (MenuButton(new Rect(x + 40, y + h * .44f, w - 80, buttonHeight), "ENGLISH", menuButtonStyle)) ChooseLanguage(DILocalization.Language.English);
             if (GUI.Button(new Rect(x + 40, y + h * .63f, w - 80, buttonHeight), DIArabicText.Shape("العربية"), menuButtonStyle)) ChooseLanguage(DILocalization.Language.Arabic);
             return;
         }
