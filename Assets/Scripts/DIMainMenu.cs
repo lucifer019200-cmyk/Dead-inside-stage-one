@@ -167,8 +167,8 @@ public class DIMainMenu : MonoBehaviour
             "DI_SwordLevel", "DI_GroundLevel", "DI_FallenKnightDefeated", "DI_AbyssLordDefeated", "DI_Started"
         };
         foreach (string key in progressKeys) PlayerPrefs.DeleteKey(key);
-        for(int i=1;i<=16;i++)PlayerPrefs.DeleteKey("DI_EnemyDefeated_"+i);
-        for(int i=1;i<=5;i++)PlayerPrefs.DeleteKey("DI_PickupDefeated_"+i);
+        for(int i=1;i<=128;i++)PlayerPrefs.DeleteKey("DI_EnemyDefeated_"+i);
+        for(int i=1;i<=64;i++)PlayerPrefs.DeleteKey("DI_PickupDefeated_"+i);
         PlayerPrefs.SetInt("DI_Started", 0);
         PlayerPrefs.Save();
         menuStatus = Text("New journey started.", "بدأت رحلة جديدة.");
