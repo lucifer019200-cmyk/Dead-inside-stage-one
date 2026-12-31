@@ -43,11 +43,11 @@ public static class DIArabicText
     public static string Shape(string value)
     {
         if (string.IsNullOrEmpty(value)) return value;
-        string[] lines=value.Split('\\n');
+        string[] lines=value.Split('\n');
         StringBuilder result=new StringBuilder(value.Length);
         for(int line=0;line<lines.Length;line++)
         {
-            if(line>0) result.Append('\\n');
+            if(line>0) result.Append('\n');
             string[] words=lines[line].Split(' ');
             for(int w=words.Length-1;w>=0;w--)
             {
