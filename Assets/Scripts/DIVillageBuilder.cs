@@ -142,6 +142,16 @@ public class DIVillageBuilder : MonoBehaviour {
                 var buttress=Cube("Abyss Castle Wall Buttress",new Vector3(x+side*7.2f,4.4f,z-1.25f),new Vector3(1.35f,8.8f,2.5f),new Color(.075f,.07f,.095f));
                 buttress.transform.rotation=Quaternion.Euler(0,0,side*5f);
             }
+            for(int slit=0;slit<3;slit++) {
+                float sx=x-5f+slit*5f;
+                Cube("Abyss Castle Arrow Slit",new Vector3(sx,5.7f,z-1.08f),new Vector3(.18f,1.25f,.055f),new Color(.018f,.022f,.035f));
+            }
+            int teeth=QualitySettings.GetQualityLevel()==0?3:5;
+            for(int tooth=0;tooth<teeth;tooth++) {
+                float tx=x-7f+tooth*(14f/(teeth-1));
+                float h=(tooth+i)%3==0?1.1f:.72f;
+                Cube("Abyss Castle Broken Battlement",new Vector3(tx,10f+h*.5f,z),new Vector3(1.15f,h,2.25f),new Color(.105f,.095f,.13f));
+            }
         }
     }
 
@@ -546,6 +556,19 @@ public class DIVillageBuilder : MonoBehaviour {
                 AddPart(e.transform,"Boss Waist Guard",new Vector3(0,-.48f,.34f),new Vector3(.85f,.25f,.2f),accent);
                 AddPart(e.transform,"Boss Left Greave",new Vector3(-.28f,-.82f,.12f),new Vector3(.28f,.48f,.32f),metal);
                 AddPart(e.transform,"Boss Right Greave",new Vector3(.28f,-.82f,.12f),new Vector3(.28f,.48f,.32f),metal);
+                if(fallen) {
+                    AddPart(e.transform,"Fallen Knight Broken Brow",new Vector3(0,1.12f,.34f),new Vector3(.62f,.14f,.12f),metal);
+                    AddPart(e.transform,"Fallen Knight Crown Spike Left",new Vector3(-.27f,1.43f,.02f),new Vector3(.13f,.55f,.14f),metal);
+                    AddPart(e.transform,"Fallen Knight Crown Spike Right",new Vector3(.25f,1.36f,.02f),new Vector3(.12f,.42f,.13f),metal);
+                    AddPart(e.transform,"Fallen Knight Red Chest Slash",new Vector3(0,.22f,.565f),new Vector3(.08f,.52f,.035f),accent);
+                    AddPart(e.transform,"Fallen Knight Shoulder Crest",new Vector3(-.61f,.47f,.05f),new Vector3(.38f,.16f,.48f),accent);
+                } else {
+                    AddPart(e.transform,"Abyss Lord Crown Center",new Vector3(0,1.48f,.02f),new Vector3(.20f,.78f,.18f),metal);
+                    AddPart(e.transform,"Abyss Lord Crown Horn Left",new Vector3(-.39f,1.40f,.02f),new Vector3(.14f,.68f,.16f),metal);
+                    AddPart(e.transform,"Abyss Lord Crown Horn Right",new Vector3(.39f,1.40f,.02f),new Vector3(.14f,.68f,.16f),metal);
+                    AddPart(e.transform,"Abyss Lord Chest Rune",new Vector3(0,.18f,.575f),new Vector3(.30f,.10f,.035f),accent);
+                    AddPart(e.transform,"Abyss Lord Mantle Clasp",new Vector3(0,.58f,-.56f),new Vector3(.24f,.24f,.07f),metal);
+                }
             }
         }
         var ai=e.AddComponent<DIEnemy>();ai.health=hp;ai.damage=dmg;ai.speed=speed;ai.boss=boss;ai.persistentIndex=spawnId;ai.activationRadius=boss?18f:52f;if(boss)e.AddComponent<DIBossDialogue>();
