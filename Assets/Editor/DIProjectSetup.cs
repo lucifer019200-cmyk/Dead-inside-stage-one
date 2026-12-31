@@ -6,6 +6,14 @@ using System.IO;
 using System.Collections.Generic;
 
 public static class DIProjectSetup {
+    static void SetOwnedMaterialColor(Renderer renderer,Color color) {
+        if(!renderer) return;
+        Material source=renderer.sharedMaterial;
+        if(!source) return;
+        var ownedMaterial=new Material(source);
+        ownedMaterial.color=color;
+        renderer.sharedMaterial=ownedMaterial;
+    }
     static bool suppressBuildDialog = false;
     public static void CreateForBuild() {
         suppressBuildDialog = true;
@@ -180,7 +188,7 @@ public static class DIProjectSetup {
         guard.transform.localPosition=new Vector3(0,0,.045f);
         guard.transform.localScale=new Vector3(.56f,.075f,.13f);
         guard.transform.localRotation=Quaternion.Euler(0,0,-4f);
-        guard.GetComponent<Renderer>().sharedMaterial.color=new Color(.24f,.27f,.32f);
+        SetOwnedMaterialColor(guard.GetComponent<Renderer>(),new Color(.24f,.27f,.32f));
         Object.DestroyImmediate(guard.GetComponent<Collider>());
 
         var grip=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -189,7 +197,7 @@ public static class DIProjectSetup {
         grip.transform.localPosition=new Vector3(0,0,-.17f);
         grip.transform.localRotation=Quaternion.Euler(90,0,0);
         grip.transform.localScale=new Vector3(.052f,.13f,.052f);
-        grip.GetComponent<Renderer>().sharedMaterial.color=new Color(.12f,.075f,.05f);
+        SetOwnedMaterialColor(grip.GetComponent<Renderer>(),new Color(.12f,.075f,.05f));
         Object.DestroyImmediate(grip.GetComponent<Collider>());
 
         var pommel=GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -197,7 +205,7 @@ public static class DIProjectSetup {
         pommel.transform.SetParent(sword.transform,false);
         pommel.transform.localPosition=new Vector3(0,0,-.31f);
         pommel.transform.localScale=new Vector3(.13f,.13f,.13f);
-        pommel.GetComponent<Renderer>().sharedMaterial.color=new Color(.31f,.33f,.37f);
+        SetOwnedMaterialColor(pommel.GetComponent<Renderer>(),new Color(.31f,.33f,.37f));
         Object.DestroyImmediate(pommel.GetComponent<Collider>());
 
         var trailAnchor=new GameObject("Blade Trail Anchor");
@@ -330,7 +338,7 @@ public static class DIProjectSetup {
         var manager=new GameObject("GAME SYSTEMS");manager.AddComponent<DIGameManager>();manager.AddComponent<DIHUD>();manager.AddComponent<DIBossBar>();manager.AddComponent<DIProgression>();manager.AddComponent<DIAndroidDisplay>();manager.AddComponent<DISoundManager>();
         var world=new GameObject("THE FORGOTTEN VILLAGE");world.AddComponent<DIVillageBuilder>();world.AddComponent<DIAtmosphere>();
         var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="CASTIEL - PLAYER (TALLER / BROADER)";player.transform.position=new Vector3(0,.73f,0);player.transform.localScale=new Vector3(1.02f,1.10f,1.02f);
-        player.GetComponent<Renderer>().sharedMaterial.color=new Color(.105f,.12f,.16f);Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
+        SetOwnedMaterialColor(player.GetComponent<Renderer>(),new Color(.105f,.12f,.16f));Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         var cc=player.AddComponent<CharacterController>();cc.height=2.05f;cc.radius=.42f;cc.center=new Vector3(0,.36f,0);cc.stepOffset=.35f;cc.slopeLimit=48;
         player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
         AddHumanDetails(player.transform,true);player.GetComponent<Renderer>().enabled=false;player.AddComponent<DIProceduralAnimation>();
@@ -338,7 +346,7 @@ public static class DIProjectSetup {
         var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),1f);
         var castielHand=player.transform.Find("Right Arm Pivot/Right Elbow Pivot");
         if(castielHand)sword.transform.SetParent(castielHand,true);
-        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);companion.GetComponent<Renderer>().sharedMaterial.color=new Color(.18f,.23f,.31f);Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
+        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);SetOwnedMaterialColor(companion.GetComponent<Renderer>(),new Color(.18f,.23f,.31f));Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
         var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",new Vector3(.58f,-.12f,.48f),Quaternion.Euler(12,0,-18),.84f);
         var kayanHand=companion.transform.Find("Right Arm Pivot/Right Elbow Pivot");
         if(kayanHand)kayanSword.transform.SetParent(kayanHand,true);
