@@ -55,7 +55,27 @@ public class DIVillageBuilder : MonoBehaviour {
         for(int i=0;i<forestTreeCount;i++){
             float x=62+(i%7)*15f,z=-48+(i/7)*31f;
             var trunk=GameObject.CreatePrimitive(PrimitiveType.Cylinder);trunk.name="Dark Forest Ancient Tree";trunk.transform.position=new Vector3(x,4,z);trunk.transform.localScale=new Vector3(1.1f,4.5f,1.1f);ConfigureStatic(trunk,new Color(.075f,.055f,.045f),Vector2.one);
-            var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Dark Forest Canopy";crown.transform.position=new Vector3(x,9,z);crown.transform.localScale=new Vector3(6,7,6);ConfigureStatic(crown,new Color(.035f,.095f,.055f),new Vector2(2.4f,2.4f));Object.Destroy(crown.GetComponent<Collider>());
+            // Three overlapping canopy tiers read as an old, wind-shaped pine rather than a round blob.
+            int canopyTiers=QualitySettings.GetQualityLevel()==0?2:3;
+            for(int tier=0;tier<canopyTiers;tier++) {
+                var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.name="Dark Forest Layered Canopy";
+                crown.transform.position=new Vector3(x,7.4f+tier*1.45f,z);
+                float width=5.5f-tier*.85f;
+                crown.transform.localScale=new Vector3(width,3.6f-tier*.42f,width);
+                crown.transform.rotation=Quaternion.Euler(0,i*19f+tier*13f,(i%2==0)?-3f:3f);
+                ConfigureStatic(crown,new Color(.028f+tier*.006f,.075f+tier*.012f,.043f+tier*.006f),new Vector2(2.2f,2.2f));
+                Object.Destroy(crown.GetComponent<Collider>());
+            }
+            for(int side=-1;side<=1;side+=2) {
+                var branch=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                branch.name="Dark Forest Twisted Branch";
+                branch.transform.position=new Vector3(x+side*1.35f,5.8f,z);
+                branch.transform.rotation=Quaternion.Euler(0,0,side*48f);
+                branch.transform.localScale=new Vector3(.24f,1.8f,.24f);
+                ConfigureStatic(branch,new Color(.065f,.047f,.038f),Vector2.one);
+                Object.Destroy(branch.GetComponent<Collider>());
+            }
         }
         int ruinColumnCount=QualitySettings.GetQualityLevel()==0?8:12;
         for(int i=0;i<ruinColumnCount;i++){
