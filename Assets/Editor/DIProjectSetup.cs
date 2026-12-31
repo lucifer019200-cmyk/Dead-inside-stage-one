@@ -110,6 +110,17 @@ public static class DIProjectSetup {
             Make("Short Side Hair Right",new Vector3(.17f,1.06f,-.015f),new Vector3(.09f,.21f,.15f),hair);
         }
 
+        // Fine armor trim, rivets and layered cloth edging.
+        Make("Chest Plate Upper Trim",new Vector3(0,.665f,.255f),new Vector3(.46f,.035f,.035f),steel,PrimitiveType.Cube);
+        Make("Chest Plate Lower Trim",new Vector3(0,.205f,.255f),new Vector3(.40f,.028f,.03f),steel,PrimitiveType.Cube);
+        Make("Chest Rivet Left",new Vector3(-.205f,.48f,.292f),new Vector3(.045f,.045f,.025f),new Color(.62f,.57f,.43f));
+        Make("Chest Rivet Right",new Vector3(.205f,.48f,.292f),new Vector3(.045f,.045f,.025f),new Color(.62f,.57f,.43f));
+        Make("Belt Center Ornament",new Vector3(0,.075f,.282f),new Vector3(.075f,.075f,.035f),new Color(.68f,.52f,.30f));
+        Make("Left Shoulder Rivet",new Vector3(-.43f,.69f,.13f),new Vector3(.055f,.055f,.04f),new Color(.62f,.57f,.43f));
+        Make("Right Shoulder Rivet",new Vector3(.43f,.69f,.13f),new Vector3(.055f,.055f,.04f),new Color(.62f,.57f,.43f));
+        Make("Coat Hem Left",new Vector3(-.20f,-.69f,-.19f),new Vector3(.22f,.035f,.025f),steel,PrimitiveType.Cube);
+        Make("Coat Hem Right",new Vector3(.20f,-.69f,-.19f),new Vector3(.22f,.035f,.025f),steel,PrimitiveType.Cube);
+
         // Shoulder armor and articulated arms.
         Make("Left shoulder armor",new Vector3(-.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
         Make("Right shoulder armor",new Vector3(.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
