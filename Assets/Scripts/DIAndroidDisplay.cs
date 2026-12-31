@@ -24,7 +24,11 @@ public sealed class DIAndroidDisplay : MonoBehaviour
         // Stable defaults for entry-level Android devices; the in-game quality menu
         // remains responsible for switching visual quality presets.
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = 30;
+        // Re-apply the selected preset when StageOne loads. The menu scene is
+        // destroyed during scene activation, so its frame-rate setting must be
+        // restored here instead of silently forcing every device back to 30 FPS.
+        int quality = Mathf.Clamp(PlayerPrefs.GetInt("DI_Quality", 0), 0, 2);
+        Application.targetFrameRate = quality == 0 ? 30 : quality == 1 ? 45 : 60;
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
     }
 
