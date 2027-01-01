@@ -554,8 +554,10 @@ public static class DIProjectSetup {
         var moonlight=new GameObject("MENU MOONLIGHT");
         var light=moonlight.AddComponent<Light>();
         light.type=LightType.Directional;
-        light.intensity=.72f;
-        light.color=new Color(.54f,.63f,.86f);
+        light.intensity=.78f;
+        light.color=new Color(.58f,.67f,.91f);
+        light.shadows=LightShadows.Soft;
+        light.shadowStrength=.68f;
         moonlight.transform.rotation=Quaternion.Euler(36f,-28f,0f);
 
         // Soft local rim lights separate the brothers from the dark village
