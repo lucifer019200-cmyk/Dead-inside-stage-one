@@ -28,6 +28,7 @@ public static class DIProjectSetup {
         Color skin=new Color(.68f,.52f,.42f);
         Color leather=new Color(.12f,.075f,.045f);
         Color steel=new Color(.24f,.27f,.32f);
+        Color brotherAccent=castiel?new Color(.62f,.075f,.075f):new Color(.08f,.36f,.68f);
         Dictionary<string,Material> characterMaterials=new Dictionary<string,Material>();
         Material GetMaterial(Color color){
             string key=ColorUtility.ToHtmlStringRGBA(color);
@@ -56,6 +57,48 @@ public static class DIProjectSetup {
             var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);
             return o;
         }
+        GameObject MakeHumanHead(Transform parent,string n,Vector3 pos,Vector3 scale,Color color){
+            var obj=new GameObject(n);
+            obj.transform.SetParent(parent,false);
+            obj.transform.localPosition=pos;
+            obj.transform.localScale=scale;
+            const int segments=12;
+            float[] ys={-.50f,-.37f,-.12f,.15f,.36f,.50f};
+            float[] widths={.22f,.36f,.48f,.47f,.38f,.16f};
+            float[] depths={.25f,.34f,.405f,.39f,.31f,.15f};
+            Vector3[] vertices=new Vector3[ys.Length*segments+2];
+            for(int ring=0;ring<ys.Length;ring++){
+                for(int i=0;i<segments;i++){
+                    float angle=(Mathf.PI*2f*i)/segments;
+                    vertices[ring*segments+i]=new Vector3(Mathf.Sin(angle)*widths[ring],ys[ring],Mathf.Cos(angle)*depths[ring]);
+                }
+            }
+            int bottom=ys.Length*segments,top=bottom+1;
+            vertices[bottom]=new Vector3(0,ys[0],0);
+            vertices[top]=new Vector3(0,ys[ys.Length-1],0);
+            int[] triangles=new int[(ys.Length-1)*segments*6+segments*6];
+            int t=0;
+            for(int ring=0;ring<ys.Length-1;ring++)for(int i=0;i<segments;i++){
+                int a=ring*segments+i,b=ring*segments+(i+1)%segments;
+                int d=(ring+1)*segments+(i+1)%segments,e=(ring+1)*segments+i;
+                triangles[t++]=a;triangles[t++]=b;triangles[t++]=e;
+                triangles[t++]=b;triangles[t++]=d;triangles[t++]=e;
+            }
+            for(int i=0;i<segments;i++){
+                int next=(i+1)%segments;
+                triangles[t++]=bottom;triangles[t++]=next;triangles[t++]=i;
+                int a=(ys.Length-1)*segments+i,b=(ys.Length-1)*segments+next;
+                triangles[t++]=top;triangles[t++]=a;triangles[t++]=b;
+            }
+            var mesh=new Mesh();
+            mesh.name=n+" - Sculpted Low Poly Mesh";
+            mesh.vertices=vertices;mesh.triangles=triangles;
+            mesh.RecalculateNormals();mesh.RecalculateBounds();
+            obj.AddComponent<MeshFilter>().sharedMesh=mesh;
+            obj.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(color);
+            return obj;
+        }
+
         GameObject MakeTaperedTorso(){
             var o=new GameObject("Tapered Black Chest Armor");
             o.transform.SetParent(root,false);
@@ -90,7 +133,7 @@ public static class DIProjectSetup {
             return o;
         }
 
-        // Neck and layered torso silhouette.
+        // Faceted tapered hair strands: custom meshes replace the rounded primitive hair clumps.\n        GameObject MakeHairStrand(Transform parent,string name,Vector3 start,Vector3 end,float width){\n            var go=new GameObject(name);go.transform.SetParent(parent,false);\n            Vector3 axis=(end-start).normalized;Vector3 side=Vector3.Cross(axis,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();Vector3 depth=Vector3.Cross(axis,side).normalized;\n            Vector3[] v=new Vector3[12];float[] taper={1f,.88f,.64f,.34f};\n            for(int ring=0;ring<4;ring++){float t=ring/3f;Vector3 center=Vector3.Lerp(start,end,t);float w=width*taper[ring];v[ring*3]=center+side*w;v[ring*3+1]=center-side*w;v[ring*3+2]=center+depth*w*.48f;}\n            int[] tri={0,3,1,1,3,4,1,4,2,2,4,5,2,5,0,0,5,3,3,6,4,4,6,7,4,7,5,5,7,8,5,8,3,3,8,6,6,9,7,7,9,10,7,10,8,8,10,11,8,11,6,6,11,9};\n            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();\n            go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(hair);return go;\n        }\n\n        // Curved low-poly cloth ribbon used for scarf tails and the chest drape.\n        GameObject MakeClothRibbon(Transform parent,string name,Vector3[] centers,float[] widths){\n            var go=new GameObject(name);go.transform.SetParent(parent,false);Vector3[] v=new Vector3[centers.Length*2];\n            for(int i=0;i<centers.Length;i++){Vector3 tangent=(i==centers.Length-1?centers[i]-centers[i-1]:centers[Mathf.Min(i+1,centers.Length-1)]-centers[i]).normalized;Vector3 side=Vector3.Cross(tangent,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();v[i*2]=centers[i]-side*widths[i];v[i*2+1]=centers[i]+side*widths[i];}\n            int[] tri=new int[(centers.Length-1)*12];int t=0;for(int i=0;i<centers.Length-1;i++){int a=i*2,b=a+1,d=a+2,e=a+3;tri[t++]=a;tri[t++]=b;tri[t++]=d;tri[t++]=b;tri[t++]=e;tri[t++]=d;tri[t++]=d;tri[t++]=b;tri[t++]=a;tri[t++]=d;tri[t++]=e;tri[t++]=b;}\n            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(cloth);return go;\n        }\n\n        // Neck and layered torso silhouette.
         Make("Neck",new Vector3(0,.69f,.015f),new Vector3(.22f,.28f,.22f),skin);
         MakeTaperedTorso();
         Make("Chest Plate Center",new Vector3(0,.43f,.238f),new Vector3(.43f,.48f,.105f),new Color(.095f,.11f,.14f));
@@ -110,7 +153,7 @@ public static class DIProjectSetup {
         var headPivot=new GameObject("Human head");
         headPivot.transform.SetParent(root,false);
         headPivot.transform.localPosition=new Vector3(0,.96f,.02f);
-        MakeOn(headPivot.transform,"Head Mesh",Vector3.zero,castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
+        MakeHumanHead(headPivot.transform,"Head Mesh",Vector3.zero,castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
         MakeOn(headPivot.transform,"Jaw",new Vector3(0,-.17f,.055f),castiel?new Vector3(.29f,.19f,.29f):new Vector3(.265f,.155f,.27f),skin);
         MakeOn(headPivot.transform,"Black hair",new Vector3(0,.24f,-.045f),new Vector3(.41f,.24f,.39f),hair);
         MakeOn(headPivot.transform,"Hair Fringe",new Vector3(0,.145f,.16f),new Vector3(.34f,.13f,.13f),hair);
@@ -129,7 +172,10 @@ public static class DIProjectSetup {
         MakeOn(headPivot.transform,"Left Eyebrow",new Vector3(-.083f,.118f,.172f),browScale,hair,PrimitiveType.Cube);
         MakeOn(headPivot.transform,"Right Eyebrow",new Vector3(.083f,.118f,.172f),browScale,hair,PrimitiveType.Cube);
         MakeOn(headPivot.transform,"Nose",new Vector3(0,-.015f,.205f),castiel?new Vector3(.052f,.085f,.065f):new Vector3(.047f,.075f,.058f),skin);
-        MakeOn(headPivot.transform,"Mouth",new Vector3(0,-.105f,.195f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Cube);
+        MakeOn(headPivot.transform,"Nose Bridge",new Vector3(0,.005f,.205f),new Vector3(.045f,.105f,.055f),skin,PrimitiveType.Sphere);
+        MakeOn(headPivot.transform,"Left Cheek",new Vector3(-.105f,-.045f,.155f),new Vector3(.075f,.07f,.045f),skin,PrimitiveType.Sphere);
+        MakeOn(headPivot.transform,"Right Cheek",new Vector3(.105f,-.045f,.155f),new Vector3(.075f,.07f,.045f),skin,PrimitiveType.Sphere);
+        MakeOn(headPivot.transform,"Mouth",new Vector3(0,-.105f,.195f),new Vector3(.075f,.014f,.012f),new Color(.19f,.065f,.06f),PrimitiveType.Capsule);
         MakeOn(headPivot.transform,"Hair Crown",new Vector3(0,.325f,-.035f),new Vector3(.36f,.13f,.32f),hair);
         MakeOn(headPivot.transform,"Hair Lock Left",new Vector3(-.16f,.20f,.10f),new Vector3(.13f,.23f,.16f),hair);
         MakeOn(headPivot.transform,"Hair Lock Right",new Vector3(.16f,.20f,.10f),new Vector3(.13f,.23f,.16f),hair);
@@ -139,9 +185,13 @@ public static class DIProjectSetup {
         Make("Collar Back",new Vector3(0,.72f,-.18f),new Vector3(.42f,.12f,.15f),leather);
 
         if(castiel){
-            MakeOn(headPivot.transform,"Long tied hair",new Vector3(0,-.13f,-.29f),new Vector3(.15f,.67f,.16f),hair,PrimitiveType.Capsule);
-            MakeOn(headPivot.transform,"Left Loose Hair Strand",new Vector3(-.15f,-.19f,-.21f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
-            MakeOn(headPivot.transform,"Right Loose Hair Strand",new Vector3(.15f,-.19f,-.21f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
+            MakeHairStrand(headPivot.transform,"Castiel Long Ponytail Core",new Vector3(0,-.05f,-.28f),new Vector3(0,-.91f,-.58f),.115f);
+            MakeHairStrand(headPivot.transform,"Castiel Ponytail Left Lock",new Vector3(-.07f,-.12f,-.30f),new Vector3(-.23f,-.76f,-.51f),.075f);
+            MakeHairStrand(headPivot.transform,"Castiel Ponytail Right Lock",new Vector3(.07f,-.12f,-.30f),new Vector3(.19f,-.82f,-.55f),.072f);
+            MakeHairStrand(headPivot.transform,"Castiel Side Hair Left",new Vector3(-.22f,.12f,.02f),new Vector3(-.31f,-.35f,.10f),.065f);
+            MakeHairStrand(headPivot.transform,"Castiel Side Hair Right",new Vector3(.22f,.12f,.02f),new Vector3(.29f,-.26f,.12f),.06f);
+            MakeHairStrand(headPivot.transform,"Castiel Crown Spike A",new Vector3(-.10f,.32f,-.02f),new Vector3(-.28f,.52f,-.08f),.075f);
+            MakeHairStrand(headPivot.transform,"Castiel Crown Spike B",new Vector3(.02f,.34f,-.02f),new Vector3(.18f,.55f,-.07f),.07f);
             var castielFringeLeft=MakeOn(headPivot.transform,"Castiel Swept Fringe Left",new Vector3(-.12f,.145f,.17f),new Vector3(.12f,.23f,.12f),hair,PrimitiveType.Capsule);
             castielFringeLeft.transform.localRotation=Quaternion.Euler(0,0,-24f);
             var castielFringeRight=MakeOn(headPivot.transform,"Castiel Swept Fringe Right",new Vector3(.10f,.16f,.17f),new Vector3(.11f,.19f,.11f),hair,PrimitiveType.Capsule);
@@ -152,17 +202,18 @@ public static class DIProjectSetup {
             Make("Red Scarf",new Vector3(0,.69f,-.025f),new Vector3(.64f,.15f,.29f),cloth);
         }else{
             Make("Blue Scarf",new Vector3(0,.68f,-.025f),new Vector3(.60f,.14f,.26f),cloth);
-            MakeOn(headPivot.transform,"Short Side Hair Left",new Vector3(-.17f,.10f,-.035f),new Vector3(.09f,.21f,.15f),hair);
-            MakeOn(headPivot.transform,"Short Side Hair Right",new Vector3(.17f,.10f,-.035f),new Vector3(.09f,.21f,.15f),hair);
-            var kayanFringe=MakeOn(headPivot.transform,"Kayan Swept Front Fringe",new Vector3(.02f,.17f,.17f),new Vector3(.15f,.18f,.12f),hair,PrimitiveType.Capsule);
-            kayanFringe.transform.localRotation=Quaternion.Euler(0,0,12f);
-            var kayanSideLock=MakeOn(headPivot.transform,"Kayan Side Hair Lock",new Vector3(-.22f,.06f,.02f),new Vector3(.08f,.22f,.11f),hair,PrimitiveType.Capsule);
-            kayanSideLock.transform.localRotation=Quaternion.Euler(0,0,-12f);
+            MakeHairStrand(headPivot.transform,"Kayan Side Hair Left",new Vector3(-.18f,.15f,.02f),new Vector3(-.27f,-.17f,.09f),.065f);
+            MakeHairStrand(headPivot.transform,"Kayan Side Hair Right",new Vector3(.18f,.15f,.02f),new Vector3(.27f,-.12f,.10f),.06f);
+            MakeHairStrand(headPivot.transform,"Kayan Fringe Center",new Vector3(-.03f,.30f,.12f),new Vector3(-.10f,.02f,.24f),.075f);
+            MakeHairStrand(headPivot.transform,"Kayan Fringe Right",new Vector3(.08f,.30f,.12f),new Vector3(.18f,.04f,.22f),.07f);
+            MakeHairStrand(headPivot.transform,"Kayan Fringe Left",new Vector3(-.12f,.27f,.10f),new Vector3(-.22f,.02f,.19f),.065f);
+            MakeHairStrand(headPivot.transform,"Kayan Crown Spike",new Vector3(.02f,.34f,-.02f),new Vector3(.12f,.49f,-.06f),.065f);
         }
 
         // Fine armor trim, rivets and layered cloth edging.
-        Make("Chest Plate Upper Trim",new Vector3(0,.665f,.255f),new Vector3(.46f,.035f,.035f),steel,PrimitiveType.Cube);
-        Make("Chest Plate Lower Trim",new Vector3(0,.205f,.255f),new Vector3(.40f,.028f,.03f),steel,PrimitiveType.Cube);
+        Make("Chest Plate Upper Trim",new Vector3(0,.665f,.255f),new Vector3(.46f,.035f,.035f),steel,PrimitiveType.Capsule);
+        Make("Chest Plate Lower Trim",new Vector3(0,.205f,.255f),new Vector3(.40f,.028f,.03f),steel,PrimitiveType.Capsule);
+        Make("Chest Crest Medallion",new Vector3(0,.47f,.315f),new Vector3(.12f,.16f,.035f),brotherAccent,PrimitiveType.Sphere);
         Make("Chest Rivet Left",new Vector3(-.205f,.48f,.292f),new Vector3(.045f,.045f,.025f),new Color(.62f,.57f,.43f));
         Make("Chest Rivet Right",new Vector3(.205f,.48f,.292f),new Vector3(.045f,.045f,.025f),new Color(.62f,.57f,.43f));
         Make("Belt Center Ornament",new Vector3(0,.075f,.282f),new Vector3(.075f,.075f,.035f),new Color(.68f,.52f,.30f));
@@ -171,26 +222,22 @@ public static class DIProjectSetup {
         Make("Coat Hem Left",new Vector3(-.20f,-.69f,-.19f),new Vector3(.22f,.035f,.025f),steel,PrimitiveType.Cube);
         Make("Coat Hem Right",new Vector3(.20f,-.69f,-.19f),new Vector3(.22f,.035f,.025f),steel,PrimitiveType.Cube);
 
-        // Shoulder armor and articulated arms.
-        Make("Left shoulder armor",new Vector3(-.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
-        Make("Right shoulder armor",new Vector3(.43f,.57f,0),new Vector3(.31f,.29f,.34f),steel);
-        Make("Left Shoulder Crest",new Vector3(-.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
-        Make("Right Shoulder Crest",new Vector3(.43f,.57f,.18f),new Vector3(.17f,.16f,.055f),cloth);
-        Make("Left Pauldron Outer Plate",new Vector3(-.47f,.70f,.015f),new Vector3(.34f,.13f,.32f),armor,PrimitiveType.Cube);
-        Make("Right Pauldron Outer Plate",new Vector3(.47f,.70f,.015f),new Vector3(.34f,.13f,.32f),armor,PrimitiveType.Cube);
-        Make("Left Pauldron Edge Trim",new Vector3(-.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
-        Make("Right Pauldron Edge Trim",new Vector3(.47f,.765f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
-        Make("Left Arm Leather Binding",new Vector3(-.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
-        Make("Right Arm Leather Binding",new Vector3(.44f,.30f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
+        // Shoulder armor is parented to the articulated arm pivots so it follows
+        // the upper arms during locomotion, guarding, dodging and sword attacks.
         Make("Left Chest Strap Buckle",new Vector3(-.19f,.52f,.286f),new Vector3(.11f,.10f,.035f),steel,PrimitiveType.Cube);
         var leftArmPivot=new GameObject("Left Arm Pivot");leftArmPivot.transform.SetParent(root,false);leftArmPivot.transform.localPosition=new Vector3(-.44f,.57f,0);
+        MakeOn(leftArmPivot.transform,"Left shoulder armor",new Vector3(.01f,0,0),new Vector3(.31f,.29f,.34f),steel);
+        MakeOn(leftArmPivot.transform,"Left Shoulder Crest",new Vector3(.01f,0,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        MakeOn(leftArmPivot.transform,"Left Pauldron Outer Plate",new Vector3(-.03f,.13f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
+        MakeOn(leftArmPivot.transform,"Left Pauldron Raised Ridge",new Vector3(-.03f,.23f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
+        MakeOn(leftArmPivot.transform,"Left Pauldron Edge Trim",new Vector3(-.03f,.195f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
+        MakeOn(leftArmPivot.transform,"Left Arm Leather Binding",new Vector3(0,-.27f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
         MakeOn(leftArmPivot.transform,"Left Upper Arm",new Vector3(0,-.19f,0),new Vector3(.20f,.37f,.21f),armor,PrimitiveType.Capsule);
         MakeOn(leftArmPivot.transform,"Left Upper Arm Plate",new Vector3(-.015f,-.20f,.105f),new Vector3(.17f,.24f,.08f),steel);
         var leftElbow=new GameObject("Left Elbow Pivot");leftElbow.transform.SetParent(leftArmPivot.transform,false);leftElbow.transform.localPosition=new Vector3(-.025f,-.37f,.015f);
         MakeOn(leftElbow.transform,"Left Elbow Joint",Vector3.zero,new Vector3(.16f,.16f,.16f),leather);
         MakeOn(leftElbow.transform,"Left Forearm",new Vector3(0,-.15f,.01f),new Vector3(.17f,.30f,.18f),armor,PrimitiveType.Capsule);
         MakeOn(leftElbow.transform,"Left Forearm Guard",new Vector3(-.01f,-.15f,.105f),new Vector3(.19f,.22f,.08f),steel);
-        Color brotherAccent=castiel?new Color(.62f,.075f,.075f):new Color(.08f,.36f,.68f);
         MakeOn(leftElbow.transform,"Left Bracer Upper Strap",new Vector3(-.01f,-.065f,.025f),new Vector3(.19f,.045f,.20f),leather,PrimitiveType.Cube);
         MakeOn(leftElbow.transform,"Left Bracer Lower Strap",new Vector3(-.01f,-.245f,.025f),new Vector3(.19f,.04f,.20f),leather,PrimitiveType.Cube);
         MakeOn(leftElbow.transform,"Left Bracer Crest",new Vector3(-.01f,-.15f,.153f),new Vector3(.075f,.11f,.025f),brotherAccent,PrimitiveType.Cube);
@@ -201,6 +248,12 @@ public static class DIProjectSetup {
         MakeOn(leftElbow.transform,"Left Thumb",new Vector3(-.13f,-.34f,.085f),new Vector3(.045f,.09f,.045f),skin);
 
         var rightArmPivot=new GameObject("Right Arm Pivot");rightArmPivot.transform.SetParent(root,false);rightArmPivot.transform.localPosition=new Vector3(.44f,.57f,0);
+        MakeOn(rightArmPivot.transform,"Right shoulder armor",new Vector3(-.01f,0,0),new Vector3(.31f,.29f,.34f),steel);
+        MakeOn(rightArmPivot.transform,"Right Shoulder Crest",new Vector3(-.01f,0,.18f),new Vector3(.17f,.16f,.055f),cloth);
+        MakeOn(rightArmPivot.transform,"Right Pauldron Outer Plate",new Vector3(.03f,.13f,.015f),new Vector3(.39f,.22f,.36f),armor,PrimitiveType.Sphere);
+        MakeOn(rightArmPivot.transform,"Right Pauldron Raised Ridge",new Vector3(.03f,.23f,.035f),new Vector3(.25f,.055f,.27f),steel,PrimitiveType.Sphere);
+        MakeOn(rightArmPivot.transform,"Right Pauldron Edge Trim",new Vector3(.03f,.195f,.02f),new Vector3(.29f,.035f,.28f),steel,PrimitiveType.Cube);
+        MakeOn(rightArmPivot.transform,"Right Arm Leather Binding",new Vector3(0,-.27f,.02f),new Vector3(.22f,.065f,.23f),leather,PrimitiveType.Cube);
         MakeOn(rightArmPivot.transform,"Right Upper Arm",new Vector3(0,-.19f,0),new Vector3(.20f,.37f,.21f),armor,PrimitiveType.Capsule);
         MakeOn(rightArmPivot.transform,"Right Upper Arm Plate",new Vector3(.015f,-.20f,.105f),new Vector3(.17f,.24f,.08f),steel);
         var rightElbow=new GameObject("Right Elbow Pivot");rightElbow.transform.SetParent(rightArmPivot.transform,false);rightElbow.transform.localPosition=new Vector3(.025f,-.37f,.015f);
@@ -217,15 +270,16 @@ public static class DIProjectSetup {
         MakeOn(rightElbow.transform,"Right Thumb",new Vector3(.13f,-.34f,.085f),new Vector3(.045f,.09f,.045f),skin);
 
         // Scarf tails and fitted legs with knee plates and boots.
-        Make("Scarf Tail Left",new Vector3(-.22f,.39f,-.29f),new Vector3(.13f,.43f,.07f),cloth,PrimitiveType.Cube);
-        Make("Scarf Tail Right",new Vector3(.22f,.39f,-.30f),new Vector3(.13f,castiel ? .62f : .34f,.07f),cloth,PrimitiveType.Cube);
+        MakeClothRibbon(root,"Scarf Tail Left",new Vector3[]{new Vector3(-.25f,.70f,-.18f),new Vector3(-.35f,.43f,-.27f),new Vector3(-.46f,.12f,-.32f),new Vector3(-.58f,-.24f,-.34f),new Vector3(-.66f,-.53f,-.30f)},new float[]{.12f,.13f,.12f,.10f,.015f});
+        MakeClothRibbon(root,"Scarf Tail Right",new Vector3[]{new Vector3(.20f,.70f,-.18f),new Vector3(.30f,.42f,-.28f),new Vector3(.40f,.10f,-.34f),new Vector3(.49f,-.25f,-.36f),new Vector3(.57f,castiel?-.62f:-.34f,-.31f)},new float[]{.12f,.14f,.12f,.10f,.012f});
+        MakeClothRibbon(root,"Scarf Front Drape",new Vector3[]{new Vector3(-.26f,.76f,.18f),new Vector3(-.18f,.64f,.29f),new Vector3(.02f,.49f,.34f),new Vector3(.22f,.35f,.30f),new Vector3(.34f,.22f,.24f)},new float[]{.13f,.19f,.20f,.17f,.035f});
         // Rear coat panels, layered waist guards and boot hardware give the silhouette depth.
         Make("Back Coat Main",new Vector3(0,.10f,-.245f),new Vector3(.66f,.82f,.10f),cloth,PrimitiveType.Cube);
         Make("Back Coat Left Tail",new Vector3(-.20f,-.43f,-.255f),new Vector3(.22f,.55f,.09f),cloth,PrimitiveType.Cube);
         Make("Back Coat Right Tail",new Vector3(.20f,-.43f,-.255f),new Vector3(.22f,.55f,.09f),cloth,PrimitiveType.Cube);
         Make("Back Spine Armor",new Vector3(0,.35f,-.31f),new Vector3(.18f,.68f,.10f),steel,PrimitiveType.Cube);
-        Make("Left Waist Ring",new Vector3(-.37f,-.12f,.12f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
-        Make("Right Waist Ring",new Vector3(.37f,-.12f,.12f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        // Hip rings are attached to the thigh pivots so they move with each leg.
+        // (The leg pivots are created immediately below; these details are added after both exist.)
         var rightLegPivot=new GameObject("Right Leg Pivot");rightLegPivot.transform.SetParent(root,false);rightLegPivot.transform.localPosition=new Vector3(.21f,-.02f,.02f);
         MakeOn(rightLegPivot.transform,"Right Upper Leg",new Vector3(0,-.24f,0),new Vector3(.20f,.48f,.22f),armor,PrimitiveType.Capsule);
         var rightKnee=new GameObject("Right Knee Pivot");rightKnee.transform.SetParent(rightLegPivot.transform,false);rightKnee.transform.localPosition=new Vector3(0,-.43f,0);
@@ -242,32 +296,33 @@ public static class DIProjectSetup {
         MakeOn(leftKnee.transform,"Left Shin Plate",new Vector3(0,-.09f,.105f),new Vector3(.16f,.25f,.075f),steel,PrimitiveType.Cube);
         MakeOn(leftKnee.transform,"Left Boot",new Vector3(0,-.14f,.12f),new Vector3(.22f,.15f,.35f),armor,PrimitiveType.Cube);
         MakeOn(leftKnee.transform,"Left Boot Toe Cap",new Vector3(0,-.14f,.275f),new Vector3(.20f,.11f,.09f),steel,PrimitiveType.Cube);
-        // Layered thigh plates, boot straps and small fasteners improve the
-        // readable silhouette without adding colliders or runtime scripts.
-        Make("Left Thigh Guard",new Vector3(-.21f,-.24f,.135f),new Vector3(.17f,.28f,.075f),steel,PrimitiveType.Cube);
-        Make("Right Thigh Guard",new Vector3(.21f,-.24f,.135f),new Vector3(.17f,.28f,.075f),steel,PrimitiveType.Cube);
-        Make("Left Thigh Crest",new Vector3(-.21f,-.23f,.178f),new Vector3(.075f,.13f,.025f),cloth,PrimitiveType.Cube);
-        Make("Right Thigh Crest",new Vector3(.21f,-.23f,.178f),new Vector3(.075f,.13f,.025f),cloth,PrimitiveType.Cube);
-        Make("Left Boot Upper Strap",new Vector3(-.21f,-.47f,.15f),new Vector3(.23f,.055f,.045f),leather,PrimitiveType.Cube);
-        Make("Right Boot Upper Strap",new Vector3(.21f,-.47f,.15f),new Vector3(.23f,.055f,.045f),leather,PrimitiveType.Cube);
-        Make("Left Boot Lower Strap",new Vector3(-.21f,-.68f,.15f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
-        Make("Right Boot Lower Strap",new Vector3(.21f,-.68f,.15f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
-        Make("Left Boot Buckle",new Vector3(-.21f,-.47f,.178f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
-        Make("Right Boot Buckle",new Vector3(.21f,-.47f,.178f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
-        Make("Left Coat Side Panel",new Vector3(-.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
-        Make("Right Coat Side Panel",new Vector3(.34f,-.38f,-.12f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
+        // Armor trims stay attached to the moving thigh and shin bones.
+        MakeOn(leftLegPivot.transform,"Left Thigh Guard",new Vector3(0,-.22f,.115f),new Vector3(.17f,.28f,.075f),steel,PrimitiveType.Cube);
+        MakeOn(rightLegPivot.transform,"Right Thigh Guard",new Vector3(0,-.22f,.115f),new Vector3(.17f,.28f,.075f),steel,PrimitiveType.Cube);
+        MakeOn(leftLegPivot.transform,"Left Thigh Crest",new Vector3(0,-.21f,.158f),new Vector3(.075f,.13f,.025f),cloth,PrimitiveType.Cube);
+        MakeOn(rightLegPivot.transform,"Right Thigh Crest",new Vector3(0,-.21f,.158f),new Vector3(.075f,.13f,.025f),cloth,PrimitiveType.Cube);
+        MakeOn(leftKnee.transform,"Left Boot Upper Strap",new Vector3(0,-.02f,.13f),new Vector3(.23f,.055f,.045f),leather,PrimitiveType.Cube);
+        MakeOn(rightKnee.transform,"Right Boot Upper Strap",new Vector3(0,-.02f,.13f),new Vector3(.23f,.055f,.045f),leather,PrimitiveType.Cube);
+        MakeOn(leftKnee.transform,"Left Boot Lower Strap",new Vector3(0,-.23f,.13f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
+        MakeOn(rightKnee.transform,"Right Boot Lower Strap",new Vector3(0,-.23f,.13f),new Vector3(.22f,.045f,.04f),leather,PrimitiveType.Cube);
+        MakeOn(leftKnee.transform,"Left Boot Buckle",new Vector3(0,-.02f,.158f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
+        MakeOn(rightKnee.transform,"Right Boot Buckle",new Vector3(0,-.02f,.158f),new Vector3(.055f,.065f,.025f),steel,PrimitiveType.Cube);
+        MakeOn(leftLegPivot.transform,"Left Waist Ring",new Vector3(-.16f,-.10f,.10f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        MakeOn(rightLegPivot.transform,"Right Waist Ring",new Vector3(.16f,-.10f,.10f),new Vector3(.10f,.11f,.10f),steel,PrimitiveType.Cylinder);
+        MakeOn(leftLegPivot.transform,"Left Coat Side Panel",new Vector3(-.13f,-.36f,-.14f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
+        MakeOn(rightLegPivot.transform,"Right Coat Side Panel",new Vector3(.13f,-.36f,-.14f),new Vector3(.12f,.48f,.08f),cloth,PrimitiveType.Cube);
         Make("Left Coat Hem Rivet",new Vector3(-.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
         Make("Right Coat Hem Rivet",new Vector3(.31f,-.67f,-.18f),new Vector3(.045f,.045f,.035f),steel);
         // Narrow colored piping makes the coat panels readable against the dark armor.
         Color coatPiping=castiel?new Color(.34f,.035f,.045f):new Color(.055f,.19f,.38f);
-        Make("Left Coat Tail Piping",new Vector3(-.205f,-.43f,-.205f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
-        Make("Right Coat Tail Piping",new Vector3(.205f,-.43f,-.205f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
+        MakeOn(root.Find("Back Coat Left Tail"),"Left Coat Tail Piping",new Vector3(-.005f,0,.05f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
+        MakeOn(root.Find("Back Coat Right Tail"),"Right Coat Tail Piping",new Vector3(.005f,0,.05f),new Vector3(.025f,.49f,.018f),coatPiping,PrimitiveType.Cube);
         Make("Tabard Left Stitch Edge",new Vector3(-.205f,-.19f,.278f),new Vector3(.018f,.24f,.018f),coatPiping,PrimitiveType.Cube);
         Make("Tabard Right Stitch Edge",new Vector3(.205f,-.19f,.278f),new Vector3(.018f,.24f,.018f),coatPiping,PrimitiveType.Cube);
         Make("Left Coat Shoulder Fastener",new Vector3(-.30f,.48f,-.305f),new Vector3(.055f,.055f,.035f),steel);
         Make("Right Coat Shoulder Fastener",new Vector3(.30f,.48f,-.305f),new Vector3(.055f,.055f,.035f),steel);
-        Make("Left Shin Plate Rivet",new Vector3(-.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
-        Make("Right Shin Plate Rivet",new Vector3(.21f,-.57f,.205f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
+        MakeOn(leftKnee.transform,"Left Shin Plate Rivet",new Vector3(0,-.12f,.185f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
+        MakeOn(rightKnee.transform,"Right Shin Plate Rivet",new Vector3(0,-.12f,.185f),new Vector3(.035f,.035f,.025f),new Color(.62f,.57f,.43f));
 
     }
 
@@ -504,8 +559,10 @@ public static class DIProjectSetup {
         var moonlight=new GameObject("MENU MOONLIGHT");
         var light=moonlight.AddComponent<Light>();
         light.type=LightType.Directional;
-        light.intensity=.72f;
-        light.color=new Color(.54f,.63f,.86f);
+        light.intensity=.78f;
+        light.color=new Color(.58f,.67f,.91f);
+        light.shadows=LightShadows.Soft;
+        light.shadowStrength=.68f;
         moonlight.transform.rotation=Quaternion.Euler(36f,-28f,0f);
 
         // Soft local rim lights separate the brothers from the dark village
@@ -553,7 +610,7 @@ public static class DIProjectSetup {
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var manager=new GameObject("GAME SYSTEMS");manager.AddComponent<DIGameManager>();manager.AddComponent<DIHUD>();manager.AddComponent<DIBossBar>();manager.AddComponent<DIProgression>();manager.AddComponent<DIAndroidDisplay>();manager.AddComponent<DISoundManager>();
         var world=new GameObject("THE FORGOTTEN VILLAGE");world.AddComponent<DIVillageBuilder>();world.AddComponent<DIAtmosphere>();
-        var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="CASTIEL - PLAYER (TALLER / BROADER)";player.transform.position=new Vector3(0,.73f,0);player.transform.localScale=new Vector3(1.02f,1.10f,1.02f);
+        var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="CASTIEL - PLAYER (TALLER / BROADER)";player.transform.position=new Vector3(0,.73f,0);player.transform.localScale=new Vector3(1.16f,1.22f,1.16f);
         SetOwnedMaterialColor(player.GetComponent<Renderer>(),new Color(.105f,.12f,.16f));Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         var cc=player.AddComponent<CharacterController>();cc.height=2.05f;cc.radius=.42f;cc.center=new Vector3(0,.36f,0);cc.stepOffset=.35f;cc.slopeLimit=48;
         player.AddComponent<DIHealth>();player.AddComponent<DIPlayer>();
@@ -562,7 +619,7 @@ public static class DIProjectSetup {
         var sword=CreateSword(player.transform,"Castiel - Iron Greatsword",Vector3.zero,Quaternion.identity,1f);
         var castielHand=player.transform.Find("Right Arm Pivot/Right Elbow Pivot");
         AttachSwordToHand(sword,castielHand,1f);
-        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.82f,.88f,.82f);SetOwnedMaterialColor(companion.GetComponent<Renderer>(),new Color(.18f,.23f,.31f));Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
+        var companion=GameObject.CreatePrimitive(PrimitiveType.Capsule);companion.name="KAYAN - COMPANION (SHORTER / SLIMMER)";companion.transform.position=new Vector3(-2,.58f,-2);companion.transform.localScale=new Vector3(.86f,.88f,.86f);SetOwnedMaterialColor(companion.GetComponent<Renderer>(),new Color(.18f,.23f,.31f));Object.DestroyImmediate(companion.GetComponent<CapsuleCollider>());var kayanController=companion.AddComponent<CharacterController>();kayanController.height=2.0f;kayanController.radius=.32f;kayanController.center=new Vector3(0,.34f,0);kayanController.stepOffset=.3f;kayanController.slopeLimit=45;companion.AddComponent<DIHealth>();companion.AddComponent<DIAICompanion>();AddHumanDetails(companion.transform,false);companion.GetComponent<Renderer>().enabled=false;companion.AddComponent<DIProceduralAnimation>();
         var kayanSword=CreateSword(companion.transform,"Kayan - Fallen Sword",Vector3.zero,Quaternion.identity,.84f);
         var kayanHand=companion.transform.Find("Right Arm Pivot/Right Elbow Pivot");
         AttachSwordToHand(kayanSword,kayanHand,.84f);

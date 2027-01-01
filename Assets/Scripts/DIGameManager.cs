@@ -6,6 +6,9 @@ public class DIGameManager : MonoBehaviour {
     public bool stageComplete, showDeathScreen; public bool fallenKnightDefeated, abyssLordDefeated; Vector3 startPoint=new Vector3(0,.73f,0);
     void Awake(){Load();}
     void Start(){
+        // Only a successfully activated gameplay scene records a started journey.
+        PlayerPrefs.SetInt("DI_Started",1);
+        PlayerPrefs.Save();
         if(player&&player.health)player.health.OnDeath+=OnPlayerDown;
         if(stageComplete)objective="Stage One complete. The village is silent.";
         else if(bossesDefeated>=2)objective="Return to the ruined shrine to finish Stage One.";

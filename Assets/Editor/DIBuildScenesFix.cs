@@ -1,6 +1,8 @@
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 using System.IO;
 
@@ -71,6 +73,75 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
     }
 
 
+    static void ValidateGeneratedSceneLinks()
+    {
+        Scene stageScene=EditorSceneManager.OpenScene(StagePath,OpenSceneMode.Single);
+        DIGameManager manager=null;
+        DIHUD hud=null;
+        DIVillageBuilder village=null;
+        DIPlayer player=null;
+        DIHealth playerHealth=null;
+        DIAICompanion companion=null;
+        DIHealth companionHealth=null;
+        DICameraFollow cameraFollow=null;
+        foreach(GameObject root in stageScene.GetRootGameObjects())
+        {
+            if(!manager)manager=root.GetComponent<DIGameManager>();
+            if(!hud)hud=root.GetComponent<DIHUD>();
+            if(!village)village=root.GetComponent<DIVillageBuilder>();
+            if(!player)player=root.GetComponent<DIPlayer>();
+            if(!companion)companion=root.GetComponent<DIAICompanion>();
+            if(!cameraFollow)cameraFollow=root.GetComponent<DICameraFollow>();
+            foreach(var child in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if(!child)continue;
+                if(!manager)manager=child.GetComponent<DIGameManager>();
+                if(!hud)hud=child.GetComponent<DIHUD>();
+                if(!village)village=child.GetComponent<DIVillageBuilder>();
+                if(!player)player=child.GetComponent<DIPlayer>();
+                if(!companion)companion=child.GetComponent<DIAICompanion>();
+                if(!cameraFollow)cameraFollow=child.GetComponent<DICameraFollow>();
+            }
+        }
+        if(player)playerHealth=player.GetComponent<DIHealth>();
+        if(companion)companionHealth=companion.GetComponent<DIHealth>();
+        if(!manager||!hud||!village||!player||!playerHealth||!companion||!companionHealth||!cameraFollow)
+            throw new BuildFailedException("DEAD INSIDE: StageOne is missing one or more required gameplay systems, characters, health components, or camera follow.");
+        if(manager.player!=player || manager.companionHealth!=companionHealth || cameraFollow.target!=player.transform)
+            throw new BuildFailedException("DEAD INSIDE: StageOne gameplay references are not connected (manager/player/companion/camera).");
+
+        // Do not accept a menu-only or 2D-like scene as a playable 3D stage.
+        Camera gameplayCamera=cameraFollow.GetComponent<Camera>();
+        if(!gameplayCamera || gameplayCamera.orthographic || gameplayCamera.farClipPlane<100f)
+            throw new BuildFailedException("DEAD INSIDE: StageOne requires a perspective 3D gameplay camera.");
+
+        int playerRenderers=player.GetComponentsInChildren<Renderer>(true).Length;
+        int companionRenderers=companion.GetComponentsInChildren<Renderer>(true).Length;
+        int playerMeshes=player.GetComponentsInChildren<MeshFilter>(true).Length;
+        int companionMeshes=companion.GetComponentsInChildren<MeshFilter>(true).Length;
+        if(playerRenderers<15 || companionRenderers<15 || playerMeshes<15 || companionMeshes<15)
+            throw new BuildFailedException("DEAD INSIDE: Castiel and Kayan 3D character geometry is incomplete.");
+
+        if(village.GetType()!=typeof(DIVillageBuilder))
+            throw new BuildFailedException("DEAD INSIDE: The 3D village environment builder is missing.");
+
+        Scene menuScene=EditorSceneManager.OpenScene(MenuPath,OpenSceneMode.Single);
+        bool menu=false,narrator=false,display=false,audio=false,menuCamera=false;
+        foreach(GameObject root in menuScene.GetRootGameObjects())
+        {
+            if(root.GetComponent<DIMainMenu>())menu=true;
+            if(root.GetComponent<DIAndroidNarrator>())narrator=true;
+            if(root.GetComponent<DIAndroidDisplay>())display=true;
+            if(root.GetComponent<DISoundManager>())audio=true;
+            Camera rootCamera=root.GetComponent<Camera>();
+            if(rootCamera && root.CompareTag("MainCamera"))menuCamera=true;
+        }
+        if(!menu||!narrator||!display||!audio||!menuCamera)
+            throw new BuildFailedException("DEAD INSIDE: MainMenu is missing its menu controller, narrator, display settings, sound manager, or Main Camera.");
+        EditorSceneManager.OpenScene(StagePath,OpenSceneMode.Single);
+        Debug.Log("DEAD INSIDE: Scene links validated: menu, player, companion, HUD, village, camera and audio systems.");
+    }
+
     static void ValidateAndroidConfiguration()
     {
         if(PlayerSettings.productName!="DEAD INSIDE")
@@ -79,6 +150,8 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
             throw new BuildFailedException("DEAD INSIDE: Android application identifier is incorrect.");
         if(!PlayerSettings.Android.startInFullscreen)
             throw new BuildFailedException("DEAD INSIDE: Android fullscreen launch is disabled.");
+        if(PlayerSettings.defaultInterfaceOrientation!=UIOrientation.LandscapeLeft)
+            throw new BuildFailedException("DEAD INSIDE: Default Android orientation must be landscape.");
         if((int)PlayerSettings.Android.minSdkVersion<(int)AndroidSdkVersions.AndroidApiLevel23)
             throw new BuildFailedException("DEAD INSIDE: Android minimum SDK must be API 23 or newer.");
         AndroidArchitecture architectures=PlayerSettings.Android.targetArchitectures;
@@ -93,7 +166,8 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
            !manifest.Contains("android:exported=\"true\"") ||
            !manifest.Contains("android.intent.action.MAIN") ||
            !manifest.Contains("android.intent.category.LAUNCHER") ||
-           !manifest.Contains("android.intent.action.TTS_SERVICE"))
+           !manifest.Contains("android.intent.action.TTS_SERVICE") ||
+           !manifest.Contains("android:screenOrientation=\"landscape\""))
             throw new BuildFailedException("DEAD INSIDE: Android launcher or text-to-speech entries are incomplete.");
 
         string[] requiredFiles={
@@ -120,6 +194,7 @@ public class DIBuildScenesFix : IPreprocessBuildWithReport
         generated = true;
 
         EnsureBuildScenes();
+        ValidateGeneratedSceneLinks();
         ValidateAndroidConfiguration();
 
         if (EditorBuildSettings.scenes == null ||

@@ -82,6 +82,10 @@ public static class DICharacterQualityAudit
 
         bool hasSword = FindDescendant(root, label == "CASTIEL"
             ? "Castiel - Iron Greatsword" : "Kayan - Fallen Sword") != null;
+        Transform headMeshTransform = FindDescendant(root, "Head Mesh");
+        MeshFilter headMeshFilter = headMeshTransform ? headMeshTransform.GetComponent<MeshFilter>() : null;
+        bool hasSculptedHead = headMeshFilter && headMeshFilter.sharedMesh &&
+            headMeshFilter.sharedMesh.name.Contains("Sculpted Low Poly Mesh");
         bool hasRole = label == "CASTIEL" ? player != null : companion != null;
 
         report.AppendLine();
@@ -92,6 +96,7 @@ public static class DICharacterQualityAudit
         report.AppendLine("  Procedural animation component: " + (animation ? "present" : "MISSING"));
         report.AppendLine("  Gameplay role component: " + (hasRole ? "present" : "not present (may be a menu preview)"));
         report.AppendLine("  Character sword: " + (hasSword ? "present" : "MISSING"));
+        report.AppendLine("  Sculpted low-poly head mesh: " + (hasSculptedHead ? "present" : "MISSING"));
 
         if (missing.Length > 0)
             report.AppendLine("  Missing parts: " + missing);

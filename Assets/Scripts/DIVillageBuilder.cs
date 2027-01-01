@@ -396,9 +396,12 @@ public class DIVillageBuilder : MonoBehaviour {
             Vector3 p=sites[i];
             Color wall=new Color(.22f+((i%3)*.025f),.22f,.23f);
             // Broken wall sections leave readable doorways and sight lines.
-            Cube("House Back Wall "+(i+1),p+new Vector3(0,1.5f,3.35f),new Vector3(8,3.2f,.3f),wall);
-            Cube("House Left Wall "+(i+1),p+new Vector3(-3.85f,1.5f,0),new Vector3(.3f,3.2f,6.8f),wall);
-            Cube("House Right Wall "+(i+1),p+new Vector3(3.85f,1.1f,.5f),new Vector3(.3f,2.3f,5.8f),wall);
+            var backWall=Cube("House Back Wall "+(i+1),p+new Vector3(0,1.5f,3.35f),new Vector3(8,3.2f,.3f),wall);
+            backWall.transform.rotation=Quaternion.Euler(0,(i%2==0)?-1.5f:1.5f,(i%3==0)?1.2f:0f);
+            var leftWall=Cube("House Left Wall "+(i+1),p+new Vector3(-3.85f,1.5f,0),new Vector3(.3f,3.2f,6.8f),wall);
+            leftWall.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?1.5f:-1.5f);
+            var rightWall=Cube("House Right Wall "+(i+1),p+new Vector3(3.85f,1.1f,.5f),new Vector3(.3f,2.3f,5.8f),wall);
+            rightWall.transform.rotation=Quaternion.Euler(0,0,(i%3==0)?-2f:1f);
             Cube("Broken Front Wall A",p+new Vector3(-2.7f,1.15f,-3.35f),new Vector3(2.6f,2.3f,.3f),wall);
             Cube("Broken Front Wall B",p+new Vector3(2.8f,.8f,-3.35f),new Vector3(2.4f,1.6f,.3f),wall);
             // A broken, uneven roof silhouette instead of one flat slab.
@@ -443,7 +446,7 @@ public class DIVillageBuilder : MonoBehaviour {
             brokenLintel.transform.rotation=Quaternion.Euler(0,0,(i%2==0)?-21f:18f);
             for(int stoneIndex=0;stoneIndex<3;stoneIndex++) {
                 float sx=-1.4f+stoneIndex*1.25f;
-                var fallenStone=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var fallenStone=GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 fallenStone.name="House Interior Fallen Masonry "+i+" "+stoneIndex;
                 fallenStone.transform.position=p+new Vector3(sx,.22f+stoneIndex*.035f,.2f+(stoneIndex%2)*.8f);
                 fallenStone.transform.localScale=new Vector3(.8f,.38f,.65f);
