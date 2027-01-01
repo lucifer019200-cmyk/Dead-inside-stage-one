@@ -157,6 +157,10 @@ public class DIMainMenu : MonoBehaviour
                 else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop(); StartCoroutine(LoadStageOne()); }
             }
             if (MenuButton(new Rect(x + 45, y + h * .84f, w - 90, 34), Text("BACK TO MENU", "العودة للقائمة"), menuButtonStyle)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
+            if (!string.IsNullOrEmpty(menuStatus))
+                GUI.Label(new Rect(x + 20, y + h * .91f, w - 40, 30), menuStatus, menuBodyStyle);
+            if (loadingScene)
+                GUI.Label(new Rect(x + 20, y + h * .94f, w - 40, 24), Text("LOADING STAGE ONE...", "جاري تحميل المرحلة الأولى..."), menuBodyStyle);
         }
     }
 
@@ -201,6 +205,15 @@ public class DIMainMenu : MonoBehaviour
         PlayerPrefs.SetInt("DI_Started", 1);
         PlayerPrefs.Save();
         while (!operation.isDone) yield return null;
+
+        // Keep the user informed if Unity completes an operation without
+        // activating the intended scene (for example, a malformed build list).
+        if (SceneManager.GetActiveScene().name != "StageOne")
+        {
+            loadingScene = false;
+            menuStatus = Text("Stage One did not become active. Check the Android build scenes.", "المرحلة الأولى ما تفتحتش. تثبّت من مشاهد بناء Android.");
+            Debug.LogError("DEAD INSIDE: StageOne load operation completed but the active scene is " + SceneManager.GetActiveScene().name);
+        }
     }
 
     void StartNewGame()
