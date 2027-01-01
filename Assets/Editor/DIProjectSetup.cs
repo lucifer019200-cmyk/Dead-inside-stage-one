@@ -57,6 +57,48 @@ public static class DIProjectSetup {
             var c=o.GetComponent<Collider>();if(c)Object.DestroyImmediate(c);
             return o;
         }
+        GameObject MakeHumanHead(Transform parent,string n,Vector3 pos,Vector3 scale,Color color){
+            var obj=new GameObject(n);
+            obj.transform.SetParent(parent,false);
+            obj.transform.localPosition=pos;
+            obj.transform.localScale=scale;
+            const int segments=12;
+            float[] ys={-.50f,-.37f,-.12f,.15f,.36f,.50f};
+            float[] widths={.22f,.36f,.48f,.47f,.38f,.16f};
+            float[] depths={.25f,.34f,.405f,.39f,.31f,.15f};
+            Vector3[] vertices=new Vector3[ys.Length*segments+2];
+            for(int ring=0;ring<ys.Length;ring++){
+                for(int i=0;i<segments;i++){
+                    float angle=(Mathf.PI*2f*i)/segments;
+                    vertices[ring*segments+i]=new Vector3(Mathf.Sin(angle)*widths[ring],ys[ring],Mathf.Cos(angle)*depths[ring]);
+                }
+            }
+            int bottom=ys.Length*segments,top=bottom+1;
+            vertices[bottom]=new Vector3(0,ys[0],0);
+            vertices[top]=new Vector3(0,ys[ys.Length-1],0);
+            int[] triangles=new int[(ys.Length-1)*segments*6+segments*6];
+            int t=0;
+            for(int ring=0;ring<ys.Length-1;ring++)for(int i=0;i<segments;i++){
+                int a=ring*segments+i,b=ring*segments+(i+1)%segments;
+                int d=(ring+1)*segments+(i+1)%segments,e=(ring+1)*segments+i;
+                triangles[t++]=a;triangles[t++]=b;triangles[t++]=e;
+                triangles[t++]=b;triangles[t++]=d;triangles[t++]=e;
+            }
+            for(int i=0;i<segments;i++){
+                int next=(i+1)%segments;
+                triangles[t++]=bottom;triangles[t++]=next;triangles[t++]=i;
+                int a=(ys.Length-1)*segments+i,b=(ys.Length-1)*segments+next;
+                triangles[t++]=top;triangles[t++]=a;triangles[t++]=b;
+            }
+            var mesh=new Mesh();
+            mesh.name=n+" - Sculpted Low Poly Mesh";
+            mesh.vertices=vertices;mesh.triangles=triangles;
+            mesh.RecalculateNormals();mesh.RecalculateBounds();
+            obj.AddComponent<MeshFilter>().sharedMesh=mesh;
+            obj.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(color);
+            return obj;
+        }
+
         GameObject MakeTaperedTorso(){
             var o=new GameObject("Tapered Black Chest Armor");
             o.transform.SetParent(root,false);
@@ -111,7 +153,7 @@ public static class DIProjectSetup {
         var headPivot=new GameObject("Human head");
         headPivot.transform.SetParent(root,false);
         headPivot.transform.localPosition=new Vector3(0,.96f,.02f);
-        MakeOn(headPivot.transform,"Head Mesh",Vector3.zero,castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
+        MakeHumanHead(headPivot.transform,"Head Mesh",Vector3.zero,castiel?new Vector3(.37f,.46f,.34f):new Vector3(.35f,.43f,.32f),skin);
         MakeOn(headPivot.transform,"Jaw",new Vector3(0,-.17f,.055f),castiel?new Vector3(.29f,.19f,.29f):new Vector3(.265f,.155f,.27f),skin);
         MakeOn(headPivot.transform,"Black hair",new Vector3(0,.24f,-.045f),new Vector3(.41f,.24f,.39f),hair);
         MakeOn(headPivot.transform,"Hair Fringe",new Vector3(0,.145f,.16f),new Vector3(.34f,.13f,.13f),hair);
