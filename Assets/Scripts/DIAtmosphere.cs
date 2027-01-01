@@ -54,7 +54,7 @@ public class DIAtmosphere : MonoBehaviour
         // shadow maps on entry-level phones. The High preset gets a longer range.
         int qualityLevel = QualitySettings.GetQualityLevel();
         QualitySettings.shadowDistance = qualityLevel <= 0 ? 0f : qualityLevel == 1 ? 35f : 55f;
-        QualitySettings.shadowCascades = qualityLevel >= 2 ? 2 : 1;
+        QualitySettings.shadowCascades = qualityLevel >= 2 ? 2 : 0;
 
         // Keep ownership explicit so generated render resources can be released on scene unload.
         previousSkybox = RenderSettings.skybox;
