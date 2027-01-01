@@ -41,13 +41,13 @@ public class DIProceduralAnimation : MonoBehaviour
         leftEyebrow = head ? head.Find("Left Eyebrow") : null;
         rightEyebrow = head ? head.Find("Right Eyebrow") : null;
         mouth = head ? head.Find("Mouth") : null;
-        longHair = head ? head.Find("Long tied hair") : null;
-        hairStrandLeft = head ? head.Find("Left Loose Hair Strand") : null;
-        hairStrandRight = head ? head.Find("Right Loose Hair Strand") : null;
+        longHair = head ? head.Find("Castiel Long Ponytail Core") : null;
+        hairStrandLeft = head ? head.Find("Castiel Ponytail Left Lock") : null;
+        hairStrandRight = head ? head.Find("Castiel Ponytail Right Lock") : null;
         castielFringeLeft = head ? head.Find("Castiel Swept Fringe Left") : null;
         castielFringeRight = head ? head.Find("Castiel Swept Fringe Right") : null;
-        kayanFringe = head ? head.Find("Kayan Swept Front Fringe") : null;
-        kayanSideLock = head ? head.Find("Kayan Side Hair Lock") : null;
+        kayanFringe = head ? head.Find("Kayan Fringe Center") : null;
+        kayanSideLock = head ? head.Find("Kayan Side Hair Left") : null;
         if(leftEye)leftEyeScale=leftEye.localScale;
         if(rightEye)rightEyeScale=rightEye.localScale;
         if(leftIris)leftIrisScale=leftIris.localScale;
@@ -106,7 +106,7 @@ public class DIProceduralAnimation : MonoBehaviour
         for(int i=0;i<parent.childCount;i++)
         {
             Transform child=parent.GetChild(i);
-            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Iris"||child.name=="Right Iris"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Castiel Swept Fringe Left"||child.name=="Castiel Swept Fringe Right"||child.name=="Kayan Swept Front Fringe"||child.name=="Kayan Side Hair Lock"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
+            if(child.name=="Human head"||child.name=="Left Eye"||child.name=="Right Eye"||child.name=="Left Iris"||child.name=="Right Iris"||child.name=="Left Pupil"||child.name=="Right Pupil"||child.name=="Left Eyebrow"||child.name=="Right Eyebrow"||child.name=="Mouth"||child.name=="Long tied hair"||child.name=="Left Loose Hair Strand"||child.name=="Right Loose Hair Strand"||child.name=="Castiel Swept Fringe Left"||child.name=="Castiel Swept Fringe Right"||child.name=="Kayan Swept Front Fringe"||child.name=="Kayan Side Hair Lock"||child.name=="Castiel Long Ponytail Core"||child.name=="Castiel Ponytail Left Lock"||child.name=="Castiel Ponytail Right Lock"||child.name=="Castiel Swept Fringe Left"||child.name=="Castiel Swept Fringe Right"||child.name=="Kayan Fringe Center"||child.name=="Kayan Side Hair Left"||child.name=="Scarf Tail Left"||child.name=="Scarf Tail Right"||child.name=="Back Coat Left Tail"||child.name=="Back Coat Right Tail"||child.name=="Castiel - Iron Greatsword"||child.name=="Kayan - Fallen Sword")continue;
             MeshFilter filter=child.GetComponent<MeshFilter>();
             MeshRenderer renderer=child.GetComponent<MeshRenderer>();
             if(!filter||!filter.sharedMesh||!renderer||!renderer.sharedMaterial)continue;
