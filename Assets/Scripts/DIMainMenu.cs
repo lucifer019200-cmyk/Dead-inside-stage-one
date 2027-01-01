@@ -202,8 +202,8 @@ public class DIMainMenu : MonoBehaviour
             yield break;
         }
 
-        PlayerPrefs.SetInt("DI_Started", 1);
-        PlayerPrefs.Save();
+        // StageOne marks the journey as started from its own GameManager.Start.
+        // Do not persist this flag merely because Unity accepted a load request.
         while (!operation.isDone) yield return null;
 
         // Keep the user informed if Unity completes an operation without
