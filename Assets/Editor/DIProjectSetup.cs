@@ -133,7 +133,26 @@ public static class DIProjectSetup {
             return o;
         }
 
-        // Faceted tapered hair strands: custom meshes replace the rounded primitive hair clumps.\n        GameObject MakeHairStrand(Transform parent,string name,Vector3 start,Vector3 end,float width){\n            var go=new GameObject(name);go.transform.SetParent(parent,false);\n            Vector3 axis=(end-start).normalized;Vector3 side=Vector3.Cross(axis,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();Vector3 depth=Vector3.Cross(axis,side).normalized;\n            Vector3[] v=new Vector3[12];float[] taper={1f,.88f,.64f,.34f};\n            for(int ring=0;ring<4;ring++){float t=ring/3f;Vector3 center=Vector3.Lerp(start,end,t);float w=width*taper[ring];v[ring*3]=center+side*w;v[ring*3+1]=center-side*w;v[ring*3+2]=center+depth*w*.48f;}\n            int[] tri={0,3,1,1,3,4,1,4,2,2,4,5,2,5,0,0,5,3,3,6,4,4,6,7,4,7,5,5,7,8,5,8,3,3,8,6,6,9,7,7,9,10,7,10,8,8,10,11,8,11,6,6,11,9};\n            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();\n            go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(hair);return go;\n        }\n\n        // Curved low-poly cloth ribbon used for scarf tails and the chest drape.\n        GameObject MakeClothRibbon(Transform parent,string name,Vector3[] centers,float[] widths){\n            var go=new GameObject(name);go.transform.SetParent(parent,false);Vector3[] v=new Vector3[centers.Length*2];\n            for(int i=0;i<centers.Length;i++){Vector3 tangent=(i==centers.Length-1?centers[i]-centers[i-1]:centers[Mathf.Min(i+1,centers.Length-1)]-centers[i]).normalized;Vector3 side=Vector3.Cross(tangent,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();v[i*2]=centers[i]-side*widths[i];v[i*2+1]=centers[i]+side*widths[i];}\n            int[] tri=new int[(centers.Length-1)*12];int t=0;for(int i=0;i<centers.Length-1;i++){int a=i*2,b=a+1,d=a+2,e=a+3;tri[t++]=a;tri[t++]=b;tri[t++]=d;tri[t++]=b;tri[t++]=e;tri[t++]=d;tri[t++]=d;tri[t++]=b;tri[t++]=a;tri[t++]=d;tri[t++]=e;tri[t++]=b;}\n            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(cloth);return go;\n        }\n\n        // Neck and layered torso silhouette.
+        // Faceted tapered hair strands: custom meshes replace the rounded primitive hair clumps.
+        GameObject MakeHairStrand(Transform parent,string name,Vector3 start,Vector3 end,float width){
+            var go=new GameObject(name);go.transform.SetParent(parent,false);
+            Vector3 axis=(end-start).normalized;Vector3 side=Vector3.Cross(axis,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();Vector3 depth=Vector3.Cross(axis,side).normalized;
+            Vector3[] v=new Vector3[12];float[] taper={1f,.88f,.64f,.34f};
+            for(int ring=0;ring<4;ring++){float t=ring/3f;Vector3 center=Vector3.Lerp(start,end,t);float w=width*taper[ring];v[ring*3]=center+side*w;v[ring*3+1]=center-side*w;v[ring*3+2]=center+depth*w*.48f;}
+            int[] tri={0,3,1,1,3,4,1,4,2,2,4,5,2,5,0,0,5,3,3,6,4,4,6,7,4,7,5,5,7,8,5,8,3,3,8,6,6,9,7,7,9,10,7,10,8,8,10,11,8,11,6,6,11,9};
+            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(hair);return go;
+        }
+
+        // Curved low-poly cloth ribbon used for scarf tails and the chest drape.
+        GameObject MakeClothRibbon(Transform parent,string name,Vector3[] centers,float[] widths){
+            var go=new GameObject(name);go.transform.SetParent(parent,false);Vector3[] v=new Vector3[centers.Length*2];
+            for(int i=0;i<centers.Length;i++){Vector3 tangent=(i==centers.Length-1?centers[i]-centers[i-1]:centers[Mathf.Min(i+1,centers.Length-1)]-centers[i]).normalized;Vector3 side=Vector3.Cross(tangent,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();v[i*2]=centers[i]-side*widths[i];v[i*2+1]=centers[i]+side*widths[i];}
+            int[] tri=new int[(centers.Length-1)*12];int t=0;for(int i=0;i<centers.Length-1;i++){int a=i*2,b=a+1,d=a+2,e=a+3;tri[t++]=a;tri[t++]=b;tri[t++]=d;tri[t++]=b;tri[t++]=e;tri[t++]=d;tri[t++]=d;tri[t++]=b;tri[t++]=a;tri[t++]=d;tri[t++]=e;tri[t++]=b;}
+            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(cloth);return go;
+        }
+
+        // Neck and layered torso silhouette.
         Make("Neck",new Vector3(0,.69f,.015f),new Vector3(.22f,.28f,.22f),skin);
         MakeTaperedTorso();
         Make("Chest Plate Center",new Vector3(0,.43f,.238f),new Vector3(.43f,.48f,.105f),new Color(.095f,.11f,.14f));
