@@ -133,7 +133,7 @@ public static class DIProjectSetup {
             return o;
         }
 
-        // Neck and layered torso silhouette.
+        // Faceted tapered hair strands: custom meshes replace the rounded primitive hair clumps.\n        GameObject MakeHairStrand(Transform parent,string name,Vector3 start,Vector3 end,float width){\n            var go=new GameObject(name);go.transform.SetParent(parent,false);\n            Vector3 axis=(end-start).normalized;Vector3 side=Vector3.Cross(axis,Vector3.forward);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();Vector3 depth=Vector3.Cross(axis,side).normalized;\n            Vector3[] v=new Vector3[12];float[] taper={1f,.88f,.64f,.34f};\n            for(int ring=0;ring<4;ring++){float t=ring/3f;Vector3 center=Vector3.Lerp(start,end,t);float w=width*taper[ring];v[ring*3]=center+side*w;v[ring*3+1]=center-side*w;v[ring*3+2]=center+depth*w*.48f;}\n            int[] tri={0,3,1,1,3,4,1,4,2,2,4,5,2,5,0,0,5,3,3,6,4,4,6,7,4,7,5,5,7,8,5,8,3,3,8,6,6,9,7,7,9,10,7,10,8,8,10,11,8,11,6,6,11,9};\n            var mesh=new Mesh();mesh.name=name+" Mesh";mesh.vertices=v;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateBounds();\n            go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=GetMaterial(hair);return go;\n        }\n\n        // Neck and layered torso silhouette.
         Make("Neck",new Vector3(0,.69f,.015f),new Vector3(.22f,.28f,.22f),skin);
         MakeTaperedTorso();
         Make("Chest Plate Center",new Vector3(0,.43f,.238f),new Vector3(.43f,.48f,.105f),new Color(.095f,.11f,.14f));
@@ -185,9 +185,13 @@ public static class DIProjectSetup {
         Make("Collar Back",new Vector3(0,.72f,-.18f),new Vector3(.42f,.12f,.15f),leather);
 
         if(castiel){
-            MakeOn(headPivot.transform,"Long tied hair",new Vector3(0,-.13f,-.29f),new Vector3(.15f,.67f,.16f),hair,PrimitiveType.Capsule);
-            MakeOn(headPivot.transform,"Left Loose Hair Strand",new Vector3(-.15f,-.19f,-.21f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
-            MakeOn(headPivot.transform,"Right Loose Hair Strand",new Vector3(.15f,-.19f,-.21f),new Vector3(.075f,.40f,.085f),hair,PrimitiveType.Capsule);
+            MakeHairStrand(headPivot.transform,"Castiel Long Ponytail Core",new Vector3(0,-.05f,-.28f),new Vector3(0,-.91f,-.58f),.115f);
+            MakeHairStrand(headPivot.transform,"Castiel Ponytail Left Lock",new Vector3(-.07f,-.12f,-.30f),new Vector3(-.23f,-.76f,-.51f),.075f);
+            MakeHairStrand(headPivot.transform,"Castiel Ponytail Right Lock",new Vector3(.07f,-.12f,-.30f),new Vector3(.19f,-.82f,-.55f),.072f);
+            MakeHairStrand(headPivot.transform,"Castiel Side Hair Left",new Vector3(-.22f,.12f,.02f),new Vector3(-.31f,-.35f,.10f),.065f);
+            MakeHairStrand(headPivot.transform,"Castiel Side Hair Right",new Vector3(.22f,.12f,.02f),new Vector3(.29f,-.26f,.12f),.06f);
+            MakeHairStrand(headPivot.transform,"Castiel Crown Spike A",new Vector3(-.10f,.32f,-.02f),new Vector3(-.28f,.52f,-.08f),.075f);
+            MakeHairStrand(headPivot.transform,"Castiel Crown Spike B",new Vector3(.02f,.34f,-.02f),new Vector3(.18f,.55f,-.07f),.07f);
             var castielFringeLeft=MakeOn(headPivot.transform,"Castiel Swept Fringe Left",new Vector3(-.12f,.145f,.17f),new Vector3(.12f,.23f,.12f),hair,PrimitiveType.Capsule);
             castielFringeLeft.transform.localRotation=Quaternion.Euler(0,0,-24f);
             var castielFringeRight=MakeOn(headPivot.transform,"Castiel Swept Fringe Right",new Vector3(.10f,.16f,.17f),new Vector3(.11f,.19f,.11f),hair,PrimitiveType.Capsule);
@@ -198,12 +202,12 @@ public static class DIProjectSetup {
             Make("Red Scarf",new Vector3(0,.69f,-.025f),new Vector3(.64f,.15f,.29f),cloth);
         }else{
             Make("Blue Scarf",new Vector3(0,.68f,-.025f),new Vector3(.60f,.14f,.26f),cloth);
-            MakeOn(headPivot.transform,"Short Side Hair Left",new Vector3(-.17f,.10f,-.035f),new Vector3(.09f,.21f,.15f),hair);
-            MakeOn(headPivot.transform,"Short Side Hair Right",new Vector3(.17f,.10f,-.035f),new Vector3(.09f,.21f,.15f),hair);
-            var kayanFringe=MakeOn(headPivot.transform,"Kayan Swept Front Fringe",new Vector3(.02f,.17f,.17f),new Vector3(.15f,.18f,.12f),hair,PrimitiveType.Capsule);
-            kayanFringe.transform.localRotation=Quaternion.Euler(0,0,12f);
-            var kayanSideLock=MakeOn(headPivot.transform,"Kayan Side Hair Lock",new Vector3(-.22f,.06f,.02f),new Vector3(.08f,.22f,.11f),hair,PrimitiveType.Capsule);
-            kayanSideLock.transform.localRotation=Quaternion.Euler(0,0,-12f);
+            MakeHairStrand(headPivot.transform,"Kayan Side Hair Left",new Vector3(-.18f,.15f,.02f),new Vector3(-.27f,-.17f,.09f),.065f);
+            MakeHairStrand(headPivot.transform,"Kayan Side Hair Right",new Vector3(.18f,.15f,.02f),new Vector3(.27f,-.12f,.10f),.06f);
+            MakeHairStrand(headPivot.transform,"Kayan Fringe Center",new Vector3(-.03f,.30f,.12f),new Vector3(-.10f,.02f,.24f),.075f);
+            MakeHairStrand(headPivot.transform,"Kayan Fringe Right",new Vector3(.08f,.30f,.12f),new Vector3(.18f,.04f,.22f),.07f);
+            MakeHairStrand(headPivot.transform,"Kayan Fringe Left",new Vector3(-.12f,.27f,.10f),new Vector3(-.22f,.02f,.19f),.065f);
+            MakeHairStrand(headPivot.transform,"Kayan Crown Spike",new Vector3(.02f,.34f,-.02f),new Vector3(.12f,.49f,-.06f),.065f);
         }
 
         // Fine armor trim, rivets and layered cloth edging.
