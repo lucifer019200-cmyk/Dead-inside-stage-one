@@ -26,7 +26,9 @@ public class DIAtmosphere : MonoBehaviour
     float previousMoonIntensity;
     LightShadows previousMoonShadows;
     float previousMoonShadowStrength, previousMoonShadowBias, previousMoonShadowNormalBias;
-    bool atmosphereSettingsCaptured;\n    float previousShadowDistance;\n    int previousShadowCascades;
+    bool atmosphereSettingsCaptured;
+    float previousShadowDistance;
+    int previousShadowCascades;
 
     void Start()
     {
@@ -46,7 +48,13 @@ public class DIAtmosphere : MonoBehaviour
         RenderSettings.fog = true;
         RenderSettings.fogColor = fogColor;
         RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogDensity = fogDensity;\n\n        // Keep the moonlit silhouettes readable without paying for long-range\n        // shadow maps on entry-level phones. The High preset gets a longer range.\n        int qualityLevel = QualitySettings.GetQualityLevel();\n        QualitySettings.shadowDistance = qualityLevel <= 0 ? 0f : qualityLevel == 1 ? 35f : 55f;\n        QualitySettings.shadowCascades = qualityLevel >= 2 ? 2 : 1;
+        RenderSettings.fogDensity = fogDensity;
+
+        // Keep the moonlit silhouettes readable without paying for long-range
+        // shadow maps on entry-level phones. The High preset gets a longer range.
+        int qualityLevel = QualitySettings.GetQualityLevel();
+        QualitySettings.shadowDistance = qualityLevel <= 0 ? 0f : qualityLevel == 1 ? 35f : 55f;
+        QualitySettings.shadowCascades = qualityLevel >= 2 ? 2 : 1;
 
         // Keep ownership explicit so generated render resources can be released on scene unload.
         previousSkybox = RenderSettings.skybox;
@@ -187,7 +195,9 @@ public class DIAtmosphere : MonoBehaviour
             RenderSettings.fogColor = previousFogColor;
             RenderSettings.fogMode = previousFogMode;
             RenderSettings.fogDensity = previousFogDensity;
-            RenderSettings.sun = previousSun;\n            QualitySettings.shadowDistance = previousShadowDistance;\n            QualitySettings.shadowCascades = previousShadowCascades;
+            RenderSettings.sun = previousSun;
+            QualitySettings.shadowDistance = previousShadowDistance;
+            QualitySettings.shadowCascades = previousShadowCascades;
         }
         if (moonLight)
         {
