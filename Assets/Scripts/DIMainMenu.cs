@@ -120,7 +120,7 @@ public class DIMainMenu : MonoBehaviour
             if (MenuButton(new Rect(x + 45, y + h * .42f, w - 90, buttonHeight), Text("NEW GAME", "لعبة جديدة"), menuButtonStyle)) StartNewGame();
             if (MenuButton(new Rect(x + 45, y + h * .56f, w - 90, buttonHeight), Text("SETTINGS", "الإعدادات"), menuButtonStyle)) page = Page.Settings;
             if (MenuButton(new Rect(x + 45, y + h * .70f, w - 90, buttonHeight), Text("QUIT", "خروج"), menuButtonStyle)) Application.Quit();
-            if (!string.IsNullOrEmpty(menuStatus)) GUI.Label(new Rect(x + 18, y + h * .86f, w - 36, 34), menuStatus, menuBodyStyle);
+            if (!loadingScene && !string.IsNullOrEmpty(menuStatus)) GUI.Label(new Rect(x + 18, y + h * .86f, w - 36, 34), menuStatus, menuBodyStyle);
             if (loadingScene) GUI.Label(new Rect(x + 18, y + h * .92f, w - 36, 28), Text("LOADING STAGE ONE...", "جاري تحميل المرحلة الأولى..."), menuBodyStyle);
             return;
         }
@@ -157,10 +157,10 @@ public class DIMainMenu : MonoBehaviour
                 else { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop(); StartCoroutine(LoadStageOne()); }
             }
             if (MenuButton(new Rect(x + 45, y + h * .84f, w - 90, 34), Text("BACK TO MENU", "العودة للقائمة"), menuButtonStyle)) { var narrator=FindObjectOfType<DIAndroidNarrator>();if(narrator)narrator.Stop();page = Page.Main; }
-            if (!string.IsNullOrEmpty(menuStatus))
+            if (!loadingScene && !string.IsNullOrEmpty(menuStatus))
                 GUI.Label(new Rect(x + 20, y + h * .91f, w - 40, 30), menuStatus, menuBodyStyle);
             if (loadingScene)
-                GUI.Label(new Rect(x + 20, y + h * .94f, w - 40, 24), Text("LOADING STAGE ONE...", "جاري تحميل المرحلة الأولى..."), menuBodyStyle);
+                GUI.Label(new Rect(x + 20, y + h * .91f, w - 40, 30), Text("LOADING STAGE ONE...", "جاري تحميل المرحلة الأولى..."), menuBodyStyle);
         }
     }
 
